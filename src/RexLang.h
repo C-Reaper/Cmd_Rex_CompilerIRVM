@@ -1490,7 +1490,7 @@ void RexLang_Function_Handler(RexLang* ll,Token* t,Function* f){
     }
 }
 
-RexLang RexLang_New(char* libpath,char* genpath,char* src,char* output) {
+RexLang RexLang_New(IRVM vm,char* libpath,char* genpath,char* src,char* output) {
     RexLang ll;
     ll.ev = Compiler_New(
         KeywordMap_Make((KeywordRP[]){
@@ -1869,8 +1869,8 @@ RexLang RexLang_New(char* libpath,char* genpath,char* src,char* output) {
         (void*)RexLang_LogicCorrection,
         (void*)RexLang_Function_Handler
     );
-    ll.vm = IRVM_New();
-    
+
+    ll.vm = vm;
     ll.return_ssas = Vec_CStr_New();
     ll.ssas = 0;
     ll.logic = TOKEN_NONE;
@@ -1898,6 +1898,8 @@ RexLang RexLang_New(char* libpath,char* genpath,char* src,char* output) {
     RexLang_LoadIntType(&ll,U16_TYPE);
     RexLang_LoadIntType(&ll,U32_TYPE);
     RexLang_LoadIntType(&ll,U64_TYPE);
+    
+    RexLang_LoadIntType(&ll,ARCH_TYPE);
     
     RexLang_LoadVoidType(&ll);
     RexLang_LoadPointerType(&ll);

@@ -192,7 +192,7 @@ Token RexLang_Int_Handler_Size8(RexLang* ll,Token* op,Vector* args){
 }
 
 void RexLang_LoadIntType(RexLang* ll,CStr type){
-    const Number size = IRVM_Impl_Size(type);
+    const Number size = IRVM_Impl_Size(ll->vm.arch_bytes,type);
     
     TypeMap_Push(&ll->ev.sc.types,(Type[]){
         Type_Make(type,sizeof(RexLangVariable),OperatorInterationMap_Make((OperatorInterater[]){
@@ -441,6 +441,34 @@ void RexLang_LoadIntType(RexLang* ll,CStr type){
                 OPERATORDEFINER_END
             })),
             OperatorInterater_Make((CStr[]){ U64_TYPE,NULL },OperatorDefineMap_Make((OperatorDefiner[]){
+                OperatorDefiner_New(TOKEN_REXLANG_ASS,(Token(*)(void*,Token*,Vector*))RexLang_Int_Int_Handler_Ass),
+                OperatorDefiner_New(TOKEN_REXLANG_ASD,(Token(*)(void*,Token*,Vector*))RexLang_Int_Int_Handler_Asd),
+                OperatorDefiner_New(TOKEN_REXLANG_ASU,(Token(*)(void*,Token*,Vector*))RexLang_Int_Int_Handler_Asu),
+                OperatorDefiner_New(TOKEN_REXLANG_ASM,(Token(*)(void*,Token*,Vector*))RexLang_Int_Int_Handler_Asm),
+                OperatorDefiner_New(TOKEN_REXLANG_ASV,(Token(*)(void*,Token*,Vector*))RexLang_Int_Int_Handler_Asv),
+                OperatorDefiner_New(TOKEN_REXLANG_ADD,(Token(*)(void*,Token*,Vector*))RexLang_Int_Int_Handler_Add),
+                OperatorDefiner_New(TOKEN_REXLANG_SUB,(Token(*)(void*,Token*,Vector*))RexLang_Int_Int_Handler_Sub),
+                OperatorDefiner_New(TOKEN_REXLANG_MUL,(Token(*)(void*,Token*,Vector*))RexLang_Int_Int_Handler_Mul),
+                OperatorDefiner_New(TOKEN_REXLANG_DIV,(Token(*)(void*,Token*,Vector*))RexLang_Int_Int_Handler_Div),
+                OperatorDefiner_New(TOKEN_REXLANG_MOD,(Token(*)(void*,Token*,Vector*))RexLang_Int_Int_Handler_Mod),
+                OperatorDefiner_New(TOKEN_REXLANG_AND,(Token(*)(void*,Token*,Vector*))RexLang_Int_Int_Handler_And),
+                OperatorDefiner_New(TOKEN_REXLANG_OR,(Token(*)(void*,Token*,Vector*)) RexLang_Int_Int_Handler_Or),
+                OperatorDefiner_New(TOKEN_REXLANG_XOR,(Token(*)(void*,Token*,Vector*))RexLang_Int_Int_Handler_Xor),
+                OperatorDefiner_New(TOKEN_REXLANG_LND,(Token(*)(void*,Token*,Vector*))RexLang_Int_Int_Handler_Lnd),
+                OperatorDefiner_New(TOKEN_REXLANG_LOR,(Token(*)(void*,Token*,Vector*))RexLang_Int_Int_Handler_Lor),
+                OperatorDefiner_New(TOKEN_REXLANG_SHL,(Token(*)(void*,Token*,Vector*))RexLang_Int_Int_Handler_Shl),
+                OperatorDefiner_New(TOKEN_REXLANG_SHR,(Token(*)(void*,Token*,Vector*))RexLang_Int_Int_Handler_Shr),
+                OperatorDefiner_New(TOKEN_REXLANG_SHL,(Token(*)(void*,Token*,Vector*))RexLang_Int_Int_Handler_Shl),
+                OperatorDefiner_New(TOKEN_REXLANG_SHR,(Token(*)(void*,Token*,Vector*))RexLang_Int_Int_Handler_Shr),
+                OperatorDefiner_New(TOKEN_REXLANG_EQU,(Token(*)(void*,Token*,Vector*))RexLang_Int_Int_Handler_Equ),
+                OperatorDefiner_New(TOKEN_REXLANG_NEQ,(Token(*)(void*,Token*,Vector*))RexLang_Int_Int_Handler_Neq),
+                OperatorDefiner_New(TOKEN_REXLANG_LES,(Token(*)(void*,Token*,Vector*))RexLang_Int_Int_Handler_Les),
+                OperatorDefiner_New(TOKEN_REXLANG_GRT,(Token(*)(void*,Token*,Vector*))RexLang_Int_Int_Handler_Grt),
+                OperatorDefiner_New(TOKEN_REXLANG_LEQ,(Token(*)(void*,Token*,Vector*))RexLang_Int_Int_Handler_Leq),
+                OperatorDefiner_New(TOKEN_REXLANG_GRQ,(Token(*)(void*,Token*,Vector*))RexLang_Int_Int_Handler_Grq),
+                OPERATORDEFINER_END
+            })),
+            OperatorInterater_Make((CStr[]){ ARCH_TYPE,NULL },OperatorDefineMap_Make((OperatorDefiner[]){
                 OperatorDefiner_New(TOKEN_REXLANG_ASS,(Token(*)(void*,Token*,Vector*))RexLang_Int_Int_Handler_Ass),
                 OperatorDefiner_New(TOKEN_REXLANG_ASD,(Token(*)(void*,Token*,Vector*))RexLang_Int_Int_Handler_Asd),
                 OperatorDefiner_New(TOKEN_REXLANG_ASU,(Token(*)(void*,Token*,Vector*))RexLang_Int_Int_Handler_Asu),

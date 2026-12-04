@@ -26,7 +26,7 @@ int main(int argc,char** argv){
         return 2;
     }
 
-    RexLang ll = RexLang_New(libpath,"./lib/x64/generic",PATH_SRC,PATH_IRVM);
+    RexLang ll = RexLang_New(IRVM_New(IRVM_ARCH_64),libpath,"./lib/x64/generic",PATH_SRC,PATH_IRVM);
     RexLang_Build(&ll);
     RexLang_SaveIRVM(&ll);
     int status = ll.ev.error ? 1 : 0;

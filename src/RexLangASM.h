@@ -44,8 +44,8 @@ typedef struct RexLang {
     IRVM vm;            // store data
     CVector filesstack; // call stack of files -> path
     CVector filesinc;
-    CVector defines; // Vector<Define>
-    Vector logicpath; // Vector<LogicBlock>
+    CVector defines;    // Vector<Define>
+    Vector logicpath;   // Vector<LogicBlock>
     char* libpath;
     char* genpath;
     char* src;
@@ -76,6 +76,9 @@ Boolean RexLang_StructType(RexLang* ll,CStr type){
     else if(CStr_Cmp(type,U16_TYPE))    return False;
     else if(CStr_Cmp(type,U32_TYPE))    return False;
     else if(CStr_Cmp(type,U64_TYPE))    return False;
+    else if(CStr_Cmp(type,F32_TYPE))    return False;
+    else if(CStr_Cmp(type,F64_TYPE))    return False;
+    else if(CStr_Cmp(type,ARCH_TYPE))   return False;
     else                                return True;
 }
 CStr RexLang_Type(RexLang* ll,CStr type){
@@ -96,6 +99,15 @@ CStr RexLang_Type(RexLang* ll,CStr type){
     else if(CStr_Cmp(type,U16_TYPE))    return IRVM_TYPE_U16;
     else if(CStr_Cmp(type,U32_TYPE))    return IRVM_TYPE_U32;
     else if(CStr_Cmp(type,U64_TYPE))    return IRVM_TYPE_U64;
+    else if(CStr_Cmp(type,F32_TYPE))    return IRVM_TYPE_F32;
+    else if(CStr_Cmp(type,F64_TYPE))    return IRVM_TYPE_F64;
+    else if(CStr_Cmp(type,ARCH_TYPE)){
+        return (
+            ll->vm.arch_bytes == 2U ? IRVM_TYPE_U16 : (
+            ll->vm.arch_bytes == 4U ? IRVM_TYPE_U32 :
+            IRVM_TYPE_U64
+        ));
+    }
     else if(CStr_Cmp(type,VOID_TYPE))   return IRVM_TYPE_VOID;
     else{
         Compiler_ErrorHandler(&ll->ev,"type %s invalid!",type);
@@ -276,7 +288,7 @@ CStr RexLang_TypeOfPointer(CStr name){
 }
 int RexLang_Size(RexLang* ll,CStr name){
     if(RexLang_DrefType(name)){
-        return IRVM_ARCH_BYTES;
+        return ll->vm.arch_bytes;
     }else{
         Type* t = Scope_FindType(&ll->ev.sc,name);
         if(t){
@@ -851,10 +863,11 @@ CStr RexLang_LogicCmp(RexLang* ll,CStr type){
 
 Boolean RexLang_TypeInt(CStr typename){
     return (
-        CStr_Cmp(typename,I8_TYPE) || CStr_Cmp(typename,I16_TYPE) ||
+        CStr_Cmp(typename,I8_TYPE)  || CStr_Cmp(typename,I16_TYPE) ||
         CStr_Cmp(typename,I32_TYPE) || CStr_Cmp(typename,I64_TYPE) ||
-        CStr_Cmp(typename,U8_TYPE) || CStr_Cmp(typename,U16_TYPE) ||
-        CStr_Cmp(typename,U32_TYPE) || CStr_Cmp(typename,U64_TYPE)
+        CStr_Cmp(typename,U8_TYPE)  || CStr_Cmp(typename,U16_TYPE) ||
+        CStr_Cmp(typename,U32_TYPE) || CStr_Cmp(typename,U64_TYPE) ||
+        CStr_Cmp(typename,ARCH_TYPE)
     );
 }
 Boolean RexLang_TypeFloat(CStr typename){

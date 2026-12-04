@@ -33,41 +33,7 @@ data i8 &cstr.31 '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-'
 data i8 &cstr.32 'R' 'e' 'x' 'l' 'a' 'n' 'g' ' ' 'W' 'i' 'n' 'd' 'o' 'w' 0
 data i8 &cstr.33 'R' 'e' 'x' 'l' 'a' 'n' 'g' ' ' 'W' 'i' 'n' 'd' 'o' 'w' ' ' 'W' 'r' 'a' 'p' 'p' 'e' 'r' 's' 0
 
-extern i32 @f.NtReadFile u64 u64 u64 u64 ptr ptr u32 ptr ptr
-
-extern i32 @f.NtWriteFile u64 u64 u64 u64 ptr ptr u32 ptr ptr
-
-extern i32 @f.NtCreateFile ptr u32 ptr ptr ptr u32 u32 u32 u32 ptr u32
-
-extern i32 @f.NtClose u64
-
-extern i32 @f.NtDeviceIoControlFile u64 u64 u64 u64 ptr u32 ptr u32 ptr u32
-
-extern i32 @f.NtAllocateVirtualMemory u64 ptr u64 ptr u32 u32
-
-extern i32 @f.NtProtectVirtualMemory u64 ptr ptr u32 ptr
-
-extern i32 @f.NtFreeVirtualMemory u64 ptr ptr u32
-
-extern i32 @f.NtQueryInformationProcess u64 u32 ptr u32 ptr
-
-extern i32 @f.NtQueryInformationFile u64 ptr ptr u32 u32
-
-extern i32 @f.NtSetInformationFile u64 ptr ptr u32 u32
-
-extern i32 @f.NtTerminateProcess u64 i32
-
-extern i32 @f.NtWaitForSingleObject u64 u32 ptr
-
-extern i32 @f.NtDelayExecution u32 ptr
-
-extern i32 @f.NtQueryPerformanceCounter ptr ptr
-
-extern i32 @f.RtlUTF8ToUnicodeN ptr u32 ptr ptr u32
-
-extern i32 @f.RtlDosPathNameToNtPathName_U ptr ptr ptr ptr
-
-extern @f.RtlFreeUnicodeString ptr
+extern u64 @f.syscall i64 i64 i64 i64 i64 i64
 
 extern u64 @f.stdin
 
@@ -75,1169 +41,279 @@ extern u64 @f.stdout
 
 extern u64 @f.stderr
 
-define u32 @f.sys.page_protection u64
-    tar bb.21_UNNAMED0 
-    and u64 %1 &1 4 
-    ass u8 %0 %1 
-    brc %0 l.0_IF44_0 l.1_IF44_0 
-    tar l.0_IF44_0 
-    and u64 %3 &1 2 
-    ass u8 %2 %3 
-    brc %2 l.0_IF45_0 l.1_IF45_0 
-    tar l.0_IF45_0 
-    ass u32 %4 64 
-    ret %4 
-    tar l.1_LOG45_0 
-    tar l.1_IF45_0 
-    and u64 %6 &1 1 
-    ass u8 %5 %6 
-    brc %5 l.0_IF45_1 l.1_IF45_1 
-    tar l.0_IF45_1 
-    ass u32 %7 32 
-    ret %7 
-    tar l.1_LOG45_1 
-    tar l.1_IF45_1 
-    ass u32 %8 16 
-    ret %8 
-    tar l.1_LOG44_0 
-    tar l.1_IF44_0 
-    and u64 %10 &1 3 
-    ass u8 %9 %10 
-    brc %9 l.0_IF44_1 l.1_IF44_1 
-    tar l.0_IF44_1 
-    ass u32 %11 4 
-    ret %11 
-    tar l.1_LOG44_1 
-    tar l.1_IF44_1 
-    ass u32 %12 1 
-    ret %12 
-    ret 
-
-define u64 @f.sys.complete_io u64 i32 ptr
-    tar bb.22_UNNAMED0 
-    alloca i32 %final_status 
-    store i32 %final_status &2 
-    load i32 %1 %final_status 
-    eq i32 %2 %1 259 
-    ass u8 %0 %2 
-    brc %0 l.0_IF2_1 l.1_IF2_1 
-    tar l.0_IF2_1 
-    alloca i32 %wait_status 
-    ass u64 %4 &1 
-    ass u32 %5 0 
-    ass ptr %6 0 
-    call @f.NtWaitForSingleObject %3 %4 %5 %6 
-    store i32 %wait_status %3 
-    load i32 %8 %wait_status 
-    lt i32 %9 %8 0 
-    ass u8 %7 %9 
-    brc %7 l.0_IF3_1 l.1_IF3_1 
-    tar l.0_IF3_1 
-    alloca i64 %error 
-    neg i64 %10 1 
-    store i64 %error %10 
-    load i64 %11 %error 
-    ass u64 %12 %11 
-    ass u64 %13 %12 
-    destroy %error 
-    destroy %wait_status 
-    destroy %final_status 
-    ret %13 
-    destroy %error 
-    tar l.1_LOG3_1 
-    tar l.1_IF3_1 
-    ass ptr %14 &3 
-    add ptr %15 %14 0 
-    load u64 %16 %15 
-    ass i32 %17 %16 
-    store i32 %final_status %17 
-    destroy %wait_status 
-    tar l.1_LOG2_1 
-    tar l.1_IF2_1 
-    load i32 %19 %final_status 
-    gq i32 %20 %19 0 
-    ass u8 %18 %20 
-    brc %18 l.0_IF2_2 l.1_IF2_2 
-    tar l.0_IF2_2 
-    ass ptr %21 &3 
-    add ptr %22 %21 8 
-    load u64 %24 %22 
-    ass u64 %23 %24 
-    destroy %final_status 
-    ret %23 
-    tar l.1_LOG2_2 
-    tar l.1_IF2_2 
-    alloca i64 %error 
-    neg i64 %25 1 
-    store i64 %error %25 
-    load i64 %26 %error 
-    ass u64 %27 %26 
-    ass u64 %28 %27 
-    destroy %error 
-    destroy %final_status 
-    ret %28 
-    destroy %error 
-    destroy %final_status 
-    ret 
-
 define u64 @f.sys.read u64 ptr u64
-    tar bb.23_UNNAMED0 
-    shr u64 %1 &3 32 
-    nq u64 %2 %1 0 
-    ass u8 %0 %2 
-    brc %0 l.0_IF2_3 l.1_IF2_3 
-    tar l.0_IF2_3 
-    alloca i64 %error 
-    neg i64 %3 1 
-    store i64 %error %3 
-    load i64 %4 %error 
-    ass u64 %5 %4 
-    ass u64 %6 %5 
-    destroy %error 
-    ret %6 
-    destroy %error 
-    tar l.1_LOG2_3 
-    tar l.1_IF2_3 
-    allocs 16 %iosb 
-    alloca i32 %status 
-    ass u64 %8 &1 
-    ass u64 %9 0 
-    ass u64 %10 0 
-    ass u64 %11 0 
-    ass ptr %13 %iosb 
-    ass ptr %12 %13 
-    ass ptr %14 &2 
-    ass u32 %16 &3 
-    ass u32 %15 %16 
-    ass ptr %17 0 
-    ass ptr %18 0 
-    call @f.NtReadFile %7 %8 %9 %10 %11 %12 %14 %15 %17 %18 
-    store i32 %status %7 
-    ass u64 %20 &1 
-    load i32 %22 %status 
-    ass i32 %21 %22 
-    ass ptr %24 %iosb 
-    ass ptr %23 %24 
-    call @f.sys.complete_io %19 %20 %21 %23 
-    ass u64 %25 %19 
-    destroy %status 
-    destroy %iosb 
-    ret %25 
-    destroy %status 
-    destroy %iosb 
+    tar bb.4_UNNAMED0 
+    ass i64 %1 0 
+    ass i64 %2 &1 
+    ass u64 %4 &2 
+    ass i64 %3 %4 
+    ass i64 %5 &3 
+    ass i64 %6 0 
+    ass i64 %7 0 
+    call @f.syscall %0 %1 %2 %3 %5 %6 %7 
+    ass u64 %8 %0 
+    ass u64 %9 %8 
+    ret %9 
     ret 
 
 define u64 @f.sys.write u64 ptr u64
-    tar bb.24_UNNAMED0 
-    shr u64 %1 &3 32 
-    nq u64 %2 %1 0 
-    ass u8 %0 %2 
-    brc %0 l.0_IF2_4 l.1_IF2_4 
-    tar l.0_IF2_4 
-    alloca i64 %error 
-    neg i64 %3 1 
-    store i64 %error %3 
-    load i64 %4 %error 
-    ass u64 %5 %4 
-    ass u64 %6 %5 
-    destroy %error 
-    ret %6 
-    destroy %error 
-    tar l.1_LOG2_4 
-    tar l.1_IF2_4 
-    allocs 16 %iosb 
-    alloca i32 %status 
-    ass u64 %8 &1 
-    ass u64 %9 0 
-    ass u64 %10 0 
-    ass u64 %11 0 
-    ass ptr %13 %iosb 
-    ass ptr %12 %13 
-    ass ptr %14 &2 
-    ass u32 %16 &3 
-    ass u32 %15 %16 
-    ass ptr %17 0 
-    ass ptr %18 0 
-    call @f.NtWriteFile %7 %8 %9 %10 %11 %12 %14 %15 %17 %18 
-    store i32 %status %7 
-    ass u64 %20 &1 
-    load i32 %22 %status 
-    ass i32 %21 %22 
-    ass ptr %24 %iosb 
-    ass ptr %23 %24 
-    call @f.sys.complete_io %19 %20 %21 %23 
-    ass u64 %25 %19 
-    destroy %status 
-    destroy %iosb 
-    ret %25 
-    destroy %status 
-    destroy %iosb 
+    tar bb.5_UNNAMED0 
+    ass i64 %1 1 
+    ass i64 %2 &1 
+    ass u64 %4 &2 
+    ass i64 %3 %4 
+    ass i64 %5 &3 
+    ass i64 %6 0 
+    ass i64 %7 0 
+    call @f.syscall %0 %1 %2 %3 %5 %6 %7 
+    ass u64 %8 %0 
+    ass u64 %9 %8 
+    ret %9 
     ret 
 
 define u64 @f.sys.open ptr u64 u64
-    tar bb.25_UNNAMED0 
-    eq ptr %1 &1 0 
-    ass u8 %0 %1 
-    brc %0 l.0_IF2_5 l.1_IF2_5 
-    tar l.0_IF2_5 
-    alloca i64 %error 
-    neg i64 %2 1 
-    store i64 %error %2 
-    load i64 %3 %error 
-    ass u64 %4 %3 
-    ass u64 %5 %4 
-    destroy %error 
-    ret %5 
-    destroy %error 
-    tar l.1_LOG2_5 
-    tar l.1_IF2_5 
-    and u64 %7 &2 2048 
-    and u64 %8 &2 131072 
-    or u64 %9 %7 %8 
-    and u64 %10 &2 4194304 
-    or u64 %11 %9 %10 
-    ass u8 %6 %11 
-    brc %6 l.0_IF2_6 l.1_IF2_6 
-    tar l.0_IF2_6 
-    alloca i32 %error 
-    neg i64 %12 1073741637 
-    store i32 %error %12 
-    load i32 %13 %error 
-    ass i64 %14 %13 
-    ass u64 %15 %14 
-    ass u64 %16 %15 
-    destroy %error 
-    ret %16 
-    destroy %error 
-    tar l.1_LOG2_6 
-    tar l.1_IF2_6 
-    alloca u64 %path_length 
-    store u64 %path_length 0 
-    tar l.0_WHILE2_7 
-    load u64 %18 %path_length 
-    add ptr %19 &1 %18 
-    ass ptr %20 %19 
-    load i8 %21 %20 
-    nq i8 %22 %21 0 
-    ass u8 %17 %22 
-    brc %17 l.2_WHILE2_7 l.1_WHILE2_7 
-    tar l.2_WHILE2_7 
-    load u64 %23 %path_length 
-    add u64 %24 %23 1 
-    store u64 %path_length %24 
-    jmp l.0_WHILE2_7 
-    tar l.1_WHILE2_7 
-    load u64 %26 %path_length 
-    eq u64 %27 %26 0 
-    load u64 %28 %path_length 
-    gt u64 %29 %28 32760 
-    or u8 %30 %27 %29 
-    ass u8 %25 %30 
-    brc %25 l.0_IF2_8 l.1_IF2_8 
-    tar l.0_IF2_8 
-    alloca i64 %error 
-    neg i64 %31 1 
-    store i64 %error %31 
-    load i64 %32 %error 
-    ass u64 %33 %32 
-    ass u64 %34 %33 
-    destroy %error 
-    destroy %path_length 
-    ret %34 
-    destroy %error 
-    tar l.1_LOG2_8 
-    tar l.1_IF2_8 
-    alloca u64 %buffer_size 
-    load u64 %35 %path_length 
-    mul u64 %36 %35 2 
-    add u64 %37 %36 2 
-    store u64 %buffer_size %37 
-    alloca ptr %utf16_path 
-    load u64 %40 %buffer_size 
-    ass u64 %39 %40 
-    call @f.sys.alloc %38 %39 
-    ass ptr %41 %38 
-    store ptr %utf16_path %41 
-    load ptr %43 %utf16_path 
-    eq ptr %44 %43 0 
-    ass u8 %42 %44 
-    brc %42 l.0_IF2_9 l.1_IF2_9 
-    tar l.0_IF2_9 
-    alloca i64 %error 
-    neg i64 %45 1 
-    store i64 %error %45 
-    load i64 %46 %error 
-    ass u64 %47 %46 
-    ass u64 %48 %47 
-    destroy %error 
-    destroy %utf16_path 
-    destroy %buffer_size 
-    destroy %path_length 
-    ret %48 
-    destroy %error 
-    tar l.1_LOG2_9 
-    tar l.1_IF2_9 
-    alloca u32 %utf16_bytes 
-    store u32 %utf16_bytes 0 
-    alloca i32 %status 
-    load ptr %51 %utf16_path 
-    ass ptr %52 %51 
-    ass ptr %50 %52 
-    load u64 %54 %path_length 
-    mul u64 %55 %54 2 
-    ass u32 %56 %55 
-    ass u32 %53 %56 
-    ass ptr %58 %utf16_bytes 
-    ass ptr %57 %58 
-    ass ptr %59 &1 
-    load u64 %61 %path_length 
-    ass u32 %62 %61 
-    ass u32 %60 %62 
-    call @f.RtlUTF8ToUnicodeN %49 %50 %53 %57 %59 %60 
-    store i32 %status %49 
-    load i32 %64 %status 
-    lt i32 %65 %64 0 
-    ass u8 %63 %65 
-    brc %63 l.0_IF2_10 l.1_IF2_10 
-    tar l.0_IF2_10 
-    load ptr %68 %utf16_path 
-    ass ptr %67 %68 
-    load u64 %70 %buffer_size 
-    ass u64 %69 %70 
-    call @f.sys.free %67 %69 
-    load i32 %71 %status 
-    ass i64 %72 %71 
-    ass u64 %73 %72 
-    ass u64 %74 %73 
-    destroy %status 
-    destroy %utf16_bytes 
-    destroy %utf16_path 
-    destroy %buffer_size 
-    destroy %path_length 
-    ret %74 
-    tar l.1_LOG2_10 
-    tar l.1_IF2_10 
-    load ptr %75 %utf16_path 
-    load u32 %76 %utf16_bytes 
-    add ptr %77 %75 %76 
-    ass ptr %78 %77 
-    store i8 %78 0 
-    load u32 %79 %utf16_bytes 
-    add u32 %80 %79 1 
-    load ptr %81 %utf16_path 
-    add ptr %82 %81 %80 
-    ass ptr %83 %82 
-    store i8 %83 0 
-    allocs 16 %nt_name 
-    add ptr %84 %nt_name 0 
-    store u16 %84 0 
-    add ptr %85 %nt_name 2 
-    store u16 %85 0 
-    add ptr %86 %nt_name 4 
-    store u32 %86 0 
-    add ptr %87 %nt_name 8 
-    store u64 %87 0 
-    alloca i32 %path_status 
-    load ptr %90 %utf16_path 
-    ass ptr %91 %90 
-    ass ptr %89 %91 
-    ass ptr %93 %nt_name 
-    ass ptr %92 %93 
-    ass ptr %94 0 
-    ass ptr %95 0 
-    call @f.RtlDosPathNameToNtPathName_U %88 %89 %92 %94 %95 
-    store i32 %path_status %88 
-    load i32 %97 %path_status 
-    eq i32 %98 %97 0 
-    ass u8 %96 %98 
-    brc %96 l.0_IF2_11 l.1_IF2_11 
-    tar l.0_IF2_11 
-    load ptr %101 %utf16_path 
-    ass ptr %100 %101 
-    load u64 %103 %buffer_size 
-    ass u64 %102 %103 
-    call @f.sys.free %100 %102 
-    alloca i32 %error 
-    neg i64 %104 1073741765 
-    store i32 %error %104 
-    load i32 %105 %error 
-    ass i64 %106 %105 
-    ass u64 %107 %106 
-    ass u64 %108 %107 
-    destroy %error 
-    destroy %path_status 
-    destroy %nt_name 
-    destroy %status 
-    destroy %utf16_bytes 
-    destroy %utf16_path 
-    destroy %buffer_size 
-    destroy %path_length 
-    ret %108 
-    destroy %error 
-    tar l.1_LOG2_11 
-    tar l.1_IF2_11 
-    allocs 48 %oa 
-    allocs 16 %iosb 
-    alloca u64 %handle 
-    store u64 %handle 0 
-    add ptr %109 %oa 0 
-    store u32 %109 48 
-    add ptr %110 %oa 4 
-    store u32 %110 0 
-    add ptr %111 %oa 8 
-    store u64 %111 0 
-    add ptr %112 %oa 16 
-    ass ptr %113 %nt_name 
-    ass u64 %114 %113 
-    store u64 %112 %114 
-    add ptr %115 %oa 24 
-    store u32 %115 64 
-    add ptr %116 %oa 28 
-    store u32 %116 0 
-    add ptr %117 %oa 32 
-    store u64 %117 0 
-    add ptr %118 %oa 40 
-    store u64 %118 0 
-    alloca u64 %access_mode 
-    and u64 %119 &2 3 
-    store u64 %access_mode %119 
-    load u64 %121 %access_mode 
-    gt u64 %122 %121 2 
-    ass u8 %120 %122 
-    brc %120 l.0_IF2_12 l.1_IF2_12 
-    tar l.0_IF2_12 
-    ass ptr %125 %nt_name 
-    ass ptr %124 %125 
-    call @f.RtlFreeUnicodeString %124 
-    load ptr %128 %utf16_path 
-    ass ptr %127 %128 
-    load u64 %130 %buffer_size 
-    ass u64 %129 %130 
-    call @f.sys.free %127 %129 
-    alloca i32 %error 
-    neg i64 %131 1073741811 
-    store i32 %error %131 
-    load i32 %132 %error 
-    ass i64 %133 %132 
-    ass u64 %134 %133 
-    ass u64 %135 %134 
-    destroy %error 
-    destroy %access_mode 
-    destroy %handle 
-    destroy %iosb 
-    destroy %oa 
-    destroy %path_status 
-    destroy %nt_name 
-    destroy %status 
-    destroy %utf16_bytes 
-    destroy %utf16_path 
-    destroy %buffer_size 
-    destroy %path_length 
-    ret %135 
-    destroy %error 
-    tar l.1_LOG2_12 
-    tar l.1_IF2_12 
-    alloca u32 %desired_access 
-    store u32 %desired_access 1048576 
-    and u64 %137 &2 1024 
-    ass u8 %136 %137 
-    brc %136 l.0_IF2_13 l.1_IF2_13 
-    tar l.0_IF2_13 
-    load u32 %138 %desired_access 
-    or u32 %139 %138 4 
-    store u32 %desired_access %139 
-    load u64 %141 %access_mode 
-    eq u64 %142 %141 0 
-    load u64 %143 %access_mode 
-    eq u64 %144 %143 2 
-    or u8 %145 %142 %144 
-    ass u8 %140 %145 
-    brc %140 l.0_IF3_2 l.1_IF3_2 
-    tar l.0_IF3_2 
-    load u32 %146 %desired_access 
-    or u32 %147 %146 2147483648 
-    store u32 %desired_access %147 
-    tar l.1_LOG3_2 
-    tar l.1_IF3_2 
-    jmp l.1_LOG2_13 
-    tar l.1_IF2_13 
-    tar l.0_ELSE2_13 
-    load u64 %149 %access_mode 
-    eq u64 %150 %149 0 
-    load u64 %151 %access_mode 
-    eq u64 %152 %151 2 
-    or u8 %153 %150 %152 
-    ass u8 %148 %153 
-    brc %148 l.0_IF3_3 l.1_IF3_3 
-    tar l.0_IF3_3 
-    load u32 %154 %desired_access 
-    or u32 %155 %154 2147483648 
-    store u32 %desired_access %155 
-    tar l.1_LOG3_3 
-    tar l.1_IF3_3 
-    load u64 %157 %access_mode 
-    eq u64 %158 %157 1 
-    load u64 %159 %access_mode 
-    eq u64 %160 %159 2 
-    or u8 %161 %158 %160 
-    ass u8 %156 %161 
-    brc %156 l.0_IF3_4 l.1_IF3_4 
-    tar l.0_IF3_4 
-    load u32 %162 %desired_access 
-    or u32 %163 %162 1073741824 
-    store u32 %desired_access %163 
-    tar l.1_LOG3_4 
-    tar l.1_IF3_4 
-    tar l.1_LOG2_13 
-    alloca u32 %disposition 
-    store u32 %disposition 1 
-    and u64 %165 &2 64 
-    ass u8 %164 %165 
-    brc %164 l.0_IF2_14 l.1_IF2_14 
-    tar l.0_IF2_14 
-    and u64 %167 &2 128 
-    ass u8 %166 %167 
-    brc %166 l.0_IF3_5 l.1_IF3_5 
-    tar l.0_IF3_5 
-    store u32 %disposition 2 
-    jmp l.1_LOG3_5 
-    tar l.1_IF3_5 
-    tar l.0_ELSE3_5 
-    and u64 %169 &2 512 
-    ass u8 %168 %169 
-    brc %168 l.0_IF4_1 l.1_IF4_1 
-    tar l.0_IF4_1 
-    store u32 %disposition 5 
-    jmp l.1_LOG4_1 
-    tar l.1_IF4_1 
-    tar l.0_ELSE4_1 
-    store u32 %disposition 3 
-    tar l.1_LOG4_1 
-    tar l.1_LOG3_5 
-    jmp l.1_LOG2_14 
-    tar l.1_IF2_14 
-    tar l.0_ELSE2_14 
-    and u64 %171 &2 512 
-    ass u8 %170 %171 
-    brc %170 l.0_IF3_6 l.1_IF3_6 
-    tar l.0_IF3_6 
-    store u32 %disposition 4 
-    tar l.1_LOG3_6 
-    tar l.1_IF3_6 
-    tar l.1_LOG2_14 
-    alloca u32 %options 
-    store u32 %options 32 
-    and u64 %173 &2 65536 
-    ass u8 %172 %173 
-    brc %172 l.0_IF2_15 l.1_IF2_15 
-    tar l.0_IF2_15 
-    load u32 %174 %options 
-    or u32 %175 %174 1 
-    store u32 %options %175 
-    tar l.1_LOG2_15 
-    tar l.1_IF2_15 
-    and u64 %177 &2 4096 
-    and u64 %178 &2 1048576 
-    or u64 %179 %177 %178 
-    ass u8 %176 %179 
-    brc %176 l.0_IF2_16 l.1_IF2_16 
-    tar l.0_IF2_16 
-    load u32 %180 %options 
-    or u32 %181 %180 2 
-    store u32 %options %181 
-    tar l.1_LOG2_16 
-    tar l.1_IF2_16 
-    ass ptr %184 %handle 
-    ass ptr %183 %184 
-    load u32 %186 %desired_access 
-    ass u32 %185 %186 
-    ass ptr %188 %oa 
-    ass ptr %187 %188 
-    ass ptr %190 %iosb 
-    ass ptr %189 %190 
-    ass ptr %191 0 
-    ass u32 %192 0 
-    ass u32 %193 7 
-    load u32 %195 %disposition 
-    ass u32 %194 %195 
-    load u32 %197 %options 
-    ass u32 %196 %197 
-    ass ptr %198 0 
-    ass u32 %199 0 
-    call @f.NtCreateFile %182 %183 %185 %187 %189 %191 %192 %193 %194 %196 %198 %199 
-    store i32 %status %182 
-    ass ptr %202 %nt_name 
-    ass ptr %201 %202 
-    call @f.RtlFreeUnicodeString %201 
-    load ptr %205 %utf16_path 
-    ass ptr %204 %205 
-    load u64 %207 %buffer_size 
-    ass u64 %206 %207 
-    call @f.sys.free %204 %206 
-    load i32 %209 %status 
-    gq i32 %210 %209 0 
-    ass u8 %208 %210 
-    brc %208 l.0_IF2_17 l.1_IF2_17 
-    tar l.0_IF2_17 
-    load u64 %212 %handle 
-    ass u64 %211 %212 
-    destroy %options 
-    destroy %disposition 
-    destroy %desired_access 
-    destroy %access_mode 
-    destroy %handle 
-    destroy %iosb 
-    destroy %oa 
-    destroy %path_status 
-    destroy %nt_name 
-    destroy %status 
-    destroy %utf16_bytes 
-    destroy %utf16_path 
-    destroy %buffer_size 
-    destroy %path_length 
-    ret %211 
-    tar l.1_LOG2_17 
-    tar l.1_IF2_17 
-    load i32 %213 %status 
-    ass i64 %214 %213 
-    ass u64 %215 %214 
-    ass u64 %216 %215 
-    destroy %options 
-    destroy %disposition 
-    destroy %desired_access 
-    destroy %access_mode 
-    destroy %handle 
-    destroy %iosb 
-    destroy %oa 
-    destroy %path_status 
-    destroy %nt_name 
-    destroy %status 
-    destroy %utf16_bytes 
-    destroy %utf16_path 
-    destroy %buffer_size 
-    destroy %path_length 
-    ret %216 
-    destroy %options 
-    destroy %disposition 
-    destroy %desired_access 
-    destroy %access_mode 
-    destroy %handle 
-    destroy %iosb 
-    destroy %oa 
-    destroy %path_status 
-    destroy %nt_name 
-    destroy %status 
-    destroy %utf16_bytes 
-    destroy %utf16_path 
-    destroy %buffer_size 
-    destroy %path_length 
+    tar bb.6_UNNAMED0 
+    ass i64 %1 2 
+    ass u64 %3 &1 
+    ass i64 %2 %3 
+    ass i64 %4 &2 
+    ass i64 %5 &3 
+    ass i64 %6 0 
+    ass i64 %7 0 
+    call @f.syscall %0 %1 %2 %4 %5 %6 %7 
+    ass u64 %8 %0 
+    ass u64 %9 %8 
+    ret %9 
     ret 
 
 define @f.sys.close u64
-    tar bb.26_UNNAMED0 
-    ass u64 %1 &0 
-    call @f.NtClose %0 %1 
+    tar bb.7_UNNAMED0 
+    ass i64 %1 3 
+    ass i64 %2 &0 
+    ass i64 %3 0 
+    ass i64 %4 0 
+    ass i64 %5 0 
+    ass i64 %6 0 
+    call @f.syscall %0 %1 %2 %3 %4 %5 %6 
+    ret 
+
+define @f.sys.stat ptr ptr
+    tar bb.8_UNNAMED0 
+    ass i64 %1 4 
+    ass u64 %3 &0 
+    ass i64 %2 %3 
+    ass u64 %5 &1 
+    ass i64 %4 %5 
+    ass i64 %6 0 
+    ass i64 %7 0 
+    ass i64 %8 0 
+    call @f.syscall %0 %1 %2 %4 %6 %7 %8 
     ret 
 
 define @f.sys.fstat u64 ptr
-    tar bb.27_UNNAMED0 
-    alloca ptr %result 
-    ass ptr %0 &1 
-    store ptr %result %0 
-    allocs 24 %info 
-    allocs 16 %iosb 
-    alloca i32 %status 
-    ass u64 %2 &0 
-    ass ptr %4 %iosb 
-    ass ptr %3 %4 
-    ass ptr %6 %info 
-    ass ptr %5 %6 
-    ass u32 %7 24 
-    ass u32 %8 5 
-    call @f.NtQueryInformationFile %1 %2 %3 %5 %7 %8 
-    store i32 %status %1 
-    load i32 %10 %status 
-    lt i32 %11 %10 0 
-    ass u8 %9 %11 
-    brc %9 l.0_IF2_18 l.1_IF2_18 
-    tar l.0_IF2_18 
-    destroy %status 
-    destroy %iosb 
-    destroy %info 
-    destroy %result 
-    ret 
-    tar l.1_LOG2_18 
-    tar l.1_IF2_18 
-    load ptr %12 %result 
-    add ptr %13 %12 0 
-    store u64 %13 0 
-    load ptr %14 %result 
-    add ptr %15 %14 8 
-    store u64 %15 0 
-    load ptr %16 %result 
-    add ptr %17 %16 16 
-    add ptr %18 %info 16 
-    load u32 %19 %18 
-    store u64 %17 %19 
-    load ptr %20 %result 
-    add ptr %21 %20 24 
-    store u32 %21 0 
-    load ptr %22 %result 
-    add ptr %23 %22 28 
-    store u32 %23 0 
-    load ptr %24 %result 
-    add ptr %25 %24 32 
-    store u32 %25 0 
-    load ptr %26 %result 
-    add ptr %27 %26 36 
-    store u32 %27 0 
-    load ptr %28 %result 
-    add ptr %29 %28 40 
-    store u64 %29 0 
-    load ptr %30 %result 
-    add ptr %31 %30 48 
-    add ptr %32 %info 8 
-    load i64 %33 %32 
-    ass u64 %34 %33 
-    store u64 %31 %34 
-    load ptr %35 %result 
-    add ptr %36 %35 56 
-    store u64 %36 4096 
-    load ptr %37 %result 
-    add ptr %38 %37 64 
-    load ptr %39 %result 
-    add ptr %40 %39 48 
-    load u64 %41 %40 
-    add u64 %42 %41 511 
-    div u64 %43 %42 512 
-    store u64 %38 %43 
-    load ptr %44 %result 
-    add ptr %45 %44 72 
-    store u64 %45 0 
-    load ptr %46 %result 
-    add ptr %47 %46 80 
-    store u64 %47 0 
-    load ptr %48 %result 
-    add ptr %49 %48 88 
-    store u64 %49 0 
-    load ptr %50 %result 
-    add ptr %51 %50 96 
-    store u64 %51 0 
-    load ptr %52 %result 
-    add ptr %53 %52 104 
-    store u64 %53 0 
-    load ptr %54 %result 
-    add ptr %55 %54 112 
-    store u64 %55 0 
-    load ptr %56 %result 
-    add ptr %57 %56 120 
-    store u64 %57 0 
-    load ptr %58 %result 
-    add ptr %59 %58 128 
-    store u64 %59 0 
-    load ptr %60 %result 
-    add ptr %61 %60 136 
-    store u64 %61 0 
-    destroy %status 
-    destroy %iosb 
-    destroy %info 
-    destroy %result 
+    tar bb.9_UNNAMED0 
+    ass i64 %1 5 
+    ass i64 %2 &0 
+    ass u64 %4 &1 
+    ass i64 %3 %4 
+    ass i64 %5 0 
+    ass i64 %6 0 
+    ass i64 %7 0 
+    call @f.syscall %0 %1 %2 %3 %5 %6 %7 
     ret 
 
 define @f.sys.lseek u64 u64 u64
-    tar bb.28_UNNAMED0 
-    allocs 8 %position 
-    allocs 16 %iosb 
-    eq u64 %1 &2 0 
-    ass u8 %0 %1 
-    brc %0 l.0_IF2_19 l.1_IF2_19 
-    tar l.0_IF2_19 
-    add ptr %2 %position 0 
+    tar bb.10_UNNAMED0 
+    ass i64 %1 8 
+    ass i64 %2 &0 
     ass i64 %3 &1 
-    store i64 %2 %3 
-    jmp l.1_LOG2_19 
-    tar l.1_IF2_19 
-    tar l.0_ELSE2_19 
-    eq u64 %5 &2 1 
-    ass u8 %4 %5 
-    brc %4 l.0_IF3_7 l.1_IF3_7 
-    tar l.0_IF3_7 
-    alloca i32 %status 
-    ass u64 %7 &0 
-    ass ptr %9 %iosb 
-    ass ptr %8 %9 
-    ass ptr %11 %position 
-    ass ptr %10 %11 
-    ass u32 %12 8 
-    ass u32 %13 14 
-    call @f.NtQueryInformationFile %6 %7 %8 %10 %12 %13 
-    store i32 %status %6 
-    load i32 %15 %status 
-    lt i32 %16 %15 0 
-    ass u8 %14 %16 
-    brc %14 l.0_IF4_2 l.1_IF4_2 
-    tar l.0_IF4_2 
-    destroy %status 
-    destroy %iosb 
-    destroy %position 
-    ret 
-    tar l.1_LOG4_2 
-    tar l.1_IF4_2 
-    add ptr %17 %position 0 
-    ass i64 %18 &1 
-    load i64 %19 %17 
-    add i64 %20 %19 %18 
-    store i64 %17 %20 
-    destroy %status 
-    jmp l.1_LOG3_7 
-    tar l.1_IF3_7 
-    tar l.0_ELSE3_7 
-    eq u64 %22 &2 2 
-    ass u8 %21 %22 
-    brc %21 l.0_IF4_3 l.1_IF4_3 
-    tar l.0_IF4_3 
-    allocs 24 %info 
-    alloca i32 %status 
-    ass u64 %24 &0 
-    ass ptr %26 %iosb 
-    ass ptr %25 %26 
-    ass ptr %28 %info 
-    ass ptr %27 %28 
-    ass u32 %29 24 
-    ass u32 %30 5 
-    call @f.NtQueryInformationFile %23 %24 %25 %27 %29 %30 
-    store i32 %status %23 
-    load i32 %32 %status 
-    lt i32 %33 %32 0 
-    ass u8 %31 %33 
-    brc %31 l.0_IF5_1 l.1_IF5_1 
-    tar l.0_IF5_1 
-    destroy %status 
-    destroy %info 
-    destroy %iosb 
-    destroy %position 
-    ret 
-    tar l.1_LOG5_1 
-    tar l.1_IF5_1 
-    add ptr %34 %position 0 
-    add ptr %35 %info 8 
-    ass i64 %36 &1 
-    load i64 %37 %35 
-    add i64 %38 %37 %36 
-    store i64 %34 %38 
-    destroy %status 
-    destroy %info 
-    jmp l.1_LOG4_3 
-    tar l.1_IF4_3 
-    tar l.0_ELSE4_3 
-    destroy %iosb 
-    destroy %position 
-    ret 
-    tar l.1_LOG4_3 
-    tar l.1_LOG3_7 
-    tar l.1_LOG2_19 
-    ass u64 %40 &0 
-    ass ptr %42 %iosb 
-    ass ptr %41 %42 
-    ass ptr %44 %position 
-    ass ptr %43 %44 
-    ass u32 %45 8 
-    ass u32 %46 14 
-    call @f.NtSetInformationFile %39 %40 %41 %43 %45 %46 
-    destroy %iosb 
-    destroy %position 
-    ret 
-
-define u64 @f.sys.fcntl u64 u64 u64
-    tar bb.29_UNNAMED0 
-    alloca i32 %status 
-    neg i64 %0 1073741637 
-    store i32 %status %0 
-    eq u64 %2 &2 3 
-    eq u64 %3 &2 4 
-    or u8 %4 %2 %3 
-    ass u8 %1 %4 
-    brc %1 l.0_IF2_20 l.1_IF2_20 
-    tar l.0_IF2_20 
-    load i32 %5 %status 
-    ass i64 %6 %5 
-    ass u64 %7 %6 
-    ass u64 %8 %7 
-    destroy %status 
-    ret %8 
-    tar l.1_LOG2_20 
-    tar l.1_IF2_20 
-    neg i64 %9 1073741811 
-    store i32 %status %9 
-    load i32 %10 %status 
-    ass i64 %11 %10 
-    ass u64 %12 %11 
-    ass u64 %13 %12 
-    destroy %status 
-    ret %13 
-    destroy %status 
-    ret 
-
-define i32 @f.sys.ioctrl u64 u32 ptr u32 ptr u32 ptr
-    tar bb.30_UNNAMED0 
-    ass u64 %1 &1 
-    ass u64 %2 0 
-    ass u64 %3 0 
-    ass u64 %4 0 
-    ass ptr %5 &7 
-    ass u32 %6 &2 
-    ass ptr %7 &3 
-    ass u32 %8 &4 
-    ass ptr %9 &5 
-    ass u32 %10 &6 
-    call @f.NtDeviceIoControlFile %0 %1 %2 %3 %4 %5 %6 %7 %8 %9 %10 
-    ass i32 %11 %0 
-    ret %11 
+    ass i64 %4 &2 
+    ass i64 %5 0 
+    ass i64 %6 0 
+    call @f.syscall %0 %1 %2 %3 %4 %5 %6 
     ret 
 
 define ptr @f.sys.alloc u64
-    tar bb.31_UNNAMED0 
-    alloca ptr %base 
-    store ptr %base 0 
-    alloca u64 %size 
-    store u64 %size &1 
-    alloca i32 %status 
-    neg i64 %2 1 
-    ass u64 %1 %2 
-    ass ptr %4 %base 
-    ass ptr %3 %4 
-    ass u64 %5 0 
-    ass ptr %7 %size 
-    ass ptr %6 %7 
-    ass u32 %8 12288 
-    ass u32 %9 4 
-    call @f.NtAllocateVirtualMemory %0 %1 %3 %5 %6 %8 %9 
-    store i32 %status %0 
-    load i32 %11 %status 
-    lt i32 %12 %11 0 
-    ass u8 %10 %12 
-    brc %10 l.0_IF2_21 l.1_IF2_21 
-    tar l.0_IF2_21 
-    ass ptr %13 0 
-    destroy %status 
-    destroy %size 
-    destroy %base 
-    ret %13 
-    tar l.1_LOG2_21 
-    tar l.1_IF2_21 
-    load ptr %15 %base 
-    ass ptr %14 %15 
-    destroy %status 
-    destroy %size 
-    destroy %base 
-    ret %14 
-    destroy %status 
-    destroy %size 
-    destroy %base 
-    ret 
-
-define i32 @f.sys.protect ptr u64 u64
-    tar bb.32_UNNAMED0 
-    alloca ptr %base 
-    store ptr %base &1 
-    alloca u64 %size 
-    store u64 %size &2 
-    alloca u32 %old_protection 
-    neg i64 %2 1 
-    ass u64 %1 %2 
-    ass ptr %4 %base 
-    ass ptr %3 %4 
-    ass ptr %6 %size 
-    ass ptr %5 %6 
-    ass u64 %9 &3 
-    call @f.sys.page_protection %8 %9 
-    ass u32 %7 %8 
-    ass ptr %11 %old_protection 
-    ass ptr %10 %11 
-    call @f.NtProtectVirtualMemory %0 %1 %3 %5 %7 %10 
-    ass i32 %12 %0 
-    destroy %old_protection 
-    destroy %size 
-    destroy %base 
+    tar bb.11_UNNAMED0 
+    alloca i64 %result 
+    ass i64 %1 9 
+    ass i64 %2 0 
+    ass i64 %3 &1 
+    ass i64 %4 3 
+    ass i64 %5 34 
+    neg i64 %7 1 
+    ass i64 %6 %7 
+    call @f.syscall %0 %1 %2 %3 %4 %5 %6 
+    ass i64 %8 %0 
+    store i64 %result %8 
+    load i64 %10 %result 
+    lt i64 %11 %10 0 
+    ass u8 %9 %11 
+    brc %9 l.0_IF2_0 l.1_IF2_0 
+    tar l.0_IF2_0 
+    ass ptr %12 0 
+    destroy %result 
     ret %12 
-    destroy %old_protection 
-    destroy %size 
-    destroy %base 
+    tar l.1_LOG2_0 
+    tar l.1_IF2_0 
+    load i64 %13 %result 
+    ass ptr %14 %13 
+    ass ptr %15 %14 
+    destroy %result 
+    ret %15 
+    destroy %result 
     ret 
 
 define @f.sys.free ptr u64
-    tar bb.33_UNNAMED0 
-    alloca ptr %base 
-    store ptr %base &0 
-    alloca u64 %size 
-    store u64 %size 0 
-    neg i64 %2 1 
-    ass u64 %1 %2 
-    ass ptr %4 %base 
-    ass ptr %3 %4 
-    ass ptr %6 %size 
-    ass ptr %5 %6 
-    ass u32 %7 32768 
-    call @f.NtFreeVirtualMemory %0 %1 %3 %5 %7 
-    destroy %size 
-    destroy %base 
+    tar bb.12_UNNAMED0 
+    ass i64 %1 11 
+    ass u64 %3 &0 
+    ass i64 %2 %3 
+    ass i64 %4 &1 
+    ass i64 %5 0 
+    ass i64 %6 0 
+    ass i64 %7 0 
+    call @f.syscall %0 %1 %2 %4 %5 %6 %7 
     ret 
 
-define u64 @f.sys.getpid
-    tar bb.34_UNNAMED0 
-    allocs 48 %pbi 
-    alloca u32 %returned_length 
-    alloca i32 %status 
-    neg i64 %2 1 
-    ass u64 %1 %2 
-    ass u32 %3 0 
-    ass ptr %5 %pbi 
-    ass ptr %4 %5 
-    ass u32 %6 48 
-    ass ptr %8 %returned_length 
-    ass ptr %7 %8 
-    call @f.NtQueryInformationProcess %0 %1 %3 %4 %6 %7 
-    store i32 %status %0 
-    load i32 %10 %status 
-    lt i32 %11 %10 0 
-    ass u8 %9 %11 
-    brc %9 l.0_IF2_22 l.1_IF2_22 
-    tar l.0_IF2_22 
-    ass u64 %12 0 
-    destroy %status 
-    destroy %returned_length 
-    destroy %pbi 
-    ret %12 
-    tar l.1_LOG2_22 
-    tar l.1_IF2_22 
-    add ptr %13 %pbi 32 
-    load u64 %15 %13 
-    ass u64 %14 %15 
-    destroy %status 
-    destroy %returned_length 
-    destroy %pbi 
-    ret %14 
-    destroy %status 
-    destroy %returned_length 
-    destroy %pbi 
+define u64 @f.sys.ioctrl u64 u64 ptr u64
+    tar bb.13_UNNAMED0 
+    ass i64 %1 16 
+    ass i64 %2 &1 
+    ass i64 %3 &2 
+    ass u64 %5 &3 
+    ass i64 %4 %5 
+    ass i64 %6 &4 
+    ass i64 %7 0 
+    call @f.syscall %0 %1 %2 %3 %4 %6 %7 
+    ass u64 %8 %0 
+    ret %8 
     ret 
 
-define @f.sys.term u64 i32
-    tar bb.35_UNNAMED0 
-    ass u64 %1 &0 
-    ass i32 %2 &1 
-    call @f.NtTerminateProcess %0 %1 %2 
-    ret 
-
-global @f.sys.exit u64
-    tar bb.36_UNNAMED0 
-    neg i64 %2 1 
-    ass u64 %1 %2 
-    ass i32 %4 &0 
-    ass i32 %3 %4 
-    call @f.NtTerminateProcess %0 %1 %3 
-    ret 
-
-define i32 @f.sys.wait_handle u64 u64 ptr
-    tar bb.37_UNNAMED0 
-    ass u64 %1 &1 
-    ass u32 %3 &2 
-    ass u32 %2 %3 
-    ass ptr %4 &3 
-    call @f.NtWaitForSingleObject %0 %1 %2 %4 
-    ass i32 %5 %0 
-    ret %5 
+define @f.sys.pause
+    tar bb.14_UNNAMED0 
+    ass i64 %1 34 
+    ass i64 %2 0 
+    ass i64 %3 0 
+    ass i64 %4 0 
+    ass i64 %5 0 
+    ass i64 %6 0 
+    call @f.syscall %0 %1 %2 %3 %4 %5 %6 
     ret 
 
 define @f.sys.nanosleep u64
-    tar bb.38_UNNAMED0 
-    eq u64 %1 &0 0 
-    ass u8 %0 %1 
-    brc %0 l.0_IF2_23 l.1_IF2_23 
-    tar l.0_IF2_23 
+    tar bb.15_UNNAMED0 
+    allocs 16 %rqtp 
+    add ptr %0 %rqtp 0 
+    div u64 %1 &0 1000000000 
+    store u64 %0 %1 
+    add ptr %2 %rqtp 8 
+    mod u64 %3 &0 1000000000 
+    store u64 %2 %3 
+    ass i64 %5 35 
+    ass ptr %7 %rqtp 
+    ass u64 %8 %7 
+    ass i64 %6 %8 
+    ass i64 %9 0 
+    ass i64 %10 0 
+    ass i64 %11 0 
+    ass i64 %12 0 
+    call @f.syscall %4 %5 %6 %9 %10 %11 %12 
+    destroy %rqtp 
     ret 
-    tar l.1_LOG2_23 
-    tar l.1_IF2_23 
-    allocs 8 %interval 
-    add ptr %2 %interval 0 
-    div u64 %3 &0 100 
-    mod u64 %4 &0 100 
-    nq u64 %5 %4 0 
-    add u64 %6 %3 %5 
-    ass i64 %7 %6 
-    neg i64 %8 %7 
-    store i64 %2 %8 
-    ass u32 %10 0 
-    ass ptr %12 %interval 
-    ass ptr %11 %12 
-    call @f.NtDelayExecution %9 %10 %11 
-    destroy %interval 
+
+define u64 @f.sys.getpid
+    tar bb.16_UNNAMED0 
+    ass i64 %1 39 
+    ass i64 %2 0 
+    ass i64 %3 0 
+    ass i64 %4 0 
+    ass i64 %5 0 
+    ass i64 %6 0 
+    call @f.syscall %0 %1 %2 %3 %4 %5 %6 
+    ass u64 %7 %0 
+    ret %7 
+    ret 
+
+global @f.sys.exit u64
+    tar bb.17_UNNAMED0 
+    ass i64 %1 60 
+    ass i64 %2 &0 
+    ass i64 %3 0 
+    ass i64 %4 0 
+    ass i64 %5 0 
+    ass i64 %6 0 
+    call @f.syscall %0 %1 %2 %3 %4 %5 %6 
+    ret 
+
+define u64 @f.sys.waitpid u64 ptr u64
+    tar bb.18_UNNAMED0 
+    ass i64 %1 61 
+    ass i64 %2 &1 
+    ass u64 %4 &2 
+    ass i64 %3 %4 
+    ass i64 %5 &3 
+    ass i64 %6 0 
+    ass i64 %7 0 
+    call @f.syscall %0 %1 %2 %3 %5 %6 %7 
+    ass u64 %8 %0 
+    ret %8 
+    ret 
+
+define u64 @f.sys.kill u64 u64
+    tar bb.19_UNNAMED0 
+    ass i64 %1 62 
+    ass i64 %2 &1 
+    ass i64 %3 &2 
+    ass i64 %4 0 
+    ass i64 %5 0 
+    ass i64 %6 0 
+    call @f.syscall %0 %1 %2 %3 %4 %5 %6 
+    ass u64 %7 %0 
+    ret %7 
+    ret 
+
+define u64 @f.sys.fcntl u64 u64 u64
+    tar bb.20_UNNAMED0 
+    ass i64 %1 72 
+    ass i64 %2 &1 
+    ass i64 %3 &2 
+    ass i64 %4 &3 
+    ass i64 %5 0 
+    ass i64 %6 0 
+    call @f.syscall %0 %1 %2 %3 %4 %5 %6 
+    ass u64 %7 %0 
+    ret %7 
     ret 
 
 define u64 @f.sys.time_nano
-    tar bb.39_UNNAMED0 
-    allocs 8 %counter 
-    allocs 8 %frequency 
-    alloca i32 %status 
-    ass ptr %2 %counter 
-    ass ptr %1 %2 
-    ass ptr %4 %frequency 
-    ass ptr %3 %4 
-    call @f.NtQueryPerformanceCounter %0 %1 %3 
-    store i32 %status %0 
-    load i32 %6 %status 
-    lt i32 %7 %6 0 
-    add ptr %8 %frequency 0 
-    load i64 %9 %8 
-    lq i64 %10 %9 0 
-    or u8 %11 %7 %10 
-    ass u8 %5 %11 
-    brc %5 l.0_IF2_24 l.1_IF2_24 
-    tar l.0_IF2_24 
-    ass u64 %12 0 
-    destroy %status 
-    destroy %frequency 
-    destroy %counter 
-    ret %12 
-    tar l.1_LOG2_24 
-    tar l.1_IF2_24 
-    alloca u64 %ticks 
-    add ptr %13 %counter 0 
-    load i64 %14 %13 
+    tar bb.21_UNNAMED0 
+    allocs 16 %sp 
+    ass i64 %1 228 
+    ass i64 %2 1 
+    ass ptr %4 %sp 
+    ass u64 %5 %4 
+    ass i64 %3 %5 
+    ass i64 %6 0 
+    ass i64 %7 0 
+    ass i64 %8 0 
+    call @f.syscall %0 %1 %2 %3 %6 %7 %8 
+    add ptr %9 %sp 0 
+    load u64 %10 %9 
+    ass u64 %11 %10 
+    mul u64 %12 %11 1000000000 
+    add ptr %13 %sp 8 
+    load u64 %14 %13 
     ass u64 %15 %14 
-    store u64 %ticks %15 
-    alloca u64 %freq 
-    add ptr %16 %frequency 0 
-    load i64 %17 %16 
-    ass u64 %18 %17 
-    store u64 %freq %18 
-    load u64 %19 %ticks 
-    load u64 %20 %freq 
-    div u64 %21 %19 %20 
-    mul u64 %22 %21 1000000000 
-    load u64 %23 %ticks 
-    load u64 %24 %freq 
-    mod u64 %25 %23 %24 
-    load u64 %26 %freq 
-    div i64 %27 1000000000 %26 
-    mul u64 %28 %25 %27 
-    add u64 %29 %22 %28 
-    ass u64 %30 %29 
-    destroy %freq 
-    destroy %ticks 
-    destroy %status 
-    destroy %frequency 
-    destroy %counter 
-    ret %30 
-    destroy %freq 
-    destroy %ticks 
-    destroy %status 
-    destroy %frequency 
-    destroy %counter 
+    add u64 %16 %12 %15 
+    ass u64 %17 %16 
+    destroy %sp 
+    ret %17 
+    destroy %sp 
     ret 
 
 define u64 @f.sys.time_micro
-    tar bb.40_UNNAMED0 
+    tar bb.22_UNNAMED0 
     call @f.sys.time_nano %0 
     div u64 %1 %0 1000 
     ass u64 %2 %1 
@@ -1245,7 +321,7 @@ define u64 @f.sys.time_micro
     ret 
 
 define u64 @f.sys.time_milli
-    tar bb.41_UNNAMED0 
+    tar bb.23_UNNAMED0 
     call @f.sys.time_nano %0 
     div u64 %1 %0 1000000 
     ass u64 %2 %1 
@@ -1253,23 +329,23 @@ define u64 @f.sys.time_milli
     ret 
 
 define i64 @f.cstr.len ptr
-    tar bb.42_UNNAMED0 
+    tar bb.24_UNNAMED0 
     alloca i64 %size 
     store i64 %size 0 
-    tar l.0_WHILE2_25 
+    tar l.0_WHILE2_1 
     load i64 %1 %size 
     add ptr %2 &1 %1 
     ass ptr %3 %2 
     load i8 %4 %3 
     nq i8 %5 %4 0 
     ass u8 %0 %5 
-    brc %0 l.2_WHILE2_25 l.1_WHILE2_25 
-    tar l.2_WHILE2_25 
+    brc %0 l.2_WHILE2_1 l.1_WHILE2_1 
+    tar l.2_WHILE2_1 
     load i64 %6 %size 
     add i64 %7 %6 1 
     store i64 %size %7 
-    jmp l.0_WHILE2_25 
-    tar l.1_WHILE2_25 
+    jmp l.0_WHILE2_1 
+    tar l.1_WHILE2_1 
     load i64 %9 %size 
     ass i64 %8 %9 
     destroy %size 
@@ -1278,15 +354,15 @@ define i64 @f.cstr.len ptr
     ret 
 
 define @f.cstr.set ptr i8 i64
-    tar bb.43_UNNAMED0 
+    tar bb.25_UNNAMED0 
     alloca i64 %i 
     store i64 %i 0 
-    tar l.0_WHILE2_26 
+    tar l.0_WHILE2_2 
     load i64 %1 %i 
     lt i64 %2 %1 &2 
     ass u8 %0 %2 
-    brc %0 l.2_WHILE2_26 l.1_WHILE2_26 
-    tar l.2_WHILE2_26 
+    brc %0 l.2_WHILE2_2 l.1_WHILE2_2 
+    tar l.2_WHILE2_2 
     load i64 %3 %i 
     add ptr %4 &0 %3 
     ass ptr %5 %4 
@@ -1294,21 +370,21 @@ define @f.cstr.set ptr i8 i64
     load i64 %6 %i 
     add i64 %7 %6 1 
     store i64 %i %7 
-    jmp l.0_WHILE2_26 
-    tar l.1_WHILE2_26 
+    jmp l.0_WHILE2_2 
+    tar l.1_WHILE2_2 
     destroy %i 
     ret 
 
 define @f.cstr.cpy ptr ptr i64
-    tar bb.44_UNNAMED0 
+    tar bb.26_UNNAMED0 
     alloca i64 %i 
     store i64 %i 0 
-    tar l.0_WHILE2_27 
+    tar l.0_WHILE2_3 
     load i64 %1 %i 
     lt i64 %2 %1 &2 
     ass u8 %0 %2 
-    brc %0 l.2_WHILE2_27 l.1_WHILE2_27 
-    tar l.2_WHILE2_27 
+    brc %0 l.2_WHILE2_3 l.1_WHILE2_3 
+    tar l.2_WHILE2_3 
     load i64 %3 %i 
     add ptr %4 &0 %3 
     ass ptr %5 %4 
@@ -1320,21 +396,21 @@ define @f.cstr.cpy ptr ptr i64
     load i64 %10 %i 
     add i64 %11 %10 1 
     store i64 %i %11 
-    jmp l.0_WHILE2_27 
-    tar l.1_WHILE2_27 
+    jmp l.0_WHILE2_3 
+    tar l.1_WHILE2_3 
     destroy %i 
     ret 
 
 define @f.cstr.mov ptr ptr i64
-    tar bb.45_UNNAMED0 
+    tar bb.27_UNNAMED0 
     alloca i64 %i 
     store i64 %i 0 
-    tar l.0_FOR3_8 
+    tar l.0_FOR3_0 
     load i64 %1 %i 
     lt i64 %2 %1 &2 
     ass u8 %0 %2 
-    brc %0 l.2_FOR3_8 l.1_FOR3_8 
-    tar l.2_FOR3_8 
+    brc %0 l.2_FOR3_0 l.1_FOR3_0 
+    tar l.2_FOR3_0 
     load i64 %3 %i 
     add ptr %4 &0 %3 
     ass ptr %5 %4 
@@ -1350,13 +426,13 @@ define @f.cstr.mov ptr ptr i64
     load i64 %13 %i 
     add i64 %14 %13 1 
     store i64 %i %14 
-    jmp l.0_FOR3_8 
-    tar l.1_FOR3_8 
+    jmp l.0_FOR3_0 
+    tar l.1_FOR3_0 
     destroy %i 
     ret 
 
 define i8 @f.cstr.cmp ptr ptr
-    tar bb.46_UNNAMED0 
+    tar bb.28_UNNAMED0 
     alloca i64 %size1 
     ass ptr %1 &1 
     call @f.cstr.len %0 %1 
@@ -1369,23 +445,23 @@ define i8 @f.cstr.cmp ptr ptr
     load i64 %6 %size2 
     nq i64 %7 %5 %6 
     ass u8 %4 %7 
-    brc %4 l.0_IF2_28 l.1_IF2_28 
-    tar l.0_IF2_28 
+    brc %4 l.0_IF2_4 l.1_IF2_4 
+    tar l.0_IF2_4 
     ass i8 %8 0 
     destroy %size2 
     destroy %size1 
     ret %8 
-    tar l.1_LOG2_28 
-    tar l.1_IF2_28 
+    tar l.1_LOG2_4 
+    tar l.1_IF2_4 
     alloca i64 %i 
     store i64 %i 0 
-    tar l.0_FOR3_9 
+    tar l.0_FOR3_1 
     load i64 %10 %i 
     load i64 %11 %size1 
     lt i64 %12 %10 %11 
     ass u8 %9 %12 
-    brc %9 l.2_FOR3_9 l.1_FOR3_9 
-    tar l.2_FOR3_9 
+    brc %9 l.2_FOR3_1 l.1_FOR3_1 
+    tar l.2_FOR3_1 
     load i64 %14 %i 
     add ptr %15 &1 %14 
     ass ptr %16 %15 
@@ -1396,20 +472,20 @@ define i8 @f.cstr.cmp ptr ptr
     load i8 %21 %19 
     nq i8 %22 %20 %21 
     ass u8 %13 %22 
-    brc %13 l.0_IF4_4 l.1_IF4_4 
-    tar l.0_IF4_4 
+    brc %13 l.0_IF4_0 l.1_IF4_0 
+    tar l.0_IF4_0 
     ass i8 %23 0 
     destroy %i 
     destroy %size2 
     destroy %size1 
     ret %23 
-    tar l.1_LOG4_4 
-    tar l.1_IF4_4 
+    tar l.1_LOG4_0 
+    tar l.1_IF4_0 
     load i64 %24 %i 
     add i64 %25 %24 1 
     store i64 %i %25 
-    jmp l.0_FOR3_9 
-    tar l.1_FOR3_9 
+    jmp l.0_FOR3_1 
+    tar l.1_FOR3_1 
     destroy %i 
     ass i8 %26 1 
     destroy %size2 
@@ -1420,40 +496,40 @@ define i8 @f.cstr.cmp ptr ptr
     ret 
 
 define i64 @f.cstr.find ptr i8
-    tar bb.47_UNNAMED0 
+    tar bb.29_UNNAMED0 
     alloca i64 %size1 
     ass ptr %1 &1 
     call @f.cstr.len %0 %1 
     store i64 %size1 %0 
     alloca i64 %i 
     store i64 %i 0 
-    tar l.0_FOR3_10 
+    tar l.0_FOR3_2 
     load i64 %3 %i 
     load i64 %4 %size1 
     lt i64 %5 %3 %4 
     ass u8 %2 %5 
-    brc %2 l.2_FOR3_10 l.1_FOR3_10 
-    tar l.2_FOR3_10 
+    brc %2 l.2_FOR3_2 l.1_FOR3_2 
+    tar l.2_FOR3_2 
     load i64 %7 %i 
     add ptr %8 &1 %7 
     ass ptr %9 %8 
     load i8 %10 %9 
     eq i8 %11 %10 &2 
     ass u8 %6 %11 
-    brc %6 l.0_IF4_5 l.1_IF4_5 
-    tar l.0_IF4_5 
+    brc %6 l.0_IF4_1 l.1_IF4_1 
+    tar l.0_IF4_1 
     load i64 %13 %i 
     ass i64 %12 %13 
     destroy %i 
     destroy %size1 
     ret %12 
-    tar l.1_LOG4_5 
-    tar l.1_IF4_5 
+    tar l.1_LOG4_1 
+    tar l.1_IF4_1 
     load i64 %14 %i 
     add i64 %15 %14 1 
     store i64 %i %15 
-    jmp l.0_FOR3_10 
-    tar l.1_FOR3_10 
+    jmp l.0_FOR3_2 
+    tar l.1_FOR3_2 
     destroy %i 
     load i64 %17 %size1 
     ass i64 %16 %17 
@@ -1463,7 +539,7 @@ define i64 @f.cstr.find ptr i8
     ret 
 
 define i64 @f.cstr.findc ptr ptr
-    tar bb.48_UNNAMED0 
+    tar bb.30_UNNAMED0 
     alloca i64 %psize 
     ass ptr %1 &2 
     call @f.cstr.len %0 %1 
@@ -1474,13 +550,13 @@ define i64 @f.cstr.findc ptr ptr
     store i64 %ssize %2 
     alloca i64 %i 
     store i64 %i 0 
-    tar l.0_FOR3_11 
+    tar l.0_FOR3_3 
     load i64 %5 %i 
     load i64 %6 %ssize 
     lt i64 %7 %5 %6 
     ass u8 %4 %7 
-    brc %4 l.2_FOR3_11 l.1_FOR3_11 
-    tar l.2_FOR3_11 
+    brc %4 l.2_FOR3_3 l.1_FOR3_3 
+    tar l.2_FOR3_3 
     alloca i8 %ch 
     load i64 %8 %i 
     add ptr %9 &1 %8 
@@ -1489,13 +565,13 @@ define i64 @f.cstr.findc ptr ptr
     store i8 %ch %11 
     alloca i64 %j 
     store i64 %j 0 
-    tar l.0_FOR5_2 
+    tar l.0_FOR5_0 
     load i64 %13 %j 
     load i64 %14 %psize 
     lt i64 %15 %13 %14 
     ass u8 %12 %15 
-    brc %12 l.2_FOR5_2 l.1_FOR5_2 
-    tar l.2_FOR5_2 
+    brc %12 l.2_FOR5_0 l.1_FOR5_0 
+    tar l.2_FOR5_0 
     load i64 %17 %j 
     add ptr %18 &2 %17 
     ass ptr %19 %18 
@@ -1503,8 +579,8 @@ define i64 @f.cstr.findc ptr ptr
     load i8 %21 %19 
     eq i8 %22 %20 %21 
     ass u8 %16 %22 
-    brc %16 l.0_IF6_1 l.1_IF6_1 
-    tar l.0_IF6_1 
+    brc %16 l.0_IF6_0 l.1_IF6_0 
+    tar l.0_IF6_0 
     load i64 %24 %i 
     ass i64 %23 %24 
     destroy %j 
@@ -1513,20 +589,20 @@ define i64 @f.cstr.findc ptr ptr
     destroy %ssize 
     destroy %psize 
     ret %23 
-    tar l.1_LOG6_1 
-    tar l.1_IF6_1 
+    tar l.1_LOG6_0 
+    tar l.1_IF6_0 
     load i64 %25 %j 
     add i64 %26 %25 1 
     store i64 %j %26 
-    jmp l.0_FOR5_2 
-    tar l.1_FOR5_2 
+    jmp l.0_FOR5_0 
+    tar l.1_FOR5_0 
     destroy %j 
     load i64 %27 %i 
     add i64 %28 %27 1 
     store i64 %i %28 
     destroy %ch 
-    jmp l.0_FOR3_11 
-    tar l.1_FOR3_11 
+    jmp l.0_FOR3_3 
+    tar l.1_FOR3_3 
     destroy %i 
     load i64 %30 %ssize 
     ass i64 %29 %30 
@@ -1538,7 +614,7 @@ define i64 @f.cstr.findc ptr ptr
     ret 
 
 define i64 @f.cstr.findnot ptr ptr
-    tar bb.49_UNNAMED0 
+    tar bb.31_UNNAMED0 
     alloca u64 %psize 
     ass ptr %1 &2 
     call @f.cstr.len %0 %1 
@@ -1549,13 +625,13 @@ define i64 @f.cstr.findnot ptr ptr
     store u64 %ssize %2 
     alloca u64 %i 
     store u64 %i 0 
-    tar l.0_FOR3_12 
+    tar l.0_FOR3_4 
     load u64 %5 %i 
     load u64 %6 %ssize 
     lt u64 %7 %5 %6 
     ass u8 %4 %7 
-    brc %4 l.2_FOR3_12 l.1_FOR3_12 
-    tar l.2_FOR3_12 
+    brc %4 l.2_FOR3_4 l.1_FOR3_4 
+    tar l.2_FOR3_4 
     alloca i8 %ch 
     load u64 %8 %i 
     add ptr %9 &1 %8 
@@ -1564,13 +640,13 @@ define i64 @f.cstr.findnot ptr ptr
     store i8 %ch %11 
     alloca u64 %j 
     store u64 %j 0 
-    tar l.0_FOR5_3 
+    tar l.0_FOR5_1 
     load u64 %13 %j 
     load u64 %14 %psize 
     lt u64 %15 %13 %14 
     ass u8 %12 %15 
-    brc %12 l.2_FOR5_3 l.1_FOR5_3 
-    tar l.2_FOR5_3 
+    brc %12 l.2_FOR5_1 l.1_FOR5_1 
+    tar l.2_FOR5_1 
     load u64 %17 %j 
     add ptr %18 &2 %17 
     ass ptr %19 %18 
@@ -1578,19 +654,19 @@ define i64 @f.cstr.findnot ptr ptr
     load i8 %21 %19 
     eq i8 %22 %20 %21 
     ass u8 %16 %22 
-    brc %16 l.0_IF6_2 l.1_IF6_2 
-    tar l.0_IF6_2 
+    brc %16 l.0_IF6_1 l.1_IF6_1 
+    tar l.0_IF6_1 
     load u64 %23 %psize 
     store u64 %j %23 
-    tar l.1_LOG6_2 
-    tar l.1_IF6_2 
+    tar l.1_LOG6_1 
+    tar l.1_IF6_1 
     load u64 %25 %psize 
     sub u64 %26 %25 1 
     load u64 %27 %j 
     eq u64 %28 %27 %26 
     ass u8 %24 %28 
-    brc %24 l.0_IF6_3 l.1_IF6_3 
-    tar l.0_IF6_3 
+    brc %24 l.0_IF6_2 l.1_IF6_2 
+    tar l.0_IF6_2 
     load u64 %30 %i 
     ass i64 %29 %30 
     destroy %j 
@@ -1599,20 +675,20 @@ define i64 @f.cstr.findnot ptr ptr
     destroy %ssize 
     destroy %psize 
     ret %29 
-    tar l.1_LOG6_3 
-    tar l.1_IF6_3 
+    tar l.1_LOG6_2 
+    tar l.1_IF6_2 
     load u64 %31 %j 
     add u64 %32 %31 1 
     store u64 %j %32 
-    jmp l.0_FOR5_3 
-    tar l.1_FOR5_3 
+    jmp l.0_FOR5_1 
+    tar l.1_FOR5_1 
     destroy %j 
     load u64 %33 %i 
     add u64 %34 %33 1 
     store u64 %i %34 
     destroy %ch 
-    jmp l.0_FOR3_12 
-    tar l.1_FOR3_12 
+    jmp l.0_FOR3_4 
+    tar l.1_FOR3_4 
     destroy %i 
     load u64 %36 %ssize 
     ass i64 %35 %36 
@@ -1624,7 +700,7 @@ define i64 @f.cstr.findnot ptr ptr
     ret 
 
 define u8 @f.char.alpha i8
-    tar bb.50_UNNAMED0 
+    tar bb.32_UNNAMED0 
     gq i8 %0 &1 65 
     lt i8 %1 &1 91 
     and u8 %2 %0 %1 
@@ -1637,7 +713,7 @@ define u8 @f.char.alpha i8
     ret 
 
 define u8 @f.char.num i8
-    tar bb.51_UNNAMED0 
+    tar bb.33_UNNAMED0 
     gq i8 %0 &1 48 
     lt i8 %1 &1 58 
     and u8 %2 %0 %1 
@@ -1646,7 +722,7 @@ define u8 @f.char.num i8
     ret 
 
 define u8 @f.char.alphanum i8
-    tar bb.52_UNNAMED0 
+    tar bb.34_UNNAMED0 
     ass i8 %1 &1 
     call @f.char.alpha %0 %1 
     ass i8 %3 &1 
@@ -1657,194 +733,194 @@ define u8 @f.char.alphanum i8
     ret 
 
 define i8 @f.char.to.dec i64
-    tar bb.53_UNNAMED0 
+    tar bb.35_UNNAMED0 
     gq i64 %1 &1 0 
     lt i64 %2 &1 10 
     and u8 %3 %1 %2 
     ass u8 %0 %3 
-    brc %0 l.0_IF2_29 l.1_IF2_29 
-    tar l.0_IF2_29 
+    brc %0 l.0_IF2_5 l.1_IF2_5 
+    tar l.0_IF2_5 
     add i64 %4 &1 48 
     ass i8 %5 %4 
     ret %5 
-    tar l.1_LOG2_29 
-    tar l.1_IF2_29 
+    tar l.1_LOG2_5 
+    tar l.1_IF2_5 
     ass i8 %6 0 
     ret %6 
     ret 
 
 define i8 @f.char.to.hex i64
-    tar bb.54_UNNAMED0 
+    tar bb.36_UNNAMED0 
     gq i64 %1 &1 0 
     lt i64 %2 &1 10 
     and u8 %3 %1 %2 
     ass u8 %0 %3 
-    brc %0 l.0_IF2_30 l.1_IF2_30 
-    tar l.0_IF2_30 
+    brc %0 l.0_IF2_6 l.1_IF2_6 
+    tar l.0_IF2_6 
     add i64 %4 &1 48 
     ass i8 %5 %4 
     ret %5 
-    tar l.1_LOG2_30 
-    tar l.1_IF2_30 
+    tar l.1_LOG2_6 
+    tar l.1_IF2_6 
     gq i64 %7 &1 10 
     lt i64 %8 &1 16 
     and u8 %9 %7 %8 
     ass u8 %6 %9 
-    brc %6 l.0_IF2_31 l.1_IF2_31 
-    tar l.0_IF2_31 
+    brc %6 l.0_IF2_7 l.1_IF2_7 
+    tar l.0_IF2_7 
     add i64 %10 &1 55 
     ass i8 %11 %10 
     ret %11 
-    tar l.1_LOG2_31 
-    tar l.1_IF2_31 
+    tar l.1_LOG2_7 
+    tar l.1_IF2_7 
     ass i8 %12 0 
     ret %12 
     ret 
 
 define i8 @f.char.to.oct i64
-    tar bb.55_UNNAMED0 
+    tar bb.37_UNNAMED0 
     gq i64 %1 &1 0 
     lt i64 %2 &1 8 
     and u8 %3 %1 %2 
     ass u8 %0 %3 
-    brc %0 l.0_IF2_32 l.1_IF2_32 
-    tar l.0_IF2_32 
+    brc %0 l.0_IF2_8 l.1_IF2_8 
+    tar l.0_IF2_8 
     add i64 %4 &1 48 
     ass i8 %5 %4 
     ret %5 
-    tar l.1_LOG2_32 
-    tar l.1_IF2_32 
+    tar l.1_LOG2_8 
+    tar l.1_IF2_8 
     ass i8 %6 0 
     ret %6 
     ret 
 
 define i8 @f.char.to.bin i64
-    tar bb.56_UNNAMED0 
+    tar bb.38_UNNAMED0 
     gq i64 %1 &1 0 
     lt i64 %2 &1 2 
     and u8 %3 %1 %2 
     ass u8 %0 %3 
-    brc %0 l.0_IF2_33 l.1_IF2_33 
-    tar l.0_IF2_33 
+    brc %0 l.0_IF2_9 l.1_IF2_9 
+    tar l.0_IF2_9 
     add i64 %4 &1 48 
     ass i8 %5 %4 
     ret %5 
-    tar l.1_LOG2_33 
-    tar l.1_IF2_33 
+    tar l.1_LOG2_9 
+    tar l.1_IF2_9 
     ass i8 %6 0 
     ret %6 
     ret 
 
 define i64 @f.char.by.dec i8
-    tar bb.57_UNNAMED0 
+    tar bb.39_UNNAMED0 
     gq i8 %1 &1 48 
     lt i8 %2 &1 58 
     and u8 %3 %1 %2 
     ass u8 %0 %3 
-    brc %0 l.0_IF2_34 l.1_IF2_34 
-    tar l.0_IF2_34 
+    brc %0 l.0_IF2_10 l.1_IF2_10 
+    tar l.0_IF2_10 
     sub i8 %4 &1 48 
     ass i64 %5 %4 
     ret %5 
-    tar l.1_LOG2_34 
-    tar l.1_IF2_34 
+    tar l.1_LOG2_10 
+    tar l.1_IF2_10 
     ass i64 %6 0 
     ret %6 
     ret 
 
 define i64 @f.char.by.hex i8
-    tar bb.58_UNNAMED0 
+    tar bb.40_UNNAMED0 
     gq i8 %1 &1 48 
     lt i8 %2 &1 58 
     and u8 %3 %1 %2 
     ass u8 %0 %3 
-    brc %0 l.0_IF2_35 l.1_IF2_35 
-    tar l.0_IF2_35 
+    brc %0 l.0_IF2_11 l.1_IF2_11 
+    tar l.0_IF2_11 
     sub i8 %4 &1 48 
     ass i64 %5 %4 
     ret %5 
-    tar l.1_LOG2_35 
-    tar l.1_IF2_35 
+    tar l.1_LOG2_11 
+    tar l.1_IF2_11 
     gq i8 %7 &1 65 
     lt i8 %8 &1 71 
     and u8 %9 %7 %8 
     ass u8 %6 %9 
-    brc %6 l.0_IF2_36 l.1_IF2_36 
-    tar l.0_IF2_36 
+    brc %6 l.0_IF2_12 l.1_IF2_12 
+    tar l.0_IF2_12 
     sub i8 %10 &1 55 
     ass i64 %11 %10 
     ret %11 
-    tar l.1_LOG2_36 
-    tar l.1_IF2_36 
+    tar l.1_LOG2_12 
+    tar l.1_IF2_12 
     gq i8 %13 &1 97 
     lt i8 %14 &1 103 
     and u8 %15 %13 %14 
     ass u8 %12 %15 
-    brc %12 l.0_IF2_37 l.1_IF2_37 
-    tar l.0_IF2_37 
+    brc %12 l.0_IF2_13 l.1_IF2_13 
+    tar l.0_IF2_13 
     sub i8 %16 &1 87 
     ass i64 %17 %16 
     ret %17 
-    tar l.1_LOG2_37 
-    tar l.1_IF2_37 
+    tar l.1_LOG2_13 
+    tar l.1_IF2_13 
     ass i64 %18 0 
     ret %18 
     ret 
 
 define i64 @f.char.by.oct i8
-    tar bb.59_UNNAMED0 
+    tar bb.41_UNNAMED0 
     gq i8 %1 &1 48 
     lt i8 %2 &1 56 
     and u8 %3 %1 %2 
     ass u8 %0 %3 
-    brc %0 l.0_IF2_38 l.1_IF2_38 
-    tar l.0_IF2_38 
+    brc %0 l.0_IF2_14 l.1_IF2_14 
+    tar l.0_IF2_14 
     sub i8 %4 &1 48 
     ass i64 %5 %4 
     ret %5 
-    tar l.1_LOG2_38 
-    tar l.1_IF2_38 
+    tar l.1_LOG2_14 
+    tar l.1_IF2_14 
     ass i64 %6 0 
     ret %6 
     ret 
 
 define i64 @f.char.by.bin i8
-    tar bb.60_UNNAMED0 
+    tar bb.42_UNNAMED0 
     gq i8 %1 &1 48 
     lt i8 %2 &1 50 
     and u8 %3 %1 %2 
     ass u8 %0 %3 
-    brc %0 l.0_IF2_39 l.1_IF2_39 
-    tar l.0_IF2_39 
+    brc %0 l.0_IF2_15 l.1_IF2_15 
+    tar l.0_IF2_15 
     sub i8 %4 &1 48 
     ass i64 %5 %4 
     ret %5 
-    tar l.1_LOG2_39 
-    tar l.1_IF2_39 
+    tar l.1_LOG2_15 
+    tar l.1_IF2_15 
     ass i64 %6 0 
     ret %6 
     ret 
 
 define u64 @f.math.uint.pow u64 u64
-    tar bb.61_UNNAMED0 
+    tar bb.43_UNNAMED0 
     alloca u64 %exp 
     store u64 %exp &2 
     alloca u64 %out 
     store u64 %out 1 
-    tar l.0_WHILE2_40 
+    tar l.0_WHILE2_16 
     load u64 %1 %exp 
     gt u64 %2 %1 0 
     ass u8 %0 %2 
-    brc %0 l.2_WHILE2_40 l.1_WHILE2_40 
-    tar l.2_WHILE2_40 
+    brc %0 l.2_WHILE2_16 l.1_WHILE2_16 
+    tar l.2_WHILE2_16 
     load u64 %3 %out 
     mul u64 %4 %3 &1 
     store u64 %out %4 
     load u64 %5 %exp 
     sub u64 %6 %5 1 
     store u64 %exp %6 
-    jmp l.0_WHILE2_40 
-    tar l.1_WHILE2_40 
+    jmp l.0_WHILE2_16 
+    tar l.1_WHILE2_16 
     load u64 %8 %out 
     ass u64 %7 %8 
     destroy %out 
@@ -1855,26 +931,26 @@ define u64 @f.math.uint.pow u64 u64
     ret 
 
 define u64 @f.math.uint.logb u64 u64
-    tar bb.62_UNNAMED0 
+    tar bb.44_UNNAMED0 
     alloca u64 %val 
     store u64 %val &2 
     alloca u64 %out 
     neg i64 %0 1 
     store u64 %out %0 
-    tar l.0_WHILE2_41 
+    tar l.0_WHILE2_17 
     load u64 %2 %val 
     gt u64 %3 %2 0 
     ass u8 %1 %3 
-    brc %1 l.2_WHILE2_41 l.1_WHILE2_41 
-    tar l.2_WHILE2_41 
+    brc %1 l.2_WHILE2_17 l.1_WHILE2_17 
+    tar l.2_WHILE2_17 
     load u64 %4 %val 
     div u64 %5 %4 &1 
     store u64 %val %5 
     load u64 %6 %out 
     add u64 %7 %6 1 
     store u64 %out %7 
-    jmp l.0_WHILE2_41 
-    tar l.1_WHILE2_41 
+    jmp l.0_WHILE2_17 
+    tar l.1_WHILE2_17 
     load u64 %9 %out 
     ass u64 %8 %9 
     destroy %out 
@@ -1885,7 +961,7 @@ define u64 @f.math.uint.logb u64 u64
     ret 
 
 define u64 @f.math.uint.log10 u64
-    tar bb.63_UNNAMED0 
+    tar bb.45_UNNAMED0 
     ass u64 %1 10 
     ass u64 %2 &1 
     call @f.math.uint.logb %0 %1 %2 
@@ -1894,96 +970,96 @@ define u64 @f.math.uint.log10 u64
     ret 
 
 define u64 @f.math.uint.min u64 u64
-    tar bb.64_UNNAMED0 
+    tar bb.46_UNNAMED0 
     lt u64 %1 &1 &2 
     ass u8 %0 %1 
-    brc %0 l.0_IF2_42 l.1_IF2_42 
-    tar l.0_IF2_42 
+    brc %0 l.0_IF2_18 l.1_IF2_18 
+    tar l.0_IF2_18 
     ass u64 %2 &1 
     ret %2 
-    tar l.1_LOG2_42 
-    tar l.1_IF2_42 
+    tar l.1_LOG2_18 
+    tar l.1_IF2_18 
     ass u64 %3 &2 
     ret %3 
     ret 
 
 define u64 @f.math.uint.max u64 u64
-    tar bb.65_UNNAMED0 
+    tar bb.47_UNNAMED0 
     gt u64 %1 &1 &2 
     ass u8 %0 %1 
-    brc %0 l.0_IF2_43 l.1_IF2_43 
-    tar l.0_IF2_43 
+    brc %0 l.0_IF2_19 l.1_IF2_19 
+    tar l.0_IF2_19 
     ass u64 %2 &1 
     ret %2 
-    tar l.1_LOG2_43 
-    tar l.1_IF2_43 
+    tar l.1_LOG2_19 
+    tar l.1_IF2_19 
     ass u64 %3 &2 
     ret %3 
     ret 
 
 define i64 @f.math.int.sign i64
-    tar bb.66_UNNAMED0 
+    tar bb.48_UNNAMED0 
     gt i64 %1 &1 0 
     ass u8 %0 %1 
-    brc %0 l.0_IF2_44 l.1_IF2_44 
-    tar l.0_IF2_44 
+    brc %0 l.0_IF2_20 l.1_IF2_20 
+    tar l.0_IF2_20 
     ass i64 %2 1 
     ret %2 
-    jmp l.1_LOG2_44 
-    tar l.1_IF2_44 
+    jmp l.1_LOG2_20 
+    tar l.1_IF2_20 
     lt i64 %4 &1 0 
     ass u8 %3 %4 
-    brc %3 l.0_ELIF2_44_1 l.1_ELIF2_44_1 
-    tar l.0_ELIF2_44_1 
+    brc %3 l.0_ELIF2_20_1 l.1_ELIF2_20_1 
+    tar l.0_ELIF2_20_1 
     neg i64 %5 1 
     ass i64 %6 %5 
     ret %6 
-    tar l.1_LOG2_44 
-    tar l.1_ELIF2_44_1 
+    tar l.1_LOG2_20 
+    tar l.1_ELIF2_20_1 
     ass i64 %7 0 
     ret %7 
     ret 
 
 define i64 @f.math.int.min i64 i64
-    tar bb.67_UNNAMED0 
+    tar bb.49_UNNAMED0 
     lt i64 %1 &1 &2 
     ass u8 %0 %1 
-    brc %0 l.0_IF2_45 l.1_IF2_45 
-    tar l.0_IF2_45 
+    brc %0 l.0_IF2_21 l.1_IF2_21 
+    tar l.0_IF2_21 
     ass i64 %2 &1 
     ret %2 
-    tar l.1_LOG2_45 
-    tar l.1_IF2_45 
+    tar l.1_LOG2_21 
+    tar l.1_IF2_21 
     ass i64 %3 &2 
     ret %3 
     ret 
 
 define i64 @f.math.int.max i64 i64
-    tar bb.68_UNNAMED0 
+    tar bb.50_UNNAMED0 
     gt i64 %1 &1 &2 
     ass u8 %0 %1 
-    brc %0 l.0_IF2_46 l.1_IF2_46 
-    tar l.0_IF2_46 
+    brc %0 l.0_IF2_22 l.1_IF2_22 
+    tar l.0_IF2_22 
     ass i64 %2 &1 
     ret %2 
-    tar l.1_LOG2_46 
-    tar l.1_IF2_46 
+    tar l.1_LOG2_22 
+    tar l.1_IF2_22 
     ass i64 %3 &2 
     ret %3 
     ret 
 
 define @f.ptr.set ptr i8 i64
-    tar bb.69_UNNAMED0 
+    tar bb.51_UNNAMED0 
     alloca ptr %cdst 
     store ptr %cdst &0 
     alloca i64 %i 
     store i64 %i 0 
-    tar l.0_FOR3_13 
+    tar l.0_FOR3_5 
     load i64 %1 %i 
     lt i64 %2 %1 &2 
     ass u8 %0 %2 
-    brc %0 l.2_FOR3_13 l.1_FOR3_13 
-    tar l.2_FOR3_13 
+    brc %0 l.2_FOR3_5 l.1_FOR3_5 
+    tar l.2_FOR3_5 
     load ptr %3 %cdst 
     load i64 %4 %i 
     add ptr %5 %3 %4 
@@ -1992,26 +1068,26 @@ define @f.ptr.set ptr i8 i64
     load i64 %7 %i 
     add i64 %8 %7 1 
     store i64 %i %8 
-    jmp l.0_FOR3_13 
-    tar l.1_FOR3_13 
+    jmp l.0_FOR3_5 
+    tar l.1_FOR3_5 
     destroy %i 
     destroy %cdst 
     ret 
 
 define @f.ptr.cpy ptr ptr i64
-    tar bb.70_UNNAMED0 
+    tar bb.52_UNNAMED0 
     alloca ptr %cdst 
     store ptr %cdst &0 
     alloca ptr %csrc 
     store ptr %csrc &1 
     alloca i64 %i 
     store i64 %i 0 
-    tar l.0_FOR3_14 
+    tar l.0_FOR3_6 
     load i64 %1 %i 
     lt i64 %2 %1 &2 
     ass u8 %0 %2 
-    brc %0 l.2_FOR3_14 l.1_FOR3_14 
-    tar l.2_FOR3_14 
+    brc %0 l.2_FOR3_6 l.1_FOR3_6 
+    tar l.2_FOR3_6 
     load ptr %3 %cdst 
     load i64 %4 %i 
     add ptr %5 %3 %4 
@@ -2025,15 +1101,15 @@ define @f.ptr.cpy ptr ptr i64
     load i64 %12 %i 
     add i64 %13 %12 1 
     store i64 %i %13 
-    jmp l.0_FOR3_14 
-    tar l.1_FOR3_14 
+    jmp l.0_FOR3_6 
+    tar l.1_FOR3_6 
     destroy %i 
     destroy %csrc 
     destroy %cdst 
     ret 
 
 define @f.ptr.mov ptr ptr i64
-    tar bb.71_UNNAMED0 
+    tar bb.53_UNNAMED0 
     alloca ptr %cdst 
     store ptr %cdst &0 
     alloca ptr %csrc 
@@ -2052,13 +1128,13 @@ define @f.ptr.mov ptr ptr i64
     store ptr %src64 &1 
     alloca i64 %i 
     store i64 %i 0 
-    tar l.0_FOR3_15 
+    tar l.0_FOR3_7 
     load i64 %5 %i 
     load i64 %6 %todo 
     lt i64 %7 %5 %6 
     ass u8 %4 %7 
-    brc %4 l.2_FOR3_15 l.1_FOR3_15 
-    tar l.2_FOR3_15 
+    brc %4 l.2_FOR3_7 l.1_FOR3_7 
+    tar l.2_FOR3_7 
     load ptr %8 %dst64 
     load i64 %9 %i 
     add ptr %10 %8 %9 
@@ -2077,14 +1153,14 @@ define @f.ptr.mov ptr ptr i64
     load i64 %21 %i 
     add i64 %22 %21 8 
     store i64 %i %22 
-    jmp l.0_FOR3_15 
-    tar l.1_FOR3_15 
-    tar l.0_FOR3_16 
+    jmp l.0_FOR3_7 
+    tar l.1_FOR3_7 
+    tar l.0_FOR3_8 
     load i64 %24 %i 
     lt i64 %25 %24 &2 
     ass u8 %23 %25 
-    brc %23 l.2_FOR3_16 l.1_FOR3_16 
-    tar l.2_FOR3_16 
+    brc %23 l.2_FOR3_8 l.1_FOR3_8 
+    tar l.2_FOR3_8 
     load ptr %26 %cdst 
     load i64 %27 %i 
     add ptr %28 %26 %27 
@@ -2103,8 +1179,8 @@ define @f.ptr.mov ptr ptr i64
     load i64 %39 %i 
     add i64 %40 %39 1 
     store i64 %i %40 
-    jmp l.0_FOR3_16 
-    tar l.1_FOR3_16 
+    jmp l.0_FOR3_8 
+    tar l.1_FOR3_8 
     destroy %i 
     destroy %src64 
     destroy %dst64 
@@ -2115,7 +1191,7 @@ define @f.ptr.mov ptr ptr i64
     ret 
 
 define @f.ptr.shl ptr i64 i64
-    tar bb.72_UNNAMED0 
+    tar bb.54_UNNAMED0 
     alloca ptr %cdst 
     store ptr %cdst &0 
     alloca i64 %todo 
@@ -2136,13 +1212,13 @@ define @f.ptr.shl ptr i64 i64
     store ptr %src64 &0 
     alloca i64 %i 
     store i64 %i 0 
-    tar l.0_FOR3_17 
+    tar l.0_FOR3_9 
     load i64 %7 %i 
     load i64 %8 %todo 
     lt i64 %9 %7 %8 
     ass u8 %6 %9 
-    brc %6 l.2_FOR3_17 l.1_FOR3_17 
-    tar l.2_FOR3_17 
+    brc %6 l.2_FOR3_9 l.1_FOR3_9 
+    tar l.2_FOR3_9 
     load ptr %10 %dst64 
     load i64 %11 %i 
     add ptr %12 %10 %11 
@@ -2156,14 +1232,14 @@ define @f.ptr.shl ptr i64 i64
     load i64 %19 %i 
     add i64 %20 %19 8 
     store i64 %i %20 
-    jmp l.0_FOR3_17 
-    tar l.1_FOR3_17 
-    tar l.0_FOR3_18 
+    jmp l.0_FOR3_9 
+    tar l.1_FOR3_9 
+    tar l.0_FOR3_10 
     load i64 %22 %i 
     lt i64 %23 %22 &2 
     ass u8 %21 %23 
-    brc %21 l.2_FOR3_18 l.1_FOR3_18 
-    tar l.2_FOR3_18 
+    brc %21 l.2_FOR3_10 l.1_FOR3_10 
+    tar l.2_FOR3_10 
     load ptr %24 %cdst 
     load i64 %25 %i 
     add ptr %26 %24 %25 
@@ -2177,8 +1253,8 @@ define @f.ptr.shl ptr i64 i64
     load i64 %33 %i 
     add i64 %34 %33 1 
     store i64 %i %34 
-    jmp l.0_FOR3_18 
-    tar l.1_FOR3_18 
+    jmp l.0_FOR3_10 
+    tar l.1_FOR3_10 
     destroy %i 
     destroy %src64 
     destroy %dst64 
@@ -2189,7 +1265,7 @@ define @f.ptr.shl ptr i64 i64
     ret 
 
 define @f.ptr.shr ptr i64 i64
-    tar bb.73_UNNAMED0 
+    tar bb.55_UNNAMED0 
     alloca ptr %cdst 
     store ptr %cdst &0 
     alloca i64 %todo 
@@ -2211,13 +1287,13 @@ define @f.ptr.shr ptr i64 i64
     alloca i64 %i 
     sub i64 %6 &2 1 
     store i64 %i %6 
-    tar l.0_FOR3_19 
+    tar l.0_FOR3_11 
     load i64 %8 %i 
     load i64 %9 %todo 
     gt i64 %10 %8 %9 
     ass u8 %7 %10 
-    brc %7 l.2_FOR3_19 l.1_FOR3_19 
-    tar l.2_FOR3_19 
+    brc %7 l.2_FOR3_11 l.1_FOR3_11 
+    tar l.2_FOR3_11 
     load ptr %11 %cdst 
     load i64 %12 %i 
     add ptr %13 %11 %12 
@@ -2231,14 +1307,14 @@ define @f.ptr.shr ptr i64 i64
     load i64 %20 %i 
     sub i64 %21 %20 1 
     store i64 %i %21 
-    jmp l.0_FOR3_19 
-    tar l.1_FOR3_19 
-    tar l.0_FOR3_20 
+    jmp l.0_FOR3_11 
+    tar l.1_FOR3_11 
+    tar l.0_FOR3_12 
     load i64 %23 %i 
     gq i64 %24 %23 0 
     ass u8 %22 %24 
-    brc %22 l.2_FOR3_20 l.1_FOR3_20 
-    tar l.2_FOR3_20 
+    brc %22 l.2_FOR3_12 l.1_FOR3_12 
+    tar l.2_FOR3_12 
     load ptr %25 %dst64 
     load i64 %26 %i 
     add ptr %27 %25 %26 
@@ -2252,8 +1328,8 @@ define @f.ptr.shr ptr i64 i64
     load i64 %34 %i 
     sub i64 %35 %34 8 
     store i64 %i %35 
-    jmp l.0_FOR3_20 
-    tar l.1_FOR3_20 
+    jmp l.0_FOR3_12 
+    tar l.1_FOR3_12 
     destroy %i 
     destroy %src64 
     destroy %dst64 
@@ -2264,7 +1340,7 @@ define @f.ptr.shr ptr i64 i64
     ret 
 
 define @f.io.input ptr i64
-    tar bb.74_UNNAMED0 
+    tar bb.56_UNNAMED0 
     call @f.stdin %2 
     ass u64 %1 %2 
     ass ptr %3 &0 
@@ -2273,7 +1349,7 @@ define @f.io.input ptr i64
     ret 
 
 define @f.io.print ptr
-    tar bb.75_UNNAMED0 
+    tar bb.57_UNNAMED0 
     alloca i64 %len 
     ass ptr %1 &0 
     call @f.cstr.len %0 %1 
@@ -2288,7 +1364,7 @@ define @f.io.print ptr
     ret 
 
 define @f.io.error ptr
-    tar bb.76_UNNAMED0 
+    tar bb.58_UNNAMED0 
     alloca i64 %len 
     ass ptr %1 &0 
     call @f.cstr.len %0 %1 
@@ -2303,7 +1379,7 @@ define @f.io.error ptr
     ret 
 
 define @f.io.print_char i8
-    tar bb.77_UNNAMED0 
+    tar bb.59_UNNAMED0 
     alloca i8 %ch_stack 
     store i8 %ch_stack &0 
     call @f.stdout %2 
@@ -2316,7 +1392,7 @@ define @f.io.print_char i8
     ret 
 
 define @f.io.print_int i64
-    tar bb.78_UNNAMED0 
+    tar bb.60_UNNAMED0 
     allocs 24 %str 
     ass ptr %2 %str 
     ass ptr %1 %2 
@@ -2344,7 +1420,7 @@ define @f.io.print_int i64
     ret 
 
 define @f.io.print_uint u64
-    tar bb.79_UNNAMED0 
+    tar bb.61_UNNAMED0 
     allocs 24 %str 
     ass ptr %2 %str 
     ass ptr %1 %2 
@@ -2372,7 +1448,7 @@ define @f.io.print_uint u64
     ret 
 
 define @f.io.print_hex u64
-    tar bb.80_UNNAMED0 
+    tar bb.62_UNNAMED0 
     allocs 24 %str 
     ass ptr %2 %str 
     ass ptr %1 %2 
@@ -2400,37 +1476,37 @@ define @f.io.print_hex u64
     ret 
 
 define @f.parse.boolean.get ptr u8
-    tar bb.81_UNNAMED0 
+    tar bb.63_UNNAMED0 
     eq u8 %1 &1 0 
     ass u8 %0 %1 
-    brc %0 l.0_IF2_47 l.1_IF2_47 
-    tar l.0_IF2_47 
+    brc %0 l.0_IF2_23 l.1_IF2_23 
+    tar l.0_IF2_23 
     ass ptr %3 &0 
     ass ptr %4 &cstr.0 
     ass i64 %5 5 
     call @f.cstr.cpy %3 %4 %5 
-    jmp l.1_LOG2_47 
-    tar l.1_IF2_47 
+    jmp l.1_LOG2_23 
+    tar l.1_IF2_23 
     eq u8 %7 &1 1 
     ass u8 %6 %7 
-    brc %6 l.0_ELIF2_47_2 l.1_ELIF2_47_2 
-    tar l.0_ELIF2_47_2 
+    brc %6 l.0_ELIF2_23_2 l.1_ELIF2_23_2 
+    tar l.0_ELIF2_23_2 
     ass ptr %9 &0 
     ass ptr %10 &cstr.1 
     ass i64 %11 4 
     call @f.cstr.cpy %9 %10 %11 
-    jmp l.1_LOG2_47 
-    tar l.1_ELIF2_47_2 
-    tar l.0_ELSE2_47 
+    jmp l.1_LOG2_23 
+    tar l.1_ELIF2_23_2 
+    tar l.0_ELSE2_23 
     ass ptr %13 &0 
     ass ptr %14 &cstr.2 
     ass i64 %15 4 
     call @f.cstr.cpy %13 %14 %15 
-    tar l.1_LOG2_47 
+    tar l.1_LOG2_23 
     ret 
 
 define u8 @f.parse.boolean.by ptr
-    tar bb.82_UNNAMED0 
+    tar bb.64_UNNAMED0 
     ass ptr %2 &1 
     ass ptr %3 &cstr.3 
     call @f.cstr.cmp %1 %2 %3 
@@ -2439,12 +1515,12 @@ define u8 @f.parse.boolean.by ptr
     call @f.cstr.cmp %4 %5 %6 
     or i8 %7 %1 %4 
     ass u8 %0 %7 
-    brc %0 l.0_IF2_48 l.1_IF2_48 
-    tar l.0_IF2_48 
+    brc %0 l.0_IF2_24 l.1_IF2_24 
+    tar l.0_IF2_24 
     ass u8 %8 0 
     ret %8 
-    tar l.1_LOG2_48 
-    tar l.1_IF2_48 
+    tar l.1_LOG2_24 
+    tar l.1_IF2_24 
     ass ptr %11 &1 
     ass ptr %12 &cstr.5 
     call @f.cstr.cmp %10 %11 %12 
@@ -2453,26 +1529,26 @@ define u8 @f.parse.boolean.by ptr
     call @f.cstr.cmp %13 %14 %15 
     or i8 %16 %10 %13 
     ass u8 %9 %16 
-    brc %9 l.0_IF2_49 l.1_IF2_49 
-    tar l.0_IF2_49 
+    brc %9 l.0_IF2_25 l.1_IF2_25 
+    tar l.0_IF2_25 
     ass u8 %17 1 
     ret %17 
-    tar l.1_LOG2_49 
-    tar l.1_IF2_49 
+    tar l.1_LOG2_25 
+    tar l.1_IF2_25 
     ass u8 %18 0 
     ret %18 
     ret 
 
 define u8 @f.parse.boolean.by_s ptr ptr
-    tar bb.83_UNNAMED0 
+    tar bb.65_UNNAMED0 
     eq ptr %1 &2 0 
     ass u8 %0 %1 
-    brc %0 l.0_IF2_50 l.1_IF2_50 
-    tar l.0_IF2_50 
+    brc %0 l.0_IF2_26 l.1_IF2_26 
+    tar l.0_IF2_26 
     ass u8 %2 0 
     ret %2 
-    tar l.1_LOG2_50 
-    tar l.1_IF2_50 
+    tar l.1_LOG2_26 
+    tar l.1_IF2_26 
     ass ptr %5 &1 
     ass ptr %6 &cstr.7 
     call @f.cstr.cmp %4 %5 %6 
@@ -2481,14 +1557,14 @@ define u8 @f.parse.boolean.by_s ptr ptr
     call @f.cstr.cmp %7 %8 %9 
     or i8 %10 %4 %7 
     ass u8 %3 %10 
-    brc %3 l.0_IF2_51 l.1_IF2_51 
-    tar l.0_IF2_51 
+    brc %3 l.0_IF2_27 l.1_IF2_27 
+    tar l.0_IF2_27 
     ass ptr %11 &2 
     store u8 %11 0 
     ass u8 %12 1 
     ret %12 
-    tar l.1_LOG2_51 
-    tar l.1_IF2_51 
+    tar l.1_LOG2_27 
+    tar l.1_IF2_27 
     ass ptr %15 &1 
     ass ptr %16 &cstr.9 
     call @f.cstr.cmp %14 %15 %16 
@@ -2497,29 +1573,29 @@ define u8 @f.parse.boolean.by_s ptr ptr
     call @f.cstr.cmp %17 %18 %19 
     or i8 %20 %14 %17 
     ass u8 %13 %20 
-    brc %13 l.0_IF2_52 l.1_IF2_52 
-    tar l.0_IF2_52 
+    brc %13 l.0_IF2_28 l.1_IF2_28 
+    tar l.0_IF2_28 
     ass ptr %21 &2 
     store u8 %21 1 
     ass u8 %22 1 
     ret %22 
-    tar l.1_LOG2_52 
-    tar l.1_IF2_52 
+    tar l.1_LOG2_28 
+    tar l.1_IF2_28 
     ass u8 %23 0 
     ret %23 
     ret 
 
 define @f.parse.uint.get ptr u64
-    tar bb.84_UNNAMED0 
+    tar bb.66_UNNAMED0 
     eq u64 %1 &1 0 
     ass u8 %0 %1 
-    brc %0 l.0_IF2_53 l.1_IF2_53 
-    tar l.0_IF2_53 
+    brc %0 l.0_IF2_29 l.1_IF2_29 
+    tar l.0_IF2_29 
     ass ptr %2 &0 
     store i8 %2 48 
-    jmp l.1_LOG2_53 
-    tar l.1_IF2_53 
-    tar l.0_ELSE2_53 
+    jmp l.1_LOG2_29 
+    tar l.1_IF2_29 
+    tar l.0_ELSE2_29 
     alloca u64 %size 
     ass u64 %4 &1 
     call @f.math.uint.log10 %3 %4 
@@ -2529,12 +1605,12 @@ define @f.parse.uint.get ptr u64
     alloca i64 %i 
     load u64 %5 %size 
     store i64 %i %5 
-    tar l.0_FOR4_6 
+    tar l.0_FOR4_2 
     load i64 %7 %i 
     gq i64 %8 %7 0 
     ass u8 %6 %8 
-    brc %6 l.2_FOR4_6 l.1_FOR4_6 
-    tar l.2_FOR4_6 
+    brc %6 l.2_FOR4_2 l.1_FOR4_2 
+    tar l.2_FOR4_2 
     alloca u64 %dig 
     load u64 %9 %value 
     mod u64 %10 %9 10 
@@ -2552,16 +1628,16 @@ define @f.parse.uint.get ptr u64
     sub i64 %19 %18 1 
     store i64 %i %19 
     destroy %dig 
-    jmp l.0_FOR4_6 
-    tar l.1_FOR4_6 
+    jmp l.0_FOR4_2 
+    tar l.1_FOR4_2 
     destroy %i 
     destroy %value 
     destroy %size 
-    tar l.1_LOG2_53 
+    tar l.1_LOG2_29 
     ret 
 
 define u64 @f.parse.uint.by ptr
-    tar bb.85_UNNAMED0 
+    tar bb.67_UNNAMED0 
     alloca i64 %size 
     ass ptr %1 &1 
     call @f.cstr.len %0 %1 
@@ -2576,12 +1652,12 @@ define u64 @f.parse.uint.by ptr
     load i64 %2 %size 
     sub i64 %3 %2 1 
     store i64 %i %3 
-    tar l.0_WHILE2_54 
+    tar l.0_WHILE2_30 
     load i64 %5 %i 
     gq i64 %6 %5 0 
     ass u8 %4 %6 
-    brc %4 l.2_WHILE2_54 l.1_WHILE2_54 
-    tar l.2_WHILE2_54 
+    brc %4 l.2_WHILE2_30 l.1_WHILE2_30 
+    tar l.2_WHILE2_30 
     alloca i8 %c 
     load i64 %7 %i 
     add ptr %8 &1 %7 
@@ -2594,8 +1670,8 @@ define u64 @f.parse.uint.by ptr
     lq i8 %15 %14 57 
     and u8 %16 %13 %15 
     ass u8 %11 %16 
-    brc %11 l.0_IF3_21 l.1_IF3_21 
-    tar l.0_IF3_21 
+    brc %11 l.0_IF3_13 l.1_IF3_13 
+    tar l.0_IF3_13 
     load i8 %17 %c 
     sub i8 %18 %17 48 
     ass u64 %20 10 
@@ -2612,9 +1688,9 @@ define u64 @f.parse.uint.by ptr
     load i64 %28 %i 
     sub i64 %29 %28 1 
     store i64 %i %29 
-    jmp l.1_LOG3_21 
-    tar l.1_IF3_21 
-    tar l.0_ELSE3_21 
+    jmp l.1_LOG3_13 
+    tar l.1_IF3_13 
+    tar l.0_ELSE3_13 
     ass u64 %30 0 
     destroy %c 
     destroy %i 
@@ -2623,10 +1699,10 @@ define u64 @f.parse.uint.by ptr
     destroy %out 
     destroy %size 
     ret %30 
-    tar l.1_LOG3_21 
+    tar l.1_LOG3_13 
     destroy %c 
-    jmp l.0_WHILE2_54 
-    tar l.1_WHILE2_54 
+    jmp l.0_WHILE2_30 
+    tar l.1_WHILE2_30 
     load u64 %32 %out 
     ass u64 %31 %32 
     destroy %i 
@@ -2643,15 +1719,15 @@ define u64 @f.parse.uint.by ptr
     ret 
 
 define u8 @f.parse.uint.by_s ptr ptr
-    tar bb.86_UNNAMED0 
+    tar bb.68_UNNAMED0 
     eq ptr %1 &2 0 
     ass u8 %0 %1 
-    brc %0 l.0_IF2_55 l.1_IF2_55 
-    tar l.0_IF2_55 
+    brc %0 l.0_IF2_31 l.1_IF2_31 
+    tar l.0_IF2_31 
     ass u8 %2 0 
     ret %2 
-    tar l.1_LOG2_55 
-    tar l.1_IF2_55 
+    tar l.1_LOG2_31 
+    tar l.1_IF2_31 
     alloca i64 %size 
     ass ptr %4 &1 
     call @f.cstr.len %3 %4 
@@ -2666,12 +1742,12 @@ define u8 @f.parse.uint.by_s ptr ptr
     load i64 %5 %size 
     sub i64 %6 %5 1 
     store i64 %i %6 
-    tar l.0_WHILE2_56 
+    tar l.0_WHILE2_32 
     load i64 %8 %i 
     gq i64 %9 %8 0 
     ass u8 %7 %9 
-    brc %7 l.2_WHILE2_56 l.1_WHILE2_56 
-    tar l.2_WHILE2_56 
+    brc %7 l.2_WHILE2_32 l.1_WHILE2_32 
+    tar l.2_WHILE2_32 
     alloca i8 %c 
     load i64 %10 %i 
     add ptr %11 &1 %10 
@@ -2684,8 +1760,8 @@ define u8 @f.parse.uint.by_s ptr ptr
     lq i8 %18 %17 57 
     and u8 %19 %16 %18 
     ass u8 %14 %19 
-    brc %14 l.0_IF3_22 l.1_IF3_22 
-    tar l.0_IF3_22 
+    brc %14 l.0_IF3_14 l.1_IF3_14 
+    tar l.0_IF3_14 
     load i8 %20 %c 
     sub i8 %21 %20 48 
     ass u64 %23 10 
@@ -2702,9 +1778,9 @@ define u8 @f.parse.uint.by_s ptr ptr
     load i64 %31 %i 
     sub i64 %32 %31 1 
     store i64 %i %32 
-    jmp l.1_LOG3_22 
-    tar l.1_IF3_22 
-    tar l.0_ELSE3_22 
+    jmp l.1_LOG3_14 
+    tar l.1_IF3_14 
+    tar l.0_ELSE3_14 
     ass u8 %33 0 
     destroy %c 
     destroy %i 
@@ -2713,10 +1789,10 @@ define u8 @f.parse.uint.by_s ptr ptr
     destroy %out 
     destroy %size 
     ret %33 
-    tar l.1_LOG3_22 
+    tar l.1_LOG3_14 
     destroy %c 
-    jmp l.0_WHILE2_56 
-    tar l.1_WHILE2_56 
+    jmp l.0_WHILE2_32 
+    tar l.1_WHILE2_32 
     ass ptr %34 &2 
     load u64 %35 %out 
     store u64 %34 %35 
@@ -2735,24 +1811,24 @@ define u8 @f.parse.uint.by_s ptr ptr
     ret 
 
 define @f.parse.int.get ptr i64
-    tar bb.87_UNNAMED0 
+    tar bb.69_UNNAMED0 
     eq i64 %1 &1 0 
     ass u8 %0 %1 
-    brc %0 l.0_IF2_57 l.1_IF2_57 
-    tar l.0_IF2_57 
+    brc %0 l.0_IF2_33 l.1_IF2_33 
+    tar l.0_IF2_33 
     ass ptr %2 &0 
     store i8 %2 48 
-    jmp l.1_LOG2_57 
-    tar l.1_IF2_57 
-    tar l.0_ELSE2_57 
+    jmp l.1_LOG2_33 
+    tar l.1_IF2_33 
+    tar l.0_ELSE2_33 
     alloca i64 %minus 
     store i64 %minus 0 
     alloca i64 %value 
     store i64 %value &1 
     lt i64 %4 &1 0 
     ass u8 %3 %4 
-    brc %3 l.0_IF3_23 l.1_IF3_23 
-    tar l.0_IF3_23 
+    brc %3 l.0_IF3_15 l.1_IF3_15 
+    tar l.0_IF3_15 
     store i64 %minus 1 
     add ptr %5 &0 0 
     ass ptr %6 %5 
@@ -2760,8 +1836,8 @@ define @f.parse.int.get ptr i64
     load i64 %7 %value 
     neg i64 %8 %7 
     store i64 %value %8 
-    tar l.1_LOG3_23 
-    tar l.1_IF3_23 
+    tar l.1_LOG3_15 
+    tar l.1_IF3_15 
     alloca u64 %size 
     load i64 %11 %value 
     ass u64 %10 %11 
@@ -2772,13 +1848,13 @@ define @f.parse.int.get ptr i64
     load u64 %13 %size 
     add i64 %14 %12 %13 
     store i64 %i %14 
-    tar l.0_FOR4_7 
+    tar l.0_FOR4_3 
     load i64 %16 %i 
     load i64 %17 %minus 
     gq i64 %18 %16 %17 
     ass u8 %15 %18 
-    brc %15 l.2_FOR4_7 l.1_FOR4_7 
-    tar l.2_FOR4_7 
+    brc %15 l.2_FOR4_3 l.1_FOR4_3 
+    tar l.2_FOR4_3 
     alloca u64 %dig 
     load i64 %19 %value 
     mod i64 %20 %19 10 
@@ -2796,17 +1872,17 @@ define @f.parse.int.get ptr i64
     sub i64 %29 %28 1 
     store i64 %i %29 
     destroy %dig 
-    jmp l.0_FOR4_7 
-    tar l.1_FOR4_7 
+    jmp l.0_FOR4_3 
+    tar l.1_FOR4_3 
     destroy %i 
     destroy %size 
     destroy %value 
     destroy %minus 
-    tar l.1_LOG2_57 
+    tar l.1_LOG2_33 
     ret 
 
 define i64 @f.parse.int.by ptr
-    tar bb.88_UNNAMED0 
+    tar bb.70_UNNAMED0 
     alloca i64 %size 
     ass ptr %1 &1 
     call @f.cstr.len %0 %1 
@@ -2824,22 +1900,22 @@ define i64 @f.parse.int.by ptr
     load i8 %5 %4 
     eq i8 %6 %5 45 
     ass u8 %2 %6 
-    brc %2 l.0_IF2_58 l.1_IF2_58 
-    tar l.0_IF2_58 
+    brc %2 l.0_IF2_34 l.1_IF2_34 
+    tar l.0_IF2_34 
     store i64 %sign 1 
-    tar l.1_LOG2_58 
-    tar l.1_IF2_58 
+    tar l.1_LOG2_34 
+    tar l.1_IF2_34 
     alloca i64 %i 
     load i64 %7 %size 
     sub i64 %8 %7 1 
     store i64 %i %8 
-    tar l.0_WHILE2_59 
+    tar l.0_WHILE2_35 
     load i64 %10 %i 
     load i64 %11 %sign 
     gq i64 %12 %10 %11 
     ass u8 %9 %12 
-    brc %9 l.2_WHILE2_59 l.1_WHILE2_59 
-    tar l.2_WHILE2_59 
+    brc %9 l.2_WHILE2_35 l.1_WHILE2_35 
+    tar l.2_WHILE2_35 
     alloca i8 %c 
     load i64 %13 %i 
     add ptr %14 &1 %13 
@@ -2852,8 +1928,8 @@ define i64 @f.parse.int.by ptr
     lq i8 %21 %20 57 
     and u8 %22 %19 %21 
     ass u8 %17 %22 
-    brc %17 l.0_IF3_24 l.1_IF3_24 
-    tar l.0_IF3_24 
+    brc %17 l.0_IF3_16 l.1_IF3_16 
+    tar l.0_IF3_16 
     load i8 %23 %c 
     sub i8 %24 %23 48 
     ass u64 %26 10 
@@ -2870,9 +1946,9 @@ define i64 @f.parse.int.by ptr
     load i64 %34 %i 
     sub i64 %35 %34 1 
     store i64 %i %35 
-    jmp l.1_LOG3_24 
-    tar l.1_IF3_24 
-    tar l.0_ELSE3_24 
+    jmp l.1_LOG3_16 
+    tar l.1_IF3_16 
+    tar l.0_ELSE3_16 
     ass i64 %36 0 
     destroy %c 
     destroy %i 
@@ -2882,20 +1958,20 @@ define i64 @f.parse.int.by ptr
     destroy %out 
     destroy %size 
     ret %36 
-    tar l.1_LOG3_24 
+    tar l.1_LOG3_16 
     destroy %c 
-    jmp l.0_WHILE2_59 
-    tar l.1_WHILE2_59 
+    jmp l.0_WHILE2_35 
+    tar l.1_WHILE2_35 
     load i64 %38 %sign 
     gt i64 %39 %38 0 
     ass u8 %37 %39 
-    brc %37 l.0_IF2_60 l.1_IF2_60 
-    tar l.0_IF2_60 
+    brc %37 l.0_IF2_36 l.1_IF2_36 
+    tar l.0_IF2_36 
     load i64 %40 %out 
     neg i64 %41 %40 
     store i64 %out %41 
-    tar l.1_LOG2_60 
-    tar l.1_IF2_60 
+    tar l.1_LOG2_36 
+    tar l.1_IF2_36 
     load i64 %43 %out 
     ass i64 %42 %43 
     destroy %i 
@@ -2914,15 +1990,15 @@ define i64 @f.parse.int.by ptr
     ret 
 
 define u8 @f.parse.int.by_s ptr ptr
-    tar bb.89_UNNAMED0 
+    tar bb.71_UNNAMED0 
     eq ptr %1 &2 0 
     ass u8 %0 %1 
-    brc %0 l.0_IF2_61 l.1_IF2_61 
-    tar l.0_IF2_61 
+    brc %0 l.0_IF2_37 l.1_IF2_37 
+    tar l.0_IF2_37 
     ass u8 %2 0 
     ret %2 
-    tar l.1_LOG2_61 
-    tar l.1_IF2_61 
+    tar l.1_LOG2_37 
+    tar l.1_IF2_37 
     alloca i64 %size 
     ass ptr %4 &1 
     call @f.cstr.len %3 %4 
@@ -2940,22 +2016,22 @@ define u8 @f.parse.int.by_s ptr ptr
     load i8 %8 %7 
     eq i8 %9 %8 45 
     ass u8 %5 %9 
-    brc %5 l.0_IF2_62 l.1_IF2_62 
-    tar l.0_IF2_62 
+    brc %5 l.0_IF2_38 l.1_IF2_38 
+    tar l.0_IF2_38 
     store i64 %sign 1 
-    tar l.1_LOG2_62 
-    tar l.1_IF2_62 
+    tar l.1_LOG2_38 
+    tar l.1_IF2_38 
     alloca i64 %i 
     load i64 %10 %size 
     sub i64 %11 %10 1 
     store i64 %i %11 
-    tar l.0_WHILE2_63 
+    tar l.0_WHILE2_39 
     load i64 %13 %i 
     load i64 %14 %sign 
     gq i64 %15 %13 %14 
     ass u8 %12 %15 
-    brc %12 l.2_WHILE2_63 l.1_WHILE2_63 
-    tar l.2_WHILE2_63 
+    brc %12 l.2_WHILE2_39 l.1_WHILE2_39 
+    tar l.2_WHILE2_39 
     alloca i8 %c 
     load i64 %16 %i 
     add ptr %17 &1 %16 
@@ -2968,8 +2044,8 @@ define u8 @f.parse.int.by_s ptr ptr
     lq i8 %24 %23 57 
     and u8 %25 %22 %24 
     ass u8 %20 %25 
-    brc %20 l.0_IF3_25 l.1_IF3_25 
-    tar l.0_IF3_25 
+    brc %20 l.0_IF3_17 l.1_IF3_17 
+    tar l.0_IF3_17 
     load i8 %26 %c 
     sub i8 %27 %26 48 
     ass u64 %29 10 
@@ -2986,9 +2062,9 @@ define u8 @f.parse.int.by_s ptr ptr
     load i64 %37 %i 
     sub i64 %38 %37 1 
     store i64 %i %38 
-    jmp l.1_LOG3_25 
-    tar l.1_IF3_25 
-    tar l.0_ELSE3_25 
+    jmp l.1_LOG3_17 
+    tar l.1_IF3_17 
+    tar l.0_ELSE3_17 
     ass u8 %39 0 
     destroy %c 
     destroy %i 
@@ -2998,20 +2074,20 @@ define u8 @f.parse.int.by_s ptr ptr
     destroy %out 
     destroy %size 
     ret %39 
-    tar l.1_LOG3_25 
+    tar l.1_LOG3_17 
     destroy %c 
-    jmp l.0_WHILE2_63 
-    tar l.1_WHILE2_63 
+    jmp l.0_WHILE2_39 
+    tar l.1_WHILE2_39 
     load i64 %41 %sign 
     gt i64 %42 %41 0 
     ass u8 %40 %42 
-    brc %40 l.0_IF2_64 l.1_IF2_64 
-    tar l.0_IF2_64 
+    brc %40 l.0_IF2_40 l.1_IF2_40 
+    tar l.0_IF2_40 
     load i64 %43 %out 
     neg i64 %44 %43 
     store i64 %out %44 
-    tar l.1_LOG2_64 
-    tar l.1_IF2_64 
+    tar l.1_LOG2_40 
+    tar l.1_IF2_40 
     ass ptr %45 &2 
     load i64 %46 %out 
     store i64 %45 %46 
@@ -3032,7 +2108,7 @@ define u8 @f.parse.int.by_s ptr ptr
     ret 
 
 define @f.parse.hex.get ptr u64
-    tar bb.90_UNNAMED0 
+    tar bb.72_UNNAMED0 
     ass ptr %0 &0 
     store i8 %0 48 
     add ptr %1 &0 1 
@@ -3040,14 +2116,14 @@ define @f.parse.hex.get ptr u64
     store i8 %2 120 
     eq u64 %4 &1 0 
     ass u8 %3 %4 
-    brc %3 l.0_IF2_65 l.1_IF2_65 
-    tar l.0_IF2_65 
+    brc %3 l.0_IF2_41 l.1_IF2_41 
+    tar l.0_IF2_41 
     add ptr %5 &0 2 
     ass ptr %6 %5 
     store i8 %6 48 
-    jmp l.1_LOG2_65 
-    tar l.1_IF2_65 
-    tar l.0_ELSE2_65 
+    jmp l.1_LOG2_41 
+    tar l.1_IF2_41 
+    tar l.0_ELSE2_41 
     alloca u64 %size 
     ass u64 %8 16 
     ass u64 %9 &1 
@@ -3058,12 +2134,12 @@ define @f.parse.hex.get ptr u64
     alloca i64 %i 
     load u64 %10 %size 
     store i64 %i %10 
-    tar l.0_FOR4_8 
+    tar l.0_FOR4_4 
     load i64 %12 %i 
     gq i64 %13 %12 0 
     ass u8 %11 %13 
-    brc %11 l.2_FOR4_8 l.1_FOR4_8 
-    tar l.2_FOR4_8 
+    brc %11 l.2_FOR4_4 l.1_FOR4_4 
+    tar l.2_FOR4_4 
     alloca u64 %dig 
     load u64 %14 %value 
     mod u64 %15 %14 16 
@@ -3083,16 +2159,16 @@ define @f.parse.hex.get ptr u64
     sub i64 %26 %25 1 
     store i64 %i %26 
     destroy %dig 
-    jmp l.0_FOR4_8 
-    tar l.1_FOR4_8 
+    jmp l.0_FOR4_4 
+    tar l.1_FOR4_4 
     destroy %i 
     destroy %value 
     destroy %size 
-    tar l.1_LOG2_65 
+    tar l.1_LOG2_41 
     ret 
 
 define u64 @f.parse.hex.by ptr
-    tar bb.91_UNNAMED0 
+    tar bb.73_UNNAMED0 
     ass ptr %1 &1 
     load i8 %2 %1 
     nq i8 %3 %2 48 
@@ -3102,12 +2178,12 @@ define u64 @f.parse.hex.by ptr
     nq i8 %7 %6 120 
     or u8 %8 %3 %7 
     ass u8 %0 %8 
-    brc %0 l.0_IF2_66 l.1_IF2_66 
-    tar l.0_IF2_66 
+    brc %0 l.0_IF2_42 l.1_IF2_42 
+    tar l.0_IF2_42 
     ass u64 %9 0 
     ret %9 
-    tar l.1_LOG2_66 
-    tar l.1_IF2_66 
+    tar l.1_LOG2_42 
+    tar l.1_IF2_42 
     alloca i64 %size 
     ass ptr %11 &1 
     call @f.cstr.len %10 %11 
@@ -3122,12 +2198,12 @@ define u64 @f.parse.hex.by ptr
     load i64 %12 %size 
     sub i64 %13 %12 1 
     store i64 %i %13 
-    tar l.0_WHILE2_67 
+    tar l.0_WHILE2_43 
     load i64 %15 %i 
     gq i64 %16 %15 2 
     ass u8 %14 %16 
-    brc %14 l.2_WHILE2_67 l.1_WHILE2_67 
-    tar l.2_WHILE2_67 
+    brc %14 l.2_WHILE2_43 l.1_WHILE2_43 
+    tar l.2_WHILE2_43 
     alloca i8 %c 
     load i64 %17 %i 
     add ptr %18 &1 %17 
@@ -3142,8 +2218,8 @@ define u64 @f.parse.hex.by ptr
     load i64 %25 %num 
     gq i64 %26 %25 0 
     ass u8 %24 %26 
-    brc %24 l.0_IF3_26 l.1_IF3_26 
-    tar l.0_IF3_26 
+    brc %24 l.0_IF3_18 l.1_IF3_18 
+    tar l.0_IF3_18 
     ass u64 %28 16 
     load i64 %30 %digits 
     ass u64 %29 %30 
@@ -3159,9 +2235,9 @@ define u64 @f.parse.hex.by ptr
     load i64 %37 %i 
     sub i64 %38 %37 1 
     store i64 %i %38 
-    jmp l.1_LOG3_26 
-    tar l.1_IF3_26 
-    tar l.0_ELSE3_26 
+    jmp l.1_LOG3_18 
+    tar l.1_IF3_18 
+    tar l.0_ELSE3_18 
     ass u64 %39 0 
     destroy %num 
     destroy %c 
@@ -3171,11 +2247,11 @@ define u64 @f.parse.hex.by ptr
     destroy %out 
     destroy %size 
     ret %39 
-    tar l.1_LOG3_26 
+    tar l.1_LOG3_18 
     destroy %num 
     destroy %c 
-    jmp l.0_WHILE2_67 
-    tar l.1_WHILE2_67 
+    jmp l.0_WHILE2_43 
+    tar l.1_WHILE2_43 
     load u64 %41 %out 
     ass u64 %40 %41 
     destroy %i 
@@ -3192,15 +2268,15 @@ define u64 @f.parse.hex.by ptr
     ret 
 
 define u8 @f.parse.hex.by_s ptr ptr
-    tar bb.92_UNNAMED0 
+    tar bb.74_UNNAMED0 
     eq ptr %1 &2 0 
     ass u8 %0 %1 
-    brc %0 l.0_IF2_68 l.1_IF2_68 
-    tar l.0_IF2_68 
+    brc %0 l.0_IF2_44 l.1_IF2_44 
+    tar l.0_IF2_44 
     ass u8 %2 0 
     ret %2 
-    tar l.1_LOG2_68 
-    tar l.1_IF2_68 
+    tar l.1_LOG2_44 
+    tar l.1_IF2_44 
     ass ptr %4 &1 
     load i8 %5 %4 
     nq i8 %6 %5 48 
@@ -3210,12 +2286,12 @@ define u8 @f.parse.hex.by_s ptr ptr
     nq i8 %10 %9 120 
     or u8 %11 %6 %10 
     ass u8 %3 %11 
-    brc %3 l.0_IF2_69 l.1_IF2_69 
-    tar l.0_IF2_69 
+    brc %3 l.0_IF2_45 l.1_IF2_45 
+    tar l.0_IF2_45 
     ass u8 %12 0 
     ret %12 
-    tar l.1_LOG2_69 
-    tar l.1_IF2_69 
+    tar l.1_LOG2_45 
+    tar l.1_IF2_45 
     alloca i64 %size 
     ass ptr %14 &1 
     call @f.cstr.len %13 %14 
@@ -3230,12 +2306,12 @@ define u8 @f.parse.hex.by_s ptr ptr
     load i64 %15 %size 
     sub i64 %16 %15 1 
     store i64 %i %16 
-    tar l.0_WHILE2_70 
+    tar l.0_WHILE2_46 
     load i64 %18 %i 
     gq i64 %19 %18 2 
     ass u8 %17 %19 
-    brc %17 l.2_WHILE2_70 l.1_WHILE2_70 
-    tar l.2_WHILE2_70 
+    brc %17 l.2_WHILE2_46 l.1_WHILE2_46 
+    tar l.2_WHILE2_46 
     alloca i8 %c 
     load i64 %20 %i 
     add ptr %21 &1 %20 
@@ -3250,8 +2326,8 @@ define u8 @f.parse.hex.by_s ptr ptr
     load i64 %28 %num 
     gq i64 %29 %28 0 
     ass u8 %27 %29 
-    brc %27 l.0_IF3_27 l.1_IF3_27 
-    tar l.0_IF3_27 
+    brc %27 l.0_IF3_19 l.1_IF3_19 
+    tar l.0_IF3_19 
     ass u64 %31 16 
     load i64 %33 %digits 
     ass u64 %32 %33 
@@ -3267,9 +2343,9 @@ define u8 @f.parse.hex.by_s ptr ptr
     load i64 %40 %i 
     sub i64 %41 %40 1 
     store i64 %i %41 
-    jmp l.1_LOG3_27 
-    tar l.1_IF3_27 
-    tar l.0_ELSE3_27 
+    jmp l.1_LOG3_19 
+    tar l.1_IF3_19 
+    tar l.0_ELSE3_19 
     ass u8 %42 0 
     destroy %num 
     destroy %c 
@@ -3279,11 +2355,11 @@ define u8 @f.parse.hex.by_s ptr ptr
     destroy %out 
     destroy %size 
     ret %42 
-    tar l.1_LOG3_27 
+    tar l.1_LOG3_19 
     destroy %num 
     destroy %c 
-    jmp l.0_WHILE2_70 
-    tar l.1_WHILE2_70 
+    jmp l.0_WHILE2_46 
+    tar l.1_WHILE2_46 
     ass ptr %43 &2 
     load u64 %44 %out 
     store u64 %43 %44 
@@ -3302,7 +2378,7 @@ define u8 @f.parse.hex.by_s ptr ptr
     ret 
 
 define @f.parse.oct.get ptr u64
-    tar bb.93_UNNAMED0 
+    tar bb.75_UNNAMED0 
     ass ptr %0 &0 
     store i8 %0 48 
     add ptr %1 &0 1 
@@ -3310,14 +2386,14 @@ define @f.parse.oct.get ptr u64
     store i8 %2 111 
     eq u64 %4 &1 0 
     ass u8 %3 %4 
-    brc %3 l.0_IF2_71 l.1_IF2_71 
-    tar l.0_IF2_71 
+    brc %3 l.0_IF2_47 l.1_IF2_47 
+    tar l.0_IF2_47 
     add ptr %5 &0 2 
     ass ptr %6 %5 
     store i8 %6 48 
-    jmp l.1_LOG2_71 
-    tar l.1_IF2_71 
-    tar l.0_ELSE2_71 
+    jmp l.1_LOG2_47 
+    tar l.1_IF2_47 
+    tar l.0_ELSE2_47 
     alloca u64 %size 
     ass u64 %8 8 
     ass u64 %9 &1 
@@ -3328,12 +2404,12 @@ define @f.parse.oct.get ptr u64
     alloca i64 %i 
     load u64 %10 %size 
     store i64 %i %10 
-    tar l.0_FOR4_9 
+    tar l.0_FOR4_5 
     load i64 %12 %i 
     gq i64 %13 %12 0 
     ass u8 %11 %13 
-    brc %11 l.2_FOR4_9 l.1_FOR4_9 
-    tar l.2_FOR4_9 
+    brc %11 l.2_FOR4_5 l.1_FOR4_5 
+    tar l.2_FOR4_5 
     alloca u64 %dig 
     load u64 %14 %value 
     mod u64 %15 %14 8 
@@ -3353,16 +2429,16 @@ define @f.parse.oct.get ptr u64
     sub i64 %26 %25 1 
     store i64 %i %26 
     destroy %dig 
-    jmp l.0_FOR4_9 
-    tar l.1_FOR4_9 
+    jmp l.0_FOR4_5 
+    tar l.1_FOR4_5 
     destroy %i 
     destroy %value 
     destroy %size 
-    tar l.1_LOG2_71 
+    tar l.1_LOG2_47 
     ret 
 
 define u64 @f.parse.oct.by ptr
-    tar bb.94_UNNAMED0 
+    tar bb.76_UNNAMED0 
     ass ptr %1 &1 
     load i8 %2 %1 
     nq i8 %3 %2 48 
@@ -3372,12 +2448,12 @@ define u64 @f.parse.oct.by ptr
     nq i8 %7 %6 111 
     or u8 %8 %3 %7 
     ass u8 %0 %8 
-    brc %0 l.0_IF2_72 l.1_IF2_72 
-    tar l.0_IF2_72 
+    brc %0 l.0_IF2_48 l.1_IF2_48 
+    tar l.0_IF2_48 
     ass u64 %9 0 
     ret %9 
-    tar l.1_LOG2_72 
-    tar l.1_IF2_72 
+    tar l.1_LOG2_48 
+    tar l.1_IF2_48 
     alloca i64 %size 
     ass ptr %11 &1 
     call @f.cstr.len %10 %11 
@@ -3392,12 +2468,12 @@ define u64 @f.parse.oct.by ptr
     load i64 %12 %size 
     sub i64 %13 %12 1 
     store i64 %i %13 
-    tar l.0_WHILE2_73 
+    tar l.0_WHILE2_49 
     load i64 %15 %i 
     gq i64 %16 %15 2 
     ass u8 %14 %16 
-    brc %14 l.2_WHILE2_73 l.1_WHILE2_73 
-    tar l.2_WHILE2_73 
+    brc %14 l.2_WHILE2_49 l.1_WHILE2_49 
+    tar l.2_WHILE2_49 
     alloca i8 %c 
     load i64 %17 %i 
     add ptr %18 &1 %17 
@@ -3412,8 +2488,8 @@ define u64 @f.parse.oct.by ptr
     load i64 %25 %num 
     gq i64 %26 %25 0 
     ass u8 %24 %26 
-    brc %24 l.0_IF3_28 l.1_IF3_28 
-    tar l.0_IF3_28 
+    brc %24 l.0_IF3_20 l.1_IF3_20 
+    tar l.0_IF3_20 
     ass u64 %28 8 
     load i64 %30 %digits 
     ass u64 %29 %30 
@@ -3429,9 +2505,9 @@ define u64 @f.parse.oct.by ptr
     load i64 %37 %i 
     sub i64 %38 %37 1 
     store i64 %i %38 
-    jmp l.1_LOG3_28 
-    tar l.1_IF3_28 
-    tar l.0_ELSE3_28 
+    jmp l.1_LOG3_20 
+    tar l.1_IF3_20 
+    tar l.0_ELSE3_20 
     ass u64 %39 0 
     destroy %num 
     destroy %c 
@@ -3441,11 +2517,11 @@ define u64 @f.parse.oct.by ptr
     destroy %out 
     destroy %size 
     ret %39 
-    tar l.1_LOG3_28 
+    tar l.1_LOG3_20 
     destroy %num 
     destroy %c 
-    jmp l.0_WHILE2_73 
-    tar l.1_WHILE2_73 
+    jmp l.0_WHILE2_49 
+    tar l.1_WHILE2_49 
     load u64 %41 %out 
     ass u64 %40 %41 
     destroy %i 
@@ -3462,15 +2538,15 @@ define u64 @f.parse.oct.by ptr
     ret 
 
 define u8 @f.parse.oct.by_s ptr ptr
-    tar bb.95_UNNAMED0 
+    tar bb.77_UNNAMED0 
     eq ptr %1 &2 0 
     ass u8 %0 %1 
-    brc %0 l.0_IF2_74 l.1_IF2_74 
-    tar l.0_IF2_74 
+    brc %0 l.0_IF2_50 l.1_IF2_50 
+    tar l.0_IF2_50 
     ass u8 %2 0 
     ret %2 
-    tar l.1_LOG2_74 
-    tar l.1_IF2_74 
+    tar l.1_LOG2_50 
+    tar l.1_IF2_50 
     ass ptr %4 &1 
     load i8 %5 %4 
     nq i8 %6 %5 48 
@@ -3480,12 +2556,12 @@ define u8 @f.parse.oct.by_s ptr ptr
     nq i8 %10 %9 111 
     or u8 %11 %6 %10 
     ass u8 %3 %11 
-    brc %3 l.0_IF2_75 l.1_IF2_75 
-    tar l.0_IF2_75 
+    brc %3 l.0_IF2_51 l.1_IF2_51 
+    tar l.0_IF2_51 
     ass u8 %12 0 
     ret %12 
-    tar l.1_LOG2_75 
-    tar l.1_IF2_75 
+    tar l.1_LOG2_51 
+    tar l.1_IF2_51 
     alloca i64 %size 
     ass ptr %14 &1 
     call @f.cstr.len %13 %14 
@@ -3500,12 +2576,12 @@ define u8 @f.parse.oct.by_s ptr ptr
     load i64 %15 %size 
     sub i64 %16 %15 1 
     store i64 %i %16 
-    tar l.0_WHILE2_76 
+    tar l.0_WHILE2_52 
     load i64 %18 %i 
     gq i64 %19 %18 2 
     ass u8 %17 %19 
-    brc %17 l.2_WHILE2_76 l.1_WHILE2_76 
-    tar l.2_WHILE2_76 
+    brc %17 l.2_WHILE2_52 l.1_WHILE2_52 
+    tar l.2_WHILE2_52 
     alloca i8 %c 
     load i64 %20 %i 
     add ptr %21 &1 %20 
@@ -3520,8 +2596,8 @@ define u8 @f.parse.oct.by_s ptr ptr
     load i64 %28 %num 
     gq i64 %29 %28 0 
     ass u8 %27 %29 
-    brc %27 l.0_IF3_29 l.1_IF3_29 
-    tar l.0_IF3_29 
+    brc %27 l.0_IF3_21 l.1_IF3_21 
+    tar l.0_IF3_21 
     ass u64 %31 8 
     load i64 %33 %digits 
     ass u64 %32 %33 
@@ -3537,9 +2613,9 @@ define u8 @f.parse.oct.by_s ptr ptr
     load i64 %40 %i 
     sub i64 %41 %40 1 
     store i64 %i %41 
-    jmp l.1_LOG3_29 
-    tar l.1_IF3_29 
-    tar l.0_ELSE3_29 
+    jmp l.1_LOG3_21 
+    tar l.1_IF3_21 
+    tar l.0_ELSE3_21 
     ass u8 %42 0 
     destroy %num 
     destroy %c 
@@ -3549,11 +2625,11 @@ define u8 @f.parse.oct.by_s ptr ptr
     destroy %out 
     destroy %size 
     ret %42 
-    tar l.1_LOG3_29 
+    tar l.1_LOG3_21 
     destroy %num 
     destroy %c 
-    jmp l.0_WHILE2_76 
-    tar l.1_WHILE2_76 
+    jmp l.0_WHILE2_52 
+    tar l.1_WHILE2_52 
     ass ptr %43 &2 
     load u64 %44 %out 
     store u64 %43 %44 
@@ -3572,7 +2648,7 @@ define u8 @f.parse.oct.by_s ptr ptr
     ret 
 
 define @f.parse.bin.get ptr u64
-    tar bb.96_UNNAMED0 
+    tar bb.78_UNNAMED0 
     ass ptr %0 &0 
     store i8 %0 48 
     add ptr %1 &0 1 
@@ -3580,14 +2656,14 @@ define @f.parse.bin.get ptr u64
     store i8 %2 98 
     eq u64 %4 &1 0 
     ass u8 %3 %4 
-    brc %3 l.0_IF2_77 l.1_IF2_77 
-    tar l.0_IF2_77 
+    brc %3 l.0_IF2_53 l.1_IF2_53 
+    tar l.0_IF2_53 
     add ptr %5 &0 2 
     ass ptr %6 %5 
     store i8 %6 48 
-    jmp l.1_LOG2_77 
-    tar l.1_IF2_77 
-    tar l.0_ELSE2_77 
+    jmp l.1_LOG2_53 
+    tar l.1_IF2_53 
+    tar l.0_ELSE2_53 
     alloca u64 %size 
     ass u64 %8 2 
     ass u64 %9 &1 
@@ -3598,12 +2674,12 @@ define @f.parse.bin.get ptr u64
     alloca i64 %i 
     load u64 %10 %size 
     store i64 %i %10 
-    tar l.0_FOR4_10 
+    tar l.0_FOR4_6 
     load i64 %12 %i 
     gq i64 %13 %12 0 
     ass u8 %11 %13 
-    brc %11 l.2_FOR4_10 l.1_FOR4_10 
-    tar l.2_FOR4_10 
+    brc %11 l.2_FOR4_6 l.1_FOR4_6 
+    tar l.2_FOR4_6 
     alloca u64 %dig 
     load u64 %14 %value 
     mod u64 %15 %14 2 
@@ -3623,16 +2699,16 @@ define @f.parse.bin.get ptr u64
     sub i64 %26 %25 1 
     store i64 %i %26 
     destroy %dig 
-    jmp l.0_FOR4_10 
-    tar l.1_FOR4_10 
+    jmp l.0_FOR4_6 
+    tar l.1_FOR4_6 
     destroy %i 
     destroy %value 
     destroy %size 
-    tar l.1_LOG2_77 
+    tar l.1_LOG2_53 
     ret 
 
 define u64 @f.parse.bin.by ptr
-    tar bb.97_UNNAMED0 
+    tar bb.79_UNNAMED0 
     ass ptr %1 &1 
     load i8 %2 %1 
     nq i8 %3 %2 48 
@@ -3642,12 +2718,12 @@ define u64 @f.parse.bin.by ptr
     nq i8 %7 %6 98 
     or u8 %8 %3 %7 
     ass u8 %0 %8 
-    brc %0 l.0_IF2_78 l.1_IF2_78 
-    tar l.0_IF2_78 
+    brc %0 l.0_IF2_54 l.1_IF2_54 
+    tar l.0_IF2_54 
     ass u64 %9 0 
     ret %9 
-    tar l.1_LOG2_78 
-    tar l.1_IF2_78 
+    tar l.1_LOG2_54 
+    tar l.1_IF2_54 
     alloca i64 %size 
     ass ptr %11 &1 
     call @f.cstr.len %10 %11 
@@ -3662,12 +2738,12 @@ define u64 @f.parse.bin.by ptr
     load i64 %12 %size 
     sub i64 %13 %12 1 
     store i64 %i %13 
-    tar l.0_WHILE2_79 
+    tar l.0_WHILE2_55 
     load i64 %15 %i 
     gq i64 %16 %15 2 
     ass u8 %14 %16 
-    brc %14 l.2_WHILE2_79 l.1_WHILE2_79 
-    tar l.2_WHILE2_79 
+    brc %14 l.2_WHILE2_55 l.1_WHILE2_55 
+    tar l.2_WHILE2_55 
     alloca i8 %c 
     load i64 %17 %i 
     add ptr %18 &1 %17 
@@ -3682,8 +2758,8 @@ define u64 @f.parse.bin.by ptr
     load i64 %25 %num 
     gq i64 %26 %25 0 
     ass u8 %24 %26 
-    brc %24 l.0_IF3_30 l.1_IF3_30 
-    tar l.0_IF3_30 
+    brc %24 l.0_IF3_22 l.1_IF3_22 
+    tar l.0_IF3_22 
     ass u64 %28 2 
     load i64 %30 %digits 
     ass u64 %29 %30 
@@ -3699,9 +2775,9 @@ define u64 @f.parse.bin.by ptr
     load i64 %37 %i 
     sub i64 %38 %37 1 
     store i64 %i %38 
-    jmp l.1_LOG3_30 
-    tar l.1_IF3_30 
-    tar l.0_ELSE3_30 
+    jmp l.1_LOG3_22 
+    tar l.1_IF3_22 
+    tar l.0_ELSE3_22 
     ass u64 %39 0 
     destroy %num 
     destroy %c 
@@ -3711,11 +2787,11 @@ define u64 @f.parse.bin.by ptr
     destroy %out 
     destroy %size 
     ret %39 
-    tar l.1_LOG3_30 
+    tar l.1_LOG3_22 
     destroy %num 
     destroy %c 
-    jmp l.0_WHILE2_79 
-    tar l.1_WHILE2_79 
+    jmp l.0_WHILE2_55 
+    tar l.1_WHILE2_55 
     load u64 %41 %out 
     ass u64 %40 %41 
     destroy %i 
@@ -3732,15 +2808,15 @@ define u64 @f.parse.bin.by ptr
     ret 
 
 define u8 @f.parse.bin.by_s ptr ptr
-    tar bb.98_UNNAMED0 
+    tar bb.80_UNNAMED0 
     eq ptr %1 &2 0 
     ass u8 %0 %1 
-    brc %0 l.0_IF2_80 l.1_IF2_80 
-    tar l.0_IF2_80 
+    brc %0 l.0_IF2_56 l.1_IF2_56 
+    tar l.0_IF2_56 
     ass u8 %2 0 
     ret %2 
-    tar l.1_LOG2_80 
-    tar l.1_IF2_80 
+    tar l.1_LOG2_56 
+    tar l.1_IF2_56 
     ass ptr %4 &1 
     load i8 %5 %4 
     nq i8 %6 %5 48 
@@ -3750,12 +2826,12 @@ define u8 @f.parse.bin.by_s ptr ptr
     nq i8 %10 %9 98 
     or u8 %11 %6 %10 
     ass u8 %3 %11 
-    brc %3 l.0_IF2_81 l.1_IF2_81 
-    tar l.0_IF2_81 
+    brc %3 l.0_IF2_57 l.1_IF2_57 
+    tar l.0_IF2_57 
     ass u8 %12 0 
     ret %12 
-    tar l.1_LOG2_81 
-    tar l.1_IF2_81 
+    tar l.1_LOG2_57 
+    tar l.1_IF2_57 
     alloca i64 %size 
     ass ptr %14 &1 
     call @f.cstr.len %13 %14 
@@ -3770,12 +2846,12 @@ define u8 @f.parse.bin.by_s ptr ptr
     load i64 %15 %size 
     sub i64 %16 %15 1 
     store i64 %i %16 
-    tar l.0_WHILE2_82 
+    tar l.0_WHILE2_58 
     load i64 %18 %i 
     gq i64 %19 %18 2 
     ass u8 %17 %19 
-    brc %17 l.2_WHILE2_82 l.1_WHILE2_82 
-    tar l.2_WHILE2_82 
+    brc %17 l.2_WHILE2_58 l.1_WHILE2_58 
+    tar l.2_WHILE2_58 
     alloca i8 %c 
     load i64 %20 %i 
     add ptr %21 &1 %20 
@@ -3790,8 +2866,8 @@ define u8 @f.parse.bin.by_s ptr ptr
     load i64 %28 %num 
     gq i64 %29 %28 0 
     ass u8 %27 %29 
-    brc %27 l.0_IF3_31 l.1_IF3_31 
-    tar l.0_IF3_31 
+    brc %27 l.0_IF3_23 l.1_IF3_23 
+    tar l.0_IF3_23 
     ass u64 %31 2 
     load i64 %33 %digits 
     ass u64 %32 %33 
@@ -3807,9 +2883,9 @@ define u8 @f.parse.bin.by_s ptr ptr
     load i64 %40 %i 
     sub i64 %41 %40 1 
     store i64 %i %41 
-    jmp l.1_LOG3_31 
-    tar l.1_IF3_31 
-    tar l.0_ELSE3_31 
+    jmp l.1_LOG3_23 
+    tar l.1_IF3_23 
+    tar l.0_ELSE3_23 
     ass u8 %42 0 
     destroy %num 
     destroy %c 
@@ -3819,11 +2895,11 @@ define u8 @f.parse.bin.by_s ptr ptr
     destroy %out 
     destroy %size 
     ret %42 
-    tar l.1_LOG3_31 
+    tar l.1_LOG3_23 
     destroy %num 
     destroy %c 
-    jmp l.0_WHILE2_82 
-    tar l.1_WHILE2_82 
+    jmp l.0_WHILE2_58 
+    tar l.1_WHILE2_58 
     ass ptr %43 &2 
     load u64 %44 %out 
     store u64 %43 %44 
@@ -3842,7 +2918,7 @@ define u8 @f.parse.bin.by_s ptr ptr
     ret 
 
 define @f.mem.Allocator.init ptr ptr u64
-    tar bb.99_UNNAMED0 
+    tar bb.81_UNNAMED0 
     eq ptr %1 &0 0 
     lt u64 %2 &2 8 
     or u8 %3 %1 %2 
@@ -3850,12 +2926,12 @@ define @f.mem.Allocator.init ptr ptr u64
     nq u64 %5 &2 %4 
     or u8 %6 %3 %5 
     ass u8 %0 %6 
-    brc %0 l.0_IF2_83 l.1_IF2_83 
-    tar l.0_IF2_83 
+    brc %0 l.0_IF2_59 l.1_IF2_59 
+    tar l.0_IF2_59 
     nq ptr %8 &0 0 
     ass u8 %7 %8 
-    brc %7 l.0_IF3_32 l.1_IF3_32 
-    tar l.0_IF3_32 
+    brc %7 l.0_IF3_24 l.1_IF3_24 
+    tar l.0_IF3_24 
     ass ptr %9 &0 
     add ptr %10 %9 0 
     store ptr %10 0 
@@ -3865,15 +2941,15 @@ define @f.mem.Allocator.init ptr ptr u64
     ass ptr %13 &0 
     add ptr %14 %13 12 
     store u32 %14 0 
-    tar l.1_LOG3_32 
-    tar l.1_IF3_32 
+    tar l.1_LOG3_24 
+    tar l.1_IF3_24 
     ret 
-    tar l.1_LOG2_83 
-    tar l.1_IF2_83 
+    tar l.1_LOG2_59 
+    tar l.1_IF2_59 
     eq ptr %16 &1 0 
     ass u8 %15 %16 
-    brc %15 l.0_IF2_84 l.1_IF2_84 
-    tar l.0_IF2_84 
+    brc %15 l.0_IF2_60 l.1_IF2_60 
+    tar l.0_IF2_60 
     ass ptr %17 &0 
     add ptr %18 %17 0 
     ass u64 %20 &2 
@@ -3882,29 +2958,29 @@ define @f.mem.Allocator.init ptr ptr u64
     ass ptr %21 &0 
     add ptr %22 %21 12 
     store u32 %22 0 
-    jmp l.1_LOG2_84 
-    tar l.1_IF2_84 
-    tar l.0_ELSE2_84 
+    jmp l.1_LOG2_60 
+    tar l.1_IF2_60 
+    tar l.0_ELSE2_60 
     ass ptr %23 &0 
     add ptr %24 %23 0 
     store ptr %24 &1 
     ass ptr %25 &0 
     add ptr %26 %25 12 
     store u32 %26 1 
-    tar l.1_LOG2_84 
+    tar l.1_LOG2_60 
     ass ptr %28 &0 
     add ptr %29 %28 0 
     load ptr %30 %29 
     eq ptr %31 %30 0 
     ass u8 %27 %31 
-    brc %27 l.0_IF2_85 l.1_IF2_85 
-    tar l.0_IF2_85 
+    brc %27 l.0_IF2_61 l.1_IF2_61 
+    tar l.0_IF2_61 
     ass ptr %32 &0 
     add ptr %33 %32 8 
     store u32 %33 0 
     ret 
-    tar l.1_LOG2_85 
-    tar l.1_IF2_85 
+    tar l.1_LOG2_61 
+    tar l.1_IF2_61 
     ass ptr %34 &0 
     add ptr %35 %34 8 
     store u32 %35 &2 
@@ -3931,7 +3007,7 @@ define @f.mem.Allocator.init ptr ptr u64
     ret 
 
 define @f.mem.Allocator.delete ptr
-    tar bb.100_UNNAMED0 
+    tar bb.82_UNNAMED0 
     ass ptr %1 &0 
     add ptr %2 %1 0 
     load ptr %3 %2 
@@ -3942,8 +3018,8 @@ define @f.mem.Allocator.delete ptr
     eq u32 %8 %7 0 
     and u8 %9 %4 %8 
     ass u8 %0 %9 
-    brc %0 l.0_IF2_86 l.1_IF2_86 
-    tar l.0_IF2_86 
+    brc %0 l.0_IF2_62 l.1_IF2_62 
+    tar l.0_IF2_62 
     ass ptr %12 &0 
     add ptr %13 %12 0 
     load ptr %14 %13 
@@ -3953,8 +3029,8 @@ define @f.mem.Allocator.delete ptr
     load u32 %18 %17 
     ass u64 %15 %18 
     call @f.sys.free %11 %15 
-    tar l.1_LOG2_86 
-    tar l.1_IF2_86 
+    tar l.1_LOG2_62 
+    tar l.1_IF2_62 
     ass ptr %19 &0 
     add ptr %20 %19 0 
     store ptr %20 0 
@@ -3967,7 +3043,7 @@ define @f.mem.Allocator.delete ptr
     ret 
 
 define ptr u32 u32 @f.mem.Allocator.new
-    tar bb.101_UNNAMED0 
+    tar bb.83_UNNAMED0 
     allocs 16 %alloc 
     ass ptr %2 %alloc 
     ass ptr %1 %2 
@@ -3987,7 +3063,7 @@ define ptr u32 u32 @f.mem.Allocator.new
     ret 
 
 define ptr u32 u32 @f.mem.Allocator.make u64
-    tar bb.102_UNNAMED0 
+    tar bb.84_UNNAMED0 
     allocs 16 %alloc 
     ass ptr %2 %alloc 
     ass ptr %1 %2 
@@ -4007,7 +3083,7 @@ define ptr u32 u32 @f.mem.Allocator.make u64
     ret 
 
 define ptr u32 u32 @f.mem.Allocator.by ptr u64
-    tar bb.103_UNNAMED0 
+    tar bb.85_UNNAMED0 
     allocs 16 %alloc 
     ass ptr %2 %alloc 
     ass ptr %1 %2 
@@ -4027,7 +3103,7 @@ define ptr u32 u32 @f.mem.Allocator.by ptr u64
     ret 
 
 define ptr @f.mem.Allocator.alloc ptr u64
-    tar bb.104_UNNAMED0 
+    tar bb.86_UNNAMED0 
     eq ptr %1 &1 0 
     ass ptr %2 &1 
     add ptr %3 %2 0 
@@ -4037,12 +3113,12 @@ define ptr @f.mem.Allocator.alloc ptr u64
     eq u64 %7 &2 0 
     or u8 %8 %6 %7 
     ass u8 %0 %8 
-    brc %0 l.0_IF2_87 l.1_IF2_87 
-    tar l.0_IF2_87 
+    brc %0 l.0_IF2_63 l.1_IF2_63 
+    tar l.0_IF2_63 
     ass ptr %9 0 
     ret %9 
-    tar l.1_LOG2_87 
-    tar l.1_IF2_87 
+    tar l.1_LOG2_63 
+    tar l.1_IF2_63 
     alloca ptr %first 
     ass ptr %10 &1 
     add ptr %11 %10 0 
@@ -4057,26 +3133,26 @@ define ptr @f.mem.Allocator.alloc ptr u64
     load u32 %18 %16 
     add ptr %19 %17 %18 
     store ptr %end %19 
-    tar l.0_WHILE2_88 
+    tar l.0_WHILE2_64 
     load ptr %21 %first 
     load ptr %22 %end 
     lt ptr %23 %21 %22 
     ass u8 %20 %23 
-    brc %20 l.2_WHILE2_88 l.1_WHILE2_88 
-    tar l.2_WHILE2_88 
+    brc %20 l.2_WHILE2_64 l.1_WHILE2_64 
+    tar l.2_WHILE2_64 
     load ptr %25 %first 
     add ptr %26 %25 8 
     load ptr %27 %end 
     gt ptr %28 %26 %27 
     ass u8 %24 %28 
-    brc %24 l.0_IF3_33 l.1_IF3_33 
-    tar l.0_IF3_33 
+    brc %24 l.0_IF3_25 l.1_IF3_25 
+    tar l.0_IF3_25 
     ass ptr %29 0 
     destroy %end 
     destroy %first 
     ret %29 
-    tar l.1_LOG3_33 
-    tar l.1_IF3_33 
+    tar l.1_LOG3_25 
+    tar l.1_IF3_25 
     alloca ptr %next 
     load ptr %30 %first 
     add ptr %31 %30 8 
@@ -4090,15 +3166,15 @@ define ptr @f.mem.Allocator.alloc ptr u64
     load ptr %39 %end 
     gt ptr %40 %38 %39 
     ass u8 %37 %40 
-    brc %37 l.0_IF3_34 l.1_IF3_34 
-    tar l.0_IF3_34 
+    brc %37 l.0_IF3_26 l.1_IF3_26 
+    tar l.0_IF3_26 
     ass ptr %41 0 
     destroy %next 
     destroy %end 
     destroy %first 
     ret %41 
-    tar l.1_LOG3_34 
-    tar l.1_IF3_34 
+    tar l.1_LOG3_26 
+    tar l.1_IF3_26 
     load ptr %43 %first 
     add ptr %44 %43 4 
     load u32 %45 %44 
@@ -4109,8 +3185,8 @@ define ptr @f.mem.Allocator.alloc ptr u64
     gq u32 %50 %49 &2 
     and u8 %51 %46 %50 
     ass u8 %42 %51 
-    brc %42 l.0_IF3_35 l.1_IF3_35 
-    tar l.0_IF3_35 
+    brc %42 l.0_IF3_27 l.1_IF3_27 
+    tar l.0_IF3_27 
     alloca u64 %remaining 
     load ptr %52 %first 
     add ptr %53 %52 0 
@@ -4123,14 +3199,14 @@ define ptr @f.mem.Allocator.alloc ptr u64
     load u64 %58 %remaining 
     lq u64 %59 %58 8 
     ass u8 %57 %59 
-    brc %57 l.0_IF4_11 l.1_IF4_11 
-    tar l.0_IF4_11 
+    brc %57 l.0_IF4_7 l.1_IF4_7 
+    tar l.0_IF4_7 
     load ptr %60 %first 
     add ptr %61 %60 0 
     load u32 %62 %61 
     store u64 %used %62 
-    tar l.1_LOG4_11 
-    tar l.1_IF4_11 
+    tar l.1_LOG4_7 
+    tar l.1_IF4_7 
     load ptr %63 %first 
     add ptr %64 %63 4 
     store u32 %64 1 
@@ -4141,8 +3217,8 @@ define ptr @f.mem.Allocator.alloc ptr u64
     load u64 %69 %remaining 
     gt u64 %70 %69 8 
     ass u8 %68 %70 
-    brc %68 l.0_IF4_12 l.1_IF4_12 
-    tar l.0_IF4_12 
+    brc %68 l.0_IF4_8 l.1_IF4_8 
+    tar l.0_IF4_8 
     alloca ptr %remainder 
     load ptr %71 %first 
     add ptr %72 %71 8 
@@ -4158,8 +3234,8 @@ define ptr @f.mem.Allocator.alloc ptr u64
     add ptr %80 %79 4 
     store u32 %80 0 
     destroy %remainder 
-    tar l.1_LOG4_12 
-    tar l.1_IF4_12 
+    tar l.1_LOG4_8 
+    tar l.1_IF4_8 
     load ptr %81 %first 
     add ptr %82 %81 8 
     ass ptr %83 %82 
@@ -4171,13 +3247,13 @@ define ptr @f.mem.Allocator.alloc ptr u64
     ret %83 
     destroy %used 
     destroy %remaining 
-    tar l.1_LOG3_35 
-    tar l.1_IF3_35 
+    tar l.1_LOG3_27 
+    tar l.1_IF3_27 
     load ptr %84 %next 
     store ptr %first %84 
     destroy %next 
-    jmp l.0_WHILE2_88 
-    tar l.1_WHILE2_88 
+    jmp l.0_WHILE2_64 
+    tar l.1_WHILE2_64 
     ass ptr %85 0 
     destroy %end 
     destroy %first 
@@ -4187,7 +3263,7 @@ define ptr @f.mem.Allocator.alloc ptr u64
     ret 
 
 define @f.mem.Allocator.free ptr ptr
-    tar bb.105_UNNAMED0 
+    tar bb.87_UNNAMED0 
     eq ptr %1 &0 0 
     ass ptr %2 &0 
     add ptr %3 %2 0 
@@ -4197,11 +3273,11 @@ define @f.mem.Allocator.free ptr ptr
     eq ptr %7 &1 0 
     or u8 %8 %6 %7 
     ass u8 %0 %8 
-    brc %0 l.0_IF2_89 l.1_IF2_89 
-    tar l.0_IF2_89 
+    brc %0 l.0_IF2_65 l.1_IF2_65 
+    tar l.0_IF2_65 
     ret 
-    tar l.1_LOG2_89 
-    tar l.1_IF2_89 
+    tar l.1_LOG2_65 
+    tar l.1_IF2_65 
     alloca ptr %end 
     ass ptr %9 &0 
     add ptr %10 %9 0 
@@ -4219,12 +3295,12 @@ define @f.mem.Allocator.free ptr ptr
     gq ptr %22 &1 %21 
     or u8 %23 %20 %22 
     ass u8 %16 %23 
-    brc %16 l.0_IF2_90 l.1_IF2_90 
-    tar l.0_IF2_90 
+    brc %16 l.0_IF2_66 l.1_IF2_66 
+    tar l.0_IF2_66 
     destroy %end 
     ret 
-    tar l.1_LOG2_90 
-    tar l.1_IF2_90 
+    tar l.1_LOG2_66 
+    tar l.1_IF2_66 
     alloca ptr %prev 
     store ptr %prev 0 
     alloca ptr %first 
@@ -4232,26 +3308,26 @@ define @f.mem.Allocator.free ptr ptr
     add ptr %25 %24 0 
     load ptr %26 %25 
     store ptr %first %26 
-    tar l.0_WHILE2_91 
+    tar l.0_WHILE2_67 
     load ptr %28 %first 
     load ptr %29 %end 
     lt ptr %30 %28 %29 
     ass u8 %27 %30 
-    brc %27 l.2_WHILE2_91 l.1_WHILE2_91 
-    tar l.2_WHILE2_91 
+    brc %27 l.2_WHILE2_67 l.1_WHILE2_67 
+    tar l.2_WHILE2_67 
     load ptr %32 %first 
     add ptr %33 %32 8 
     load ptr %34 %end 
     gt ptr %35 %33 %34 
     ass u8 %31 %35 
-    brc %31 l.0_IF3_36 l.1_IF3_36 
-    tar l.0_IF3_36 
+    brc %31 l.0_IF3_28 l.1_IF3_28 
+    tar l.0_IF3_28 
     destroy %first 
     destroy %prev 
     destroy %end 
     ret 
-    tar l.1_LOG3_36 
-    tar l.1_IF3_36 
+    tar l.1_LOG3_28 
+    tar l.1_IF3_28 
     alloca ptr %next 
     load ptr %36 %first 
     add ptr %37 %36 8 
@@ -4265,35 +3341,35 @@ define @f.mem.Allocator.free ptr ptr
     load ptr %45 %end 
     gt ptr %46 %44 %45 
     ass u8 %43 %46 
-    brc %43 l.0_IF3_37 l.1_IF3_37 
-    tar l.0_IF3_37 
+    brc %43 l.0_IF3_29 l.1_IF3_29 
+    tar l.0_IF3_29 
     destroy %next 
     destroy %first 
     destroy %prev 
     destroy %end 
     ret 
-    tar l.1_LOG3_37 
-    tar l.1_IF3_37 
+    tar l.1_LOG3_29 
+    tar l.1_IF3_29 
     load ptr %48 %first 
     add ptr %49 %48 8 
     eq ptr %50 &1 %49 
     ass u8 %47 %50 
-    brc %47 l.0_IF3_38 l.1_IF3_38 
-    tar l.0_IF3_38 
+    brc %47 l.0_IF3_30 l.1_IF3_30 
+    tar l.0_IF3_30 
     load ptr %52 %first 
     add ptr %53 %52 4 
     load u32 %54 %53 
     eq u32 %55 %54 0 
     ass u8 %51 %55 
-    brc %51 l.0_IF4_13 l.1_IF4_13 
-    tar l.0_IF4_13 
+    brc %51 l.0_IF4_9 l.1_IF4_9 
+    tar l.0_IF4_9 
     destroy %next 
     destroy %first 
     destroy %prev 
     destroy %end 
     ret 
-    tar l.1_LOG4_13 
-    tar l.1_IF4_13 
+    tar l.1_LOG4_9 
+    tar l.1_IF4_9 
     load ptr %56 %first 
     add ptr %57 %56 4 
     store u32 %57 0 
@@ -4302,15 +3378,15 @@ define @f.mem.Allocator.free ptr ptr
     load ptr %61 %end 
     lq ptr %62 %60 %61 
     ass u8 %58 %62 
-    brc %58 l.0_IF4_14 l.1_IF4_14 
-    tar l.0_IF4_14 
+    brc %58 l.0_IF4_10 l.1_IF4_10 
+    tar l.0_IF4_10 
     load ptr %64 %next 
     add ptr %65 %64 4 
     load u32 %66 %65 
     eq u32 %67 %66 0 
     ass u8 %63 %67 
-    brc %63 l.0_IF5_4 l.1_IF5_4 
-    tar l.0_IF5_4 
+    brc %63 l.0_IF5_2 l.1_IF5_2 
+    tar l.0_IF5_2 
     load ptr %68 %first 
     add ptr %69 %68 0 
     load ptr %70 %next 
@@ -4320,22 +3396,22 @@ define @f.mem.Allocator.free ptr ptr
     load u32 %74 %69 
     add u32 %75 %74 %73 
     store u32 %69 %75 
-    tar l.1_LOG5_4 
-    tar l.1_IF5_4 
-    tar l.1_LOG4_14 
-    tar l.1_IF4_14 
+    tar l.1_LOG5_2 
+    tar l.1_IF5_2 
+    tar l.1_LOG4_10 
+    tar l.1_IF4_10 
     load ptr %77 %prev 
     nq ptr %78 %77 0 
     ass u8 %76 %78 
-    brc %76 l.0_IF4_15 l.1_IF4_15 
-    tar l.0_IF4_15 
+    brc %76 l.0_IF4_11 l.1_IF4_11 
+    tar l.0_IF4_11 
     load ptr %80 %prev 
     add ptr %81 %80 4 
     load u32 %82 %81 
     eq u32 %83 %82 0 
     ass u8 %79 %83 
-    brc %79 l.0_IF5_5 l.1_IF5_5 
-    tar l.0_IF5_5 
+    brc %79 l.0_IF5_3 l.1_IF5_3 
+    tar l.0_IF5_3 
     load ptr %84 %prev 
     add ptr %85 %84 0 
     load ptr %86 %first 
@@ -4345,31 +3421,31 @@ define @f.mem.Allocator.free ptr ptr
     load u32 %90 %85 
     add u32 %91 %90 %89 
     store u32 %85 %91 
-    tar l.1_LOG5_5 
-    tar l.1_IF5_5 
-    tar l.1_LOG4_15 
-    tar l.1_IF4_15 
+    tar l.1_LOG5_3 
+    tar l.1_IF5_3 
+    tar l.1_LOG4_11 
+    tar l.1_IF4_11 
     destroy %next 
     destroy %first 
     destroy %prev 
     destroy %end 
     ret 
-    tar l.1_LOG3_38 
-    tar l.1_IF3_38 
+    tar l.1_LOG3_30 
+    tar l.1_IF3_30 
     load ptr %92 %first 
     store ptr %prev %92 
     load ptr %93 %next 
     store ptr %first %93 
     destroy %next 
-    jmp l.0_WHILE2_91 
-    tar l.1_WHILE2_91 
+    jmp l.0_WHILE2_67 
+    tar l.1_WHILE2_67 
     destroy %first 
     destroy %prev 
     destroy %end 
     ret 
 
 define ptr @f.mem.Allocator.realloc ptr ptr u64
-    tar bb.106_UNNAMED0 
+    tar bb.88_UNNAMED0 
     eq ptr %1 &1 0 
     ass ptr %2 &1 
     add ptr %3 %2 0 
@@ -4377,34 +3453,34 @@ define ptr @f.mem.Allocator.realloc ptr ptr u64
     eq ptr %5 %4 0 
     or u8 %6 %1 %5 
     ass u8 %0 %6 
-    brc %0 l.0_IF2_92 l.1_IF2_92 
-    tar l.0_IF2_92 
+    brc %0 l.0_IF2_68 l.1_IF2_68 
+    tar l.0_IF2_68 
     ass ptr %7 0 
     ret %7 
-    tar l.1_LOG2_92 
-    tar l.1_IF2_92 
+    tar l.1_LOG2_68 
+    tar l.1_IF2_68 
     eq ptr %9 &2 0 
     ass u8 %8 %9 
-    brc %8 l.0_IF2_93 l.1_IF2_93 
-    tar l.0_IF2_93 
+    brc %8 l.0_IF2_69 l.1_IF2_69 
+    tar l.0_IF2_69 
     ass ptr %11 &1 
     ass u64 %12 &3 
     call @f.mem.Allocator.alloc %10 %11 %12 
     ass ptr %13 %10 
     ret %13 
-    tar l.1_LOG2_93 
-    tar l.1_IF2_93 
+    tar l.1_LOG2_69 
+    tar l.1_IF2_69 
     eq u64 %15 &3 0 
     ass u8 %14 %15 
-    brc %14 l.0_IF2_94 l.1_IF2_94 
-    tar l.0_IF2_94 
+    brc %14 l.0_IF2_70 l.1_IF2_70 
+    tar l.0_IF2_70 
     ass ptr %17 &1 
     ass ptr %18 &2 
     call @f.mem.Allocator.free %17 %18 
     ass ptr %19 0 
     ret %19 
-    tar l.1_LOG2_94 
-    tar l.1_IF2_94 
+    tar l.1_LOG2_70 
+    tar l.1_IF2_70 
     alloca ptr %end 
     ass ptr %20 &1 
     add ptr %21 %20 0 
@@ -4422,38 +3498,38 @@ define ptr @f.mem.Allocator.realloc ptr ptr u64
     gq ptr %33 &2 %32 
     or u8 %34 %31 %33 
     ass u8 %27 %34 
-    brc %27 l.0_IF2_95 l.1_IF2_95 
-    tar l.0_IF2_95 
+    brc %27 l.0_IF2_71 l.1_IF2_71 
+    tar l.0_IF2_71 
     ass ptr %35 0 
     destroy %end 
     ret %35 
-    tar l.1_LOG2_95 
-    tar l.1_IF2_95 
+    tar l.1_LOG2_71 
+    tar l.1_IF2_71 
     alloca ptr %first 
     ass ptr %36 &1 
     add ptr %37 %36 0 
     load ptr %38 %37 
     store ptr %first %38 
-    tar l.0_WHILE2_96 
+    tar l.0_WHILE2_72 
     load ptr %40 %first 
     load ptr %41 %end 
     lt ptr %42 %40 %41 
     ass u8 %39 %42 
-    brc %39 l.2_WHILE2_96 l.1_WHILE2_96 
-    tar l.2_WHILE2_96 
+    brc %39 l.2_WHILE2_72 l.1_WHILE2_72 
+    tar l.2_WHILE2_72 
     load ptr %44 %first 
     add ptr %45 %44 8 
     load ptr %46 %end 
     gt ptr %47 %45 %46 
     ass u8 %43 %47 
-    brc %43 l.0_IF3_39 l.1_IF3_39 
-    tar l.0_IF3_39 
+    brc %43 l.0_IF3_31 l.1_IF3_31 
+    tar l.0_IF3_31 
     ass ptr %48 0 
     destroy %first 
     destroy %end 
     ret %48 
-    tar l.1_LOG3_39 
-    tar l.1_IF3_39 
+    tar l.1_LOG3_31 
+    tar l.1_IF3_31 
     alloca ptr %next 
     load ptr %49 %first 
     add ptr %50 %49 8 
@@ -4467,28 +3543,28 @@ define ptr @f.mem.Allocator.realloc ptr ptr u64
     load ptr %58 %end 
     gt ptr %59 %57 %58 
     ass u8 %56 %59 
-    brc %56 l.0_IF3_40 l.1_IF3_40 
-    tar l.0_IF3_40 
+    brc %56 l.0_IF3_32 l.1_IF3_32 
+    tar l.0_IF3_32 
     ass ptr %60 0 
     destroy %next 
     destroy %first 
     destroy %end 
     ret %60 
-    tar l.1_LOG3_40 
-    tar l.1_IF3_40 
+    tar l.1_LOG3_32 
+    tar l.1_IF3_32 
     load ptr %62 %first 
     add ptr %63 %62 8 
     eq ptr %64 &2 %63 
     ass u8 %61 %64 
-    brc %61 l.0_IF3_41 l.1_IF3_41 
-    tar l.0_IF3_41 
+    brc %61 l.0_IF3_33 l.1_IF3_33 
+    tar l.0_IF3_33 
     load ptr %66 %first 
     add ptr %67 %66 0 
     load u32 %68 %67 
     gq u32 %69 %68 &3 
     ass u8 %65 %69 
-    brc %65 l.0_IF4_16 l.1_IF4_16 
-    tar l.0_IF4_16 
+    brc %65 l.0_IF4_12 l.1_IF4_12 
+    tar l.0_IF4_12 
     alloca u64 %remaining 
     load ptr %70 %first 
     add ptr %71 %70 0 
@@ -4499,8 +3575,8 @@ define ptr @f.mem.Allocator.realloc ptr ptr u64
     load u64 %76 %remaining 
     gt u64 %77 %76 8 
     ass u8 %75 %77 
-    brc %75 l.0_IF5_6 l.1_IF5_6 
-    tar l.0_IF5_6 
+    brc %75 l.0_IF5_4 l.1_IF5_4 
+    tar l.0_IF5_4 
     load ptr %78 %first 
     add ptr %79 %78 0 
     store u32 %79 &3 
@@ -4531,15 +3607,15 @@ define ptr @f.mem.Allocator.realloc ptr ptr u64
     load ptr %99 %end 
     lq ptr %100 %98 %99 
     ass u8 %96 %100 
-    brc %96 l.0_IF6_4 l.1_IF6_4 
-    tar l.0_IF6_4 
+    brc %96 l.0_IF6_3 l.1_IF6_3 
+    tar l.0_IF6_3 
     load ptr %102 %after_remainder 
     add ptr %103 %102 4 
     load u32 %104 %103 
     eq u32 %105 %104 0 
     ass u8 %101 %105 
-    brc %101 l.0_IF7_1 l.1_IF7_1 
-    tar l.0_IF7_1 
+    brc %101 l.0_IF7_0 l.1_IF7_0 
+    tar l.0_IF7_0 
     load ptr %106 %remainder 
     add ptr %107 %106 0 
     load ptr %108 %after_remainder 
@@ -4549,14 +3625,14 @@ define ptr @f.mem.Allocator.realloc ptr ptr u64
     load u32 %112 %107 
     add u32 %113 %112 %111 
     store u32 %107 %113 
-    tar l.1_LOG7_1 
-    tar l.1_IF7_1 
-    tar l.1_LOG6_4 
-    tar l.1_IF6_4 
+    tar l.1_LOG7_0 
+    tar l.1_IF7_0 
+    tar l.1_LOG6_3 
+    tar l.1_IF6_3 
     destroy %after_remainder 
     destroy %remainder 
-    tar l.1_LOG5_6 
-    tar l.1_IF5_6 
+    tar l.1_LOG5_4 
+    tar l.1_IF5_4 
     ass ptr %114 &2 
     destroy %remaining 
     destroy %next 
@@ -4564,22 +3640,22 @@ define ptr @f.mem.Allocator.realloc ptr ptr u64
     destroy %end 
     ret %114 
     destroy %remaining 
-    tar l.1_LOG4_16 
-    tar l.1_IF4_16 
+    tar l.1_LOG4_12 
+    tar l.1_IF4_12 
     load ptr %116 %next 
     add ptr %117 %116 8 
     load ptr %118 %end 
     lq ptr %119 %117 %118 
     ass u8 %115 %119 
-    brc %115 l.0_IF4_17 l.1_IF4_17 
-    tar l.0_IF4_17 
+    brc %115 l.0_IF4_13 l.1_IF4_13 
+    tar l.0_IF4_13 
     load ptr %121 %next 
     add ptr %122 %121 4 
     load u32 %123 %122 
     eq u32 %124 %123 0 
     ass u8 %120 %124 
-    brc %120 l.0_IF5_7 l.1_IF5_7 
-    tar l.0_IF5_7 
+    brc %120 l.0_IF5_5 l.1_IF5_5 
+    tar l.0_IF5_5 
     alloca u64 %available 
     load ptr %125 %first 
     add ptr %126 %125 0 
@@ -4595,8 +3671,8 @@ define ptr @f.mem.Allocator.realloc ptr ptr u64
     load u64 %136 %available 
     gq u64 %137 %136 &3 
     ass u8 %135 %137 
-    brc %135 l.0_IF6_5 l.1_IF6_5 
-    tar l.0_IF6_5 
+    brc %135 l.0_IF6_4 l.1_IF6_4 
+    tar l.0_IF6_4 
     alloca u64 %remaining 
     load u64 %138 %available 
     sub u64 %139 %138 &3 
@@ -4604,8 +3680,8 @@ define ptr @f.mem.Allocator.realloc ptr ptr u64
     load u64 %141 %remaining 
     gt u64 %142 %141 8 
     ass u8 %140 %142 
-    brc %140 l.0_IF7_2 l.1_IF7_2 
-    tar l.0_IF7_2 
+    brc %140 l.0_IF7_1 l.1_IF7_1 
+    tar l.0_IF7_1 
     load ptr %143 %first 
     add ptr %144 %143 0 
     store u32 %144 &3 
@@ -4636,15 +3712,15 @@ define ptr @f.mem.Allocator.realloc ptr ptr u64
     load ptr %164 %end 
     lq ptr %165 %163 %164 
     ass u8 %161 %165 
-    brc %161 l.0_IF8_1 l.1_IF8_1 
-    tar l.0_IF8_1 
+    brc %161 l.0_IF8_0 l.1_IF8_0 
+    tar l.0_IF8_0 
     load ptr %167 %after_remainder 
     add ptr %168 %167 4 
     load u32 %169 %168 
     eq u32 %170 %169 0 
     ass u8 %166 %170 
-    brc %166 l.0_IF9_1 l.1_IF9_1 
-    tar l.0_IF9_1 
+    brc %166 l.0_IF9_0 l.1_IF9_0 
+    tar l.0_IF9_0 
     load ptr %171 %remainder 
     add ptr %172 %171 0 
     load ptr %173 %after_remainder 
@@ -4654,20 +3730,20 @@ define ptr @f.mem.Allocator.realloc ptr ptr u64
     load u32 %177 %172 
     add u32 %178 %177 %176 
     store u32 %172 %178 
-    tar l.1_LOG9_1 
-    tar l.1_IF9_1 
-    tar l.1_LOG8_1 
-    tar l.1_IF8_1 
+    tar l.1_LOG9_0 
+    tar l.1_IF9_0 
+    tar l.1_LOG8_0 
+    tar l.1_IF8_0 
     destroy %after_remainder 
     destroy %remainder 
-    jmp l.1_LOG7_2 
-    tar l.1_IF7_2 
-    tar l.0_ELSE7_2 
+    jmp l.1_LOG7_1 
+    tar l.1_IF7_1 
+    tar l.0_ELSE7_1 
     load ptr %179 %first 
     add ptr %180 %179 0 
     load u64 %181 %available 
     store u32 %180 %181 
-    tar l.1_LOG7_2 
+    tar l.1_LOG7_1 
     ass ptr %182 &2 
     destroy %remaining 
     destroy %available 
@@ -4676,13 +3752,13 @@ define ptr @f.mem.Allocator.realloc ptr ptr u64
     destroy %end 
     ret %182 
     destroy %remaining 
-    tar l.1_LOG6_5 
-    tar l.1_IF6_5 
+    tar l.1_LOG6_4 
+    tar l.1_IF6_4 
     destroy %available 
-    tar l.1_LOG5_7 
-    tar l.1_IF5_7 
-    tar l.1_LOG4_17 
-    tar l.1_IF4_17 
+    tar l.1_LOG5_5 
+    tar l.1_IF5_5 
+    tar l.1_LOG4_13 
+    tar l.1_IF4_13 
     alloca ptr %newptr 
     ass ptr %184 &1 
     ass u64 %185 &3 
@@ -4691,16 +3767,16 @@ define ptr @f.mem.Allocator.realloc ptr ptr u64
     load ptr %187 %newptr 
     eq ptr %188 %187 0 
     ass u8 %186 %188 
-    brc %186 l.0_IF4_18 l.1_IF4_18 
-    tar l.0_IF4_18 
+    brc %186 l.0_IF4_14 l.1_IF4_14 
+    tar l.0_IF4_14 
     ass ptr %189 0 
     destroy %newptr 
     destroy %next 
     destroy %first 
     destroy %end 
     ret %189 
-    tar l.1_LOG4_18 
-    tar l.1_IF4_18 
+    tar l.1_LOG4_14 
+    tar l.1_IF4_14 
     load ptr %192 %newptr 
     ass ptr %191 %192 
     ass ptr %193 &2 
@@ -4720,13 +3796,13 @@ define ptr @f.mem.Allocator.realloc ptr ptr u64
     destroy %end 
     ret %201 
     destroy %newptr 
-    tar l.1_LOG3_41 
-    tar l.1_IF3_41 
+    tar l.1_LOG3_33 
+    tar l.1_IF3_33 
     load ptr %203 %next 
     store ptr %first %203 
     destroy %next 
-    jmp l.0_WHILE2_96 
-    tar l.1_WHILE2_96 
+    jmp l.0_WHILE2_72 
+    tar l.1_WHILE2_72 
     ass ptr %204 0 
     destroy %first 
     destroy %end 
@@ -4736,7 +3812,7 @@ define ptr @f.mem.Allocator.realloc ptr ptr u64
     ret 
 
 define ptr @f.mem.Allocator.calloc ptr u64 u64
-    tar bb.107_UNNAMED0 
+    tar bb.89_UNNAMED0 
     alloca u64 %size 
     mul u64 %0 &2 &3 
     store u64 %size %0 
@@ -4746,13 +3822,13 @@ define ptr @f.mem.Allocator.calloc ptr u64 u64
     nq u64 %5 %4 &3 
     and u8 %6 %2 %5 
     ass u8 %1 %6 
-    brc %1 l.0_IF2_97 l.1_IF2_97 
-    tar l.0_IF2_97 
+    brc %1 l.0_IF2_73 l.1_IF2_73 
+    tar l.0_IF2_73 
     ass ptr %7 0 
     destroy %size 
     ret %7 
-    tar l.1_LOG2_97 
-    tar l.1_IF2_97 
+    tar l.1_LOG2_73 
+    tar l.1_IF2_73 
     alloca ptr %addr 
     ass ptr %9 &1 
     load u64 %11 %size 
@@ -4762,16 +3838,16 @@ define ptr @f.mem.Allocator.calloc ptr u64 u64
     load ptr %13 %addr 
     nq ptr %14 %13 0 
     ass u8 %12 %14 
-    brc %12 l.0_IF2_98 l.1_IF2_98 
-    tar l.0_IF2_98 
+    brc %12 l.0_IF2_74 l.1_IF2_74 
+    tar l.0_IF2_74 
     load ptr %17 %addr 
     ass ptr %16 %17 
     ass i8 %18 0 
     load u64 %20 %size 
     ass i64 %19 %20 
     call @f.ptr.set %16 %18 %19 
-    tar l.1_LOG2_98 
-    tar l.1_IF2_98 
+    tar l.1_LOG2_74 
+    tar l.1_IF2_74 
     load ptr %22 %addr 
     ass ptr %21 %22 
     destroy %addr 
@@ -4782,7 +3858,7 @@ define ptr @f.mem.Allocator.calloc ptr u64 u64
     ret 
 
 define @f.mem.Allocator.print ptr
-    tar bb.108_UNNAMED0 
+    tar bb.90_UNNAMED0 
     ass ptr %1 &cstr.11 
     call @f.io.print %1 
     allocs 128 %cstr 
@@ -4854,7 +3930,7 @@ define @f.mem.Allocator.print ptr
     add ptr %64 %63 0 
     load ptr %65 %64 
     store ptr %first %65 
-    tar l.0_WHILE2_99 
+    tar l.0_WHILE2_75 
     ass ptr %67 &0 
     add ptr %68 %67 0 
     load ptr %69 %first 
@@ -4871,8 +3947,8 @@ define @f.mem.Allocator.print ptr
     lt ptr %80 %79 %78 
     and u8 %81 %71 %80 
     ass u8 %66 %81 
-    brc %66 l.2_WHILE2_99 l.1_WHILE2_99 
-    tar l.2_WHILE2_99 
+    brc %66 l.2_WHILE2_75 l.1_WHILE2_75 
+    tar l.2_WHILE2_75 
     ass ptr %84 %cstr 
     ass ptr %83 %84 
     ass i8 %85 32 
@@ -4929,8 +4005,8 @@ define @f.mem.Allocator.print ptr
     ass u64 %134 %133 
     add ptr %135 %130 %134 
     store ptr %first %135 
-    jmp l.0_WHILE2_99 
-    tar l.1_WHILE2_99 
+    jmp l.0_WHILE2_75 
+    tar l.1_WHILE2_75 
     ass ptr %137 &cstr.18 
     call @f.io.print %137 
     destroy %first 
@@ -4938,7 +4014,7 @@ define @f.mem.Allocator.print ptr
     ret 
 
 define @f.ios.OStream.init ptr ptr i64
-    tar bb.109_UNNAMED0 
+    tar bb.91_UNNAMED0 
     ass ptr %0 &0 
     add ptr %1 %0 0 
     store i64 %1 &2 
@@ -4960,14 +4036,14 @@ define @f.ios.OStream.init ptr ptr i64
     ret 
 
 define @f.ios.OStream.delete ptr
-    tar bb.110_UNNAMED0 
+    tar bb.92_UNNAMED0 
     ass ptr %1 &0 
     add ptr %2 %1 0 
     load i64 %3 %2 
     gt i64 %4 %3 2 
     ass u8 %0 %4 
-    brc %0 l.0_IF2_100 l.1_IF2_100 
-    tar l.0_IF2_100 
+    brc %0 l.0_IF2_76 l.1_IF2_76 
+    tar l.0_IF2_76 
     ass ptr %6 &0 
     add ptr %7 %6 0 
     call @f.stdin %8 
@@ -4975,8 +4051,8 @@ define @f.ios.OStream.delete ptr
     load i64 %10 %7 
     nq i64 %11 %10 %9 
     ass u8 %5 %11 
-    brc %5 l.0_IF3_42 l.1_IF3_42 
-    tar l.0_IF3_42 
+    brc %5 l.0_IF3_34 l.1_IF3_34 
+    tar l.0_IF3_34 
     ass ptr %13 &0 
     add ptr %14 %13 0 
     call @f.stdout %15 
@@ -4984,8 +4060,8 @@ define @f.ios.OStream.delete ptr
     load i64 %17 %14 
     nq i64 %18 %17 %16 
     ass u8 %12 %18 
-    brc %12 l.0_IF4_19 l.1_IF4_19 
-    tar l.0_IF4_19 
+    brc %12 l.0_IF4_15 l.1_IF4_15 
+    tar l.0_IF4_15 
     ass ptr %20 &0 
     add ptr %21 %20 0 
     call @f.stderr %22 
@@ -4993,21 +4069,21 @@ define @f.ios.OStream.delete ptr
     load i64 %24 %21 
     nq i64 %25 %24 %23 
     ass u8 %19 %25 
-    brc %19 l.0_IF5_8 l.1_IF5_8 
-    tar l.0_IF5_8 
+    brc %19 l.0_IF5_6 l.1_IF5_6 
+    tar l.0_IF5_6 
     ass ptr %28 &0 
     add ptr %29 %28 0 
     load i64 %30 %29 
     ass u64 %27 %30 
     call @f.sys.close %27 
-    tar l.1_LOG5_8 
-    tar l.1_IF5_8 
-    tar l.1_LOG4_19 
-    tar l.1_IF4_19 
-    tar l.1_LOG3_42 
-    tar l.1_IF3_42 
-    tar l.1_LOG2_100 
-    tar l.1_IF2_100 
+    tar l.1_LOG5_6 
+    tar l.1_IF5_6 
+    tar l.1_LOG4_15 
+    tar l.1_IF4_15 
+    tar l.1_LOG3_34 
+    tar l.1_IF3_34 
+    tar l.1_LOG2_76 
+    tar l.1_IF2_76 
     alloca ptr %mem 
     ass ptr %31 &0 
     add ptr %32 %31 24 
@@ -5036,7 +4112,7 @@ define @f.ios.OStream.delete ptr
     ret 
 
 define i64 u64 u64 ptr ptr @f.ios.OStream.new ptr i64
-    tar bb.111_UNNAMED0 
+    tar bb.93_UNNAMED0 
     allocs 40 %stream 
     ass ptr %2 %stream 
     ass ptr %1 %2 
@@ -5060,18 +4136,18 @@ define i64 u64 u64 ptr ptr @f.ios.OStream.new ptr i64
     ret 
 
 define i8 @f.ios.OStream.get ptr u64
-    tar bb.112_UNNAMED0 
+    tar bb.94_UNNAMED0 
     ass ptr %1 &1 
     add ptr %2 %1 8 
     load u64 %3 %2 
     gq u64 %4 &2 %3 
     ass u8 %0 %4 
-    brc %0 l.0_IF2_101 l.1_IF2_101 
-    tar l.0_IF2_101 
+    brc %0 l.0_IF2_77 l.1_IF2_77 
+    tar l.0_IF2_77 
     ass i8 %5 0 
     ret %5 
-    tar l.1_LOG2_101 
-    tar l.1_IF2_101 
+    tar l.1_LOG2_77 
+    tar l.1_IF2_77 
     ass ptr %6 &1 
     add ptr %7 %6 24 
     load ptr %8 %7 
@@ -5083,7 +4159,7 @@ define i8 @f.ios.OStream.get ptr u64
     ret 
 
 define @f.ios.OStream.set_c ptr u64 ptr u64
-    tar bb.113_UNNAMED0 
+    tar bb.95_UNNAMED0 
     nq ptr %1 &2 0 
     gq u64 %2 &1 0 
     and u8 %3 %1 %2 
@@ -5094,8 +4170,8 @@ define @f.ios.OStream.set_c ptr u64 ptr u64
     lq u64 %8 %4 %7 
     and u8 %9 %3 %8 
     ass u8 %0 %9 
-    brc %0 l.0_IF2_102 l.1_IF2_102 
-    tar l.0_IF2_102 
+    brc %0 l.0_IF2_78 l.1_IF2_78 
+    tar l.0_IF2_78 
     ass ptr %12 &0 
     add ptr %13 %12 24 
     load ptr %14 %13 
@@ -5104,12 +4180,12 @@ define @f.ios.OStream.set_c ptr u64 ptr u64
     ass ptr %16 &2 
     ass i64 %17 &3 
     call @f.ptr.cpy %11 %16 %17 
-    tar l.1_LOG2_102 
-    tar l.1_IF2_102 
+    tar l.1_LOG2_78 
+    tar l.1_IF2_78 
     ret 
 
 define @f.ios.OStream.expand ptr u64
-    tar bb.114_UNNAMED0 
+    tar bb.96_UNNAMED0 
     alloca u64 %length 
     ass ptr %0 &0 
     add ptr %1 %0 8 
@@ -5122,25 +4198,25 @@ define @f.ios.OStream.expand ptr u64
     load u64 %8 %6 
     gt u64 %9 %7 %8 
     ass u8 %4 %9 
-    brc %4 l.0_IF2_103 l.1_IF2_103 
-    tar l.0_IF2_103 
+    brc %4 l.0_IF2_79 l.1_IF2_79 
+    tar l.0_IF2_79 
     alloca u64 %newsize 
     ass ptr %10 &0 
     add ptr %11 %10 16 
     load u64 %12 %11 
     store u64 %newsize %12 
-    tar l.0_WHILE3_43 
+    tar l.0_WHILE3_35 
     load u64 %14 %length 
     load u64 %15 %newsize 
     gt u64 %16 %14 %15 
     ass u8 %13 %16 
-    brc %13 l.2_WHILE3_43 l.1_WHILE3_43 
-    tar l.2_WHILE3_43 
+    brc %13 l.2_WHILE3_35 l.1_WHILE3_35 
+    tar l.2_WHILE3_35 
     load u64 %17 %newsize 
     mul u64 %18 %17 2 
     store u64 %newsize %18 
-    jmp l.0_WHILE3_43 
-    tar l.1_WHILE3_43 
+    jmp l.0_WHILE3_35 
+    tar l.1_WHILE3_35 
     alloca ptr %block 
     ass ptr %19 &0 
     add ptr %20 %19 32 
@@ -5180,13 +4256,13 @@ define @f.ios.OStream.expand ptr u64
     store u64 %50 %51 
     destroy %block 
     destroy %newsize 
-    tar l.1_LOG2_103 
-    tar l.1_IF2_103 
+    tar l.1_LOG2_79 
+    tar l.1_IF2_79 
     destroy %length 
     ret 
 
 define @f.ios.OStream.shrink ptr u64
-    tar bb.115_UNNAMED0 
+    tar bb.97_UNNAMED0 
     alloca u64 %newsize 
     ass ptr %0 &0 
     add ptr %1 %0 16 
@@ -5202,8 +4278,8 @@ define @f.ios.OStream.shrink ptr u64
     gt u64 %11 %10 5 
     and u8 %12 %9 %11 
     ass u8 %4 %12 
-    brc %4 l.0_IF2_104 l.1_IF2_104 
-    tar l.0_IF2_104 
+    brc %4 l.0_IF2_80 l.1_IF2_80 
+    tar l.0_IF2_80 
     alloca ptr %block 
     ass ptr %13 &0 
     add ptr %14 %13 32 
@@ -5242,13 +4318,13 @@ define @f.ios.OStream.shrink ptr u64
     load u64 %45 %newsize 
     store u64 %44 %45 
     destroy %block 
-    tar l.1_LOG2_104 
-    tar l.1_IF2_104 
+    tar l.1_LOG2_80 
+    tar l.1_IF2_80 
     destroy %newsize 
     ret 
 
 define @f.ios.OStream.clear ptr
-    tar bb.116_UNNAMED0 
+    tar bb.98_UNNAMED0 
     alloca ptr %block 
     ass ptr %0 &0 
     add ptr %1 %0 32 
@@ -5280,7 +4356,7 @@ define @f.ios.OStream.clear ptr
     ret 
 
 define @f.ios.OStream.push_c ptr ptr u64
-    tar bb.117_UNNAMED0 
+    tar bb.99_UNNAMED0 
     ass ptr %1 &0 
     ass u64 %2 &2 
     call @f.ios.OStream.expand %1 %2 
@@ -5301,7 +4377,7 @@ define @f.ios.OStream.push_c ptr ptr u64
     ret 
 
 define ptr @f.ios.OStream.char ptr i8
-    tar bb.118_UNNAMED0 
+    tar bb.100_UNNAMED0 
     alloca i8 %st_ch 
     store i8 %st_ch &2 
     ass ptr %1 &1 
@@ -5316,7 +4392,7 @@ define ptr @f.ios.OStream.char ptr i8
     ret 
 
 define ptr @f.ios.OStream.cstr ptr ptr
-    tar bb.119_UNNAMED0 
+    tar bb.101_UNNAMED0 
     alloca u64 %len 
     ass ptr %1 &2 
     call @f.cstr.len %0 %1 
@@ -5333,7 +4409,7 @@ define ptr @f.ios.OStream.cstr ptr ptr
     ret 
 
 define ptr @f.ios.OStream.uint ptr u64
-    tar bb.120_UNNAMED0 
+    tar bb.102_UNNAMED0 
     allocs 48 %block 
     ass ptr %2 %block 
     ass ptr %1 %2 
@@ -5364,7 +4440,7 @@ define ptr @f.ios.OStream.uint ptr u64
     ret 
 
 define ptr @f.ios.OStream.int ptr i64
-    tar bb.121_UNNAMED0 
+    tar bb.103_UNNAMED0 
     allocs 48 %block 
     ass ptr %2 %block 
     ass ptr %1 %2 
@@ -5395,7 +4471,7 @@ define ptr @f.ios.OStream.int ptr i64
     ret 
 
 define ptr @f.ios.OStream.boolean ptr u8
-    tar bb.122_UNNAMED0 
+    tar bb.104_UNNAMED0 
     allocs 8 %block 
     ass ptr %2 %block 
     ass ptr %1 %2 
@@ -5426,7 +4502,7 @@ define ptr @f.ios.OStream.boolean ptr u8
     ret 
 
 define ptr @f.ios.OStream.hex ptr i64
-    tar bb.123_UNNAMED0 
+    tar bb.105_UNNAMED0 
     allocs 48 %block 
     ass ptr %2 %block 
     ass ptr %1 %2 
@@ -5457,7 +4533,7 @@ define ptr @f.ios.OStream.hex ptr i64
     ret 
 
 define ptr @f.ios.OStream.oct ptr i64
-    tar bb.124_UNNAMED0 
+    tar bb.106_UNNAMED0 
     allocs 48 %block 
     ass ptr %2 %block 
     ass ptr %1 %2 
@@ -5488,7 +4564,7 @@ define ptr @f.ios.OStream.oct ptr i64
     ret 
 
 define ptr @f.ios.OStream.bin ptr i64
-    tar bb.125_UNNAMED0 
+    tar bb.107_UNNAMED0 
     allocs 48 %block 
     ass ptr %2 %block 
     ass ptr %1 %2 
@@ -5519,7 +4595,7 @@ define ptr @f.ios.OStream.bin ptr i64
     ret 
 
 define ptr @f.ios.OStream.address ptr ptr
-    tar bb.126_UNNAMED0 
+    tar bb.108_UNNAMED0 
     allocs 48 %block 
     ass ptr %2 %block 
     ass ptr %1 %2 
@@ -5533,12 +4609,12 @@ define ptr @f.ios.OStream.address ptr ptr
     store ptr %ptr %5 
     alloca i32 %j 
     store i32 %j 0 
-    tar l.0_FOR3_44 
+    tar l.0_FOR3_36 
     load i32 %7 %j 
     lt i32 %8 %7 8 
     ass u8 %6 %8 
-    brc %6 l.2_FOR3_44 l.1_FOR3_44 
-    tar l.2_FOR3_44 
+    brc %6 l.2_FOR3_36 l.1_FOR3_36 
+    tar l.2_FOR3_36 
     alloca u8 %ch 
     load ptr %9 %ptr 
     load i32 %10 %j 
@@ -5574,8 +4650,8 @@ define ptr @f.ios.OStream.address ptr ptr
     add i32 %37 %36 1 
     store i32 %j %37 
     destroy %ch 
-    jmp l.0_FOR3_44 
-    tar l.1_FOR3_44 
+    jmp l.0_FOR3_36 
+    tar l.1_FOR3_36 
     destroy %j 
     alloca u64 %len 
     ass ptr %40 %block 
@@ -5601,7 +4677,7 @@ define ptr @f.ios.OStream.address ptr ptr
     ret 
 
 define ptr @f.ios.OStream.mem ptr ptr u64
-    tar bb.127_UNNAMED0 
+    tar bb.109_UNNAMED0 
     alloca u64 %count 
     mul u64 %0 &3 2 
     store u64 %count %0 
@@ -5624,12 +4700,12 @@ define ptr @f.ios.OStream.mem ptr ptr u64
     call @f.ptr.set %10 %12 %13 
     alloca i32 %j 
     store i32 %j 0 
-    tar l.0_FOR3_45 
+    tar l.0_FOR3_37 
     load i32 %17 %j 
     lt i32 %18 %17 &3 
     ass u8 %16 %18 
-    brc %16 l.2_FOR3_45 l.1_FOR3_45 
-    tar l.2_FOR3_45 
+    brc %16 l.2_FOR3_37 l.1_FOR3_37 
+    tar l.2_FOR3_37 
     alloca u8 %ch 
     load i32 %19 %j 
     add ptr %20 &2 %19 
@@ -5664,8 +4740,8 @@ define ptr @f.ios.OStream.mem ptr ptr u64
     add i32 %46 %45 1 
     store i32 %j %46 
     destroy %ch 
-    jmp l.0_FOR3_45 
-    tar l.1_FOR3_45 
+    jmp l.0_FOR3_37 
+    tar l.1_FOR3_37 
     destroy %j 
     ass ptr %48 &1 
     load ptr %50 %block 
@@ -5689,7 +4765,7 @@ define ptr @f.ios.OStream.mem ptr ptr u64
     ret 
 
 define ptr @f.ios.OStream.flush ptr
-    tar bb.128_UNNAMED0 
+    tar bb.110_UNNAMED0 
     alloca u64 %size 
     ass ptr %0 &1 
     add ptr %1 %0 8 
@@ -5698,8 +4774,8 @@ define ptr @f.ios.OStream.flush ptr
     load u64 %4 %size 
     gt u64 %5 %4 0 
     ass u8 %3 %5 
-    brc %3 l.0_IF2_105 l.1_IF2_105 
-    tar l.0_IF2_105 
+    brc %3 l.0_IF2_81 l.1_IF2_81 
+    tar l.0_IF2_81 
     ass ptr %8 &1 
     add ptr %9 %8 0 
     load i64 %10 %9 
@@ -5713,8 +4789,8 @@ define ptr @f.ios.OStream.flush ptr
     call @f.sys.write %6 %7 %11 %15 
     ass ptr %18 &1 
     call @f.ios.OStream.clear %18 
-    tar l.1_LOG2_105 
-    tar l.1_IF2_105 
+    tar l.1_LOG2_81 
+    tar l.1_IF2_81 
     ass ptr %19 &1 
     destroy %size 
     ret %19 
@@ -5722,7 +4798,7 @@ define ptr @f.ios.OStream.flush ptr
     ret 
 
 define @f.con.Vector.init ptr ptr u64 u64
-    tar bb.129_UNNAMED0 
+    tar bb.111_UNNAMED0 
     ass ptr %0 &0 
     add ptr %1 %0 32 
     store ptr %1 &1 
@@ -5745,7 +4821,7 @@ define @f.con.Vector.init ptr ptr u64 u64
     ret 
 
 define @f.con.Vector.delete ptr
-    tar bb.130_UNNAMED0 
+    tar bb.112_UNNAMED0 
     alloca ptr %mem 
     ass ptr %0 &0 
     add ptr %1 %0 24 
@@ -5777,7 +4853,7 @@ define @f.con.Vector.delete ptr
     ret 
 
 define u64 u64 u64 ptr ptr @f.con.Vector.new ptr u64
-    tar bb.131_UNNAMED0 
+    tar bb.113_UNNAMED0 
     allocs 40 %vec 
     ass ptr %2 %vec 
     ass ptr %1 %2 
@@ -5802,7 +4878,7 @@ define u64 u64 u64 ptr ptr @f.con.Vector.new ptr u64
     ret 
 
 define u64 u64 u64 ptr ptr @f.con.Vector.make ptr u64 u64
-    tar bb.132_UNNAMED0 
+    tar bb.114_UNNAMED0 
     allocs 40 %vec 
     ass ptr %2 %vec 
     ass ptr %1 %2 
@@ -5827,7 +4903,7 @@ define u64 u64 u64 ptr ptr @f.con.Vector.make ptr u64 u64
     ret 
 
 define ptr @f.con.Vector.get ptr u64
-    tar bb.133_UNNAMED0 
+    tar bb.115_UNNAMED0 
     lt u64 %1 &2 0 
     ass ptr %2 &1 
     add ptr %3 %2 8 
@@ -5835,12 +4911,12 @@ define ptr @f.con.Vector.get ptr u64
     gq u64 %5 &2 %4 
     or u8 %6 %1 %5 
     ass u8 %0 %6 
-    brc %0 l.0_IF2_106 l.1_IF2_106 
-    tar l.0_IF2_106 
+    brc %0 l.0_IF2_82 l.1_IF2_82 
+    tar l.0_IF2_82 
     ass ptr %7 0 
     ret %7 
-    tar l.1_LOG2_106 
-    tar l.1_IF2_106 
+    tar l.1_LOG2_82 
+    tar l.1_IF2_82 
     ass ptr %8 &1 
     add ptr %9 %8 24 
     ass ptr %10 &1 
@@ -5854,7 +4930,7 @@ define ptr @f.con.Vector.get ptr u64
     ret 
 
 define @f.con.Vector.set ptr u64 ptr
-    tar bb.134_UNNAMED0 
+    tar bb.116_UNNAMED0 
     gq u64 %1 &1 0 
     ass ptr %2 &0 
     add ptr %3 %2 8 
@@ -5862,8 +4938,8 @@ define @f.con.Vector.set ptr u64 ptr
     lt u64 %5 &1 %4 
     and u8 %6 %1 %5 
     ass u8 %0 %6 
-    brc %0 l.0_IF2_107 l.1_IF2_107 
-    tar l.0_IF2_107 
+    brc %0 l.0_IF2_83 l.1_IF2_83 
+    tar l.0_IF2_83 
     ass ptr %9 &0 
     add ptr %10 %9 24 
     ass ptr %11 &0 
@@ -5879,12 +4955,12 @@ define @f.con.Vector.set ptr u64 ptr
     load u64 %21 %20 
     ass i64 %18 %21 
     call @f.ptr.cpy %8 %17 %18 
-    tar l.1_LOG2_107 
-    tar l.1_IF2_107 
+    tar l.1_LOG2_83 
+    tar l.1_IF2_83 
     ret 
 
 define @f.con.Vector.set_c ptr u64 ptr u64
-    tar bb.135_UNNAMED0 
+    tar bb.117_UNNAMED0 
     nq ptr %1 &2 0 
     gq u64 %2 &1 0 
     and u8 %3 %1 %2 
@@ -5895,8 +4971,8 @@ define @f.con.Vector.set_c ptr u64 ptr u64
     lq u64 %8 %4 %7 
     and u8 %9 %3 %8 
     ass u8 %0 %9 
-    brc %0 l.0_IF2_108 l.1_IF2_108 
-    tar l.0_IF2_108 
+    brc %0 l.0_IF2_84 l.1_IF2_84 
+    tar l.0_IF2_84 
     ass ptr %12 &0 
     add ptr %13 %12 24 
     ass ptr %14 &0 
@@ -5913,12 +4989,12 @@ define @f.con.Vector.set_c ptr u64 ptr u64
     mul u64 %25 %24 &3 
     ass i64 %21 %25 
     call @f.ptr.cpy %11 %20 %21 
-    tar l.1_LOG2_108 
-    tar l.1_IF2_108 
+    tar l.1_LOG2_84 
+    tar l.1_IF2_84 
     ret 
 
 define @f.con.Vector.expand ptr u64
-    tar bb.136_UNNAMED0 
+    tar bb.118_UNNAMED0 
     alloca u64 %length 
     ass ptr %0 &0 
     add ptr %1 %0 8 
@@ -5931,25 +5007,25 @@ define @f.con.Vector.expand ptr u64
     load u64 %8 %6 
     gt u64 %9 %7 %8 
     ass u8 %4 %9 
-    brc %4 l.0_IF2_109 l.1_IF2_109 
-    tar l.0_IF2_109 
+    brc %4 l.0_IF2_85 l.1_IF2_85 
+    tar l.0_IF2_85 
     alloca u64 %newsize 
     ass ptr %10 &0 
     add ptr %11 %10 16 
     load u64 %12 %11 
     store u64 %newsize %12 
-    tar l.0_WHILE3_46 
+    tar l.0_WHILE3_38 
     load u64 %14 %length 
     load u64 %15 %newsize 
     gt u64 %16 %14 %15 
     ass u8 %13 %16 
-    brc %13 l.2_WHILE3_46 l.1_WHILE3_46 
-    tar l.2_WHILE3_46 
+    brc %13 l.2_WHILE3_38 l.1_WHILE3_38 
+    tar l.2_WHILE3_38 
     load u64 %17 %newsize 
     mul u64 %18 %17 2 
     store u64 %newsize %18 
-    jmp l.0_WHILE3_46 
-    tar l.1_WHILE3_46 
+    jmp l.0_WHILE3_38 
+    tar l.1_WHILE3_38 
     alloca u64 %elementsize 
     ass ptr %19 &0 
     add ptr %20 %19 0 
@@ -5999,13 +5075,13 @@ define @f.con.Vector.expand ptr u64
     destroy %block 
     destroy %elementsize 
     destroy %newsize 
-    tar l.1_LOG2_109 
-    tar l.1_IF2_109 
+    tar l.1_LOG2_85 
+    tar l.1_IF2_85 
     destroy %length 
     ret 
 
 define @f.con.Vector.shrink ptr u64
-    tar bb.137_UNNAMED0 
+    tar bb.119_UNNAMED0 
     alloca u64 %newsize 
     ass ptr %0 &0 
     add ptr %1 %0 16 
@@ -6021,8 +5097,8 @@ define @f.con.Vector.shrink ptr u64
     gt u64 %11 %10 5 
     and u8 %12 %9 %11 
     ass u8 %4 %12 
-    brc %4 l.0_IF2_110 l.1_IF2_110 
-    tar l.0_IF2_110 
+    brc %4 l.0_IF2_86 l.1_IF2_86 
+    tar l.0_IF2_86 
     alloca u64 %elementsize 
     ass ptr %13 &0 
     add ptr %14 %13 0 
@@ -6071,13 +5147,13 @@ define @f.con.Vector.shrink ptr u64
     store u64 %51 %52 
     destroy %block 
     destroy %elementsize 
-    tar l.1_LOG2_110 
-    tar l.1_IF2_110 
+    tar l.1_LOG2_86 
+    tar l.1_IF2_86 
     destroy %newsize 
     ret 
 
 define @f.con.Vector.tozero ptr
-    tar bb.138_UNNAMED0 
+    tar bb.120_UNNAMED0 
     ass ptr %2 &0 
     add ptr %3 %2 24 
     load ptr %4 %3 
@@ -6095,7 +5171,7 @@ define @f.con.Vector.tozero ptr
     ret 
 
 define @f.con.Vector.clear ptr
-    tar bb.139_UNNAMED0 
+    tar bb.121_UNNAMED0 
     alloca u64 %elementsize 
     ass ptr %0 &0 
     add ptr %1 %0 0 
@@ -6135,7 +5211,7 @@ define @f.con.Vector.clear ptr
     ret 
 
 define ptr @f.con.Vector.get_data ptr
-    tar bb.140_UNNAMED0 
+    tar bb.122_UNNAMED0 
     ass ptr %0 &1 
     add ptr %1 %0 24 
     load ptr %3 %1 
@@ -6144,7 +5220,7 @@ define ptr @f.con.Vector.get_data ptr
     ret 
 
 define u64 @f.con.Vector.get_size ptr
-    tar bb.141_UNNAMED0 
+    tar bb.123_UNNAMED0 
     ass ptr %0 &1 
     add ptr %1 %0 8 
     load u64 %3 %1 
@@ -6153,7 +5229,7 @@ define u64 @f.con.Vector.get_size ptr
     ret 
 
 define @f.con.Vector.push ptr ptr
-    tar bb.142_UNNAMED0 
+    tar bb.124_UNNAMED0 
     ass ptr %1 &0 
     ass u64 %2 1 
     call @f.con.Vector.expand %1 %2 
@@ -6173,7 +5249,7 @@ define @f.con.Vector.push ptr ptr
     ret 
 
 define @f.con.Vector.pop ptr
-    tar bb.143_UNNAMED0 
+    tar bb.125_UNNAMED0 
     ass ptr %0 &0 
     add ptr %1 %0 8 
     load u64 %2 %1 
@@ -6185,7 +5261,7 @@ define @f.con.Vector.pop ptr
     ret 
 
 define @f.con.Vector.push_c ptr ptr u64
-    tar bb.144_UNNAMED0 
+    tar bb.126_UNNAMED0 
     ass ptr %1 &0 
     ass u64 %2 &2 
     call @f.con.Vector.expand %1 %2 
@@ -6206,7 +5282,7 @@ define @f.con.Vector.push_c ptr ptr u64
     ret 
 
 define @f.con.Vector.pop_c ptr u64
-    tar bb.145_UNNAMED0 
+    tar bb.127_UNNAMED0 
     alloca u64 %rcount 
     store u64 %rcount &1 
     ass ptr %1 &0 
@@ -6214,14 +5290,14 @@ define @f.con.Vector.pop_c ptr u64
     load u64 %3 %2 
     lt u64 %4 %3 &1 
     ass u8 %0 %4 
-    brc %0 l.0_IF2_111 l.1_IF2_111 
-    tar l.0_IF2_111 
+    brc %0 l.0_IF2_87 l.1_IF2_87 
+    tar l.0_IF2_87 
     ass ptr %5 &0 
     add ptr %6 %5 8 
     load u64 %7 %6 
     store u64 %rcount %7 
-    tar l.1_LOG2_111 
-    tar l.1_IF2_111 
+    tar l.1_LOG2_87 
+    tar l.1_IF2_87 
     ass ptr %8 &0 
     add ptr %9 %8 8 
     load u64 %10 %9 
@@ -6236,7 +5312,7 @@ define @f.con.Vector.pop_c ptr u64
     ret 
 
 define @f.con.Vector.print ptr
-    tar bb.146_UNNAMED0 
+    tar bb.128_UNNAMED0 
     ass ptr %1 &cstr.19 
     call @f.io.print %1 
     allocs 50 %cstr 
@@ -6297,15 +5373,15 @@ define @f.con.Vector.print ptr
     call @f.io.print %55 
     alloca u64 %i 
     store u64 %i 0 
-    tar l.0_FOR3_47 
+    tar l.0_FOR3_39 
     ass ptr %58 &0 
     add ptr %59 %58 8 
     load u64 %60 %i 
     load u64 %61 %59 
     lt u64 %62 %60 %61 
     ass u8 %57 %62 
-    brc %57 l.2_FOR3_47 l.1_FOR3_47 
-    tar l.2_FOR3_47 
+    brc %57 l.2_FOR3_39 l.1_FOR3_39 
+    tar l.2_FOR3_39 
     alloca ptr %element 
     ass ptr %64 &0 
     load u64 %66 %i 
@@ -6336,8 +5412,8 @@ define @f.con.Vector.print ptr
     load u64 %87 %86 
     eq u64 %88 %87 1 
     ass u8 %84 %88 
-    brc %84 l.0_IF4_20 l.1_IF4_20 
-    tar l.0_IF4_20 
+    brc %84 l.0_IF4_16 l.1_IF4_16 
+    tar l.0_IF4_16 
     load ptr %89 %element 
     ass ptr %90 %89 
     ass ptr %91 %90 
@@ -6348,15 +5424,15 @@ define @f.con.Vector.print ptr
     ass ptr %95 %94 
     load u64 %96 %visiual 
     store i8 %95 %96 
-    jmp l.1_LOG4_20 
-    tar l.1_IF4_20 
+    jmp l.1_LOG4_16 
+    tar l.1_IF4_16 
     ass ptr %98 &0 
     add ptr %99 %98 0 
     load u64 %100 %99 
     eq u64 %101 %100 2 
     ass u8 %97 %101 
-    brc %97 l.0_ELIF4_20_1 l.1_ELIF4_20_1 
-    tar l.0_ELIF4_20_1 
+    brc %97 l.0_ELIF4_16_1 l.1_ELIF4_16_1 
+    tar l.0_ELIF4_16_1 
     load ptr %102 %element 
     ass ptr %103 %102 
     ass ptr %104 %103 
@@ -6369,15 +5445,15 @@ define @f.con.Vector.print ptr
     load u64 %112 %visiual 
     ass u64 %111 %112 
     call @f.parse.uint.get %108 %111 
-    jmp l.1_LOG4_20 
-    tar l.1_ELIF4_20_1 
+    jmp l.1_LOG4_16 
+    tar l.1_ELIF4_16_1 
     ass ptr %114 &0 
     add ptr %115 %114 0 
     load u64 %116 %115 
     eq u64 %117 %116 4 
     ass u8 %113 %117 
-    brc %113 l.0_ELIF4_20_2 l.1_ELIF4_20_2 
-    tar l.0_ELIF4_20_2 
+    brc %113 l.0_ELIF4_16_2 l.1_ELIF4_16_2 
+    tar l.0_ELIF4_16_2 
     load ptr %118 %element 
     ass ptr %119 %118 
     ass ptr %120 %119 
@@ -6390,9 +5466,9 @@ define @f.con.Vector.print ptr
     load u64 %128 %visiual 
     ass u64 %127 %128 
     call @f.parse.uint.get %124 %127 
-    jmp l.1_LOG4_20 
-    tar l.1_ELIF4_20_2 
-    tar l.0_ELSE4_20 
+    jmp l.1_LOG4_16 
+    tar l.1_ELIF4_16_2 
+    tar l.0_ELSE4_16 
     load ptr %129 %element 
     ass ptr %130 %129 
     ass ptr %131 %130 
@@ -6405,7 +5481,7 @@ define @f.con.Vector.print ptr
     load u64 %139 %visiual 
     ass u64 %138 %139 
     call @f.parse.uint.get %135 %138 
-    tar l.1_LOG4_20 
+    tar l.1_LOG4_16 
     ass ptr %142 %cstr 
     add ptr %143 %142 48 
     ass ptr %141 %143 
@@ -6420,8 +5496,8 @@ define @f.con.Vector.print ptr
     store u64 %i %150 
     destroy %visiual 
     destroy %element 
-    jmp l.0_FOR3_47 
-    tar l.1_FOR3_47 
+    jmp l.0_FOR3_39 
+    tar l.1_FOR3_39 
     destroy %i 
     ass ptr %152 &cstr.24 
     call @f.io.print %152 
@@ -6429,7 +5505,7 @@ define @f.con.Vector.print ptr
     ret 
 
 define @f.ios.IStream.init ptr ptr i64
-    tar bb.147_UNNAMED0 
+    tar bb.129_UNNAMED0 
     ass ptr %0 &0 
     add ptr %1 %0 0 
     store i64 %1 &2 
@@ -6439,7 +5515,7 @@ define @f.ios.IStream.init ptr ptr i64
     ret 
 
 define i64 ptr @f.ios.IStream.new ptr i64
-    tar bb.148_UNNAMED0 
+    tar bb.130_UNNAMED0 
     allocs 16 %stream 
     ass ptr %2 %stream 
     ass ptr %1 %2 
@@ -6457,14 +5533,14 @@ define i64 ptr @f.ios.IStream.new ptr i64
     ret 
 
 define @f.ios.IStream.delete ptr
-    tar bb.149_UNNAMED0 
+    tar bb.131_UNNAMED0 
     ass ptr %1 &0 
     add ptr %2 %1 0 
     load i64 %3 %2 
     gt i64 %4 %3 2 
     ass u8 %0 %4 
-    brc %0 l.0_IF2_112 l.1_IF2_112 
-    tar l.0_IF2_112 
+    brc %0 l.0_IF2_88 l.1_IF2_88 
+    tar l.0_IF2_88 
     ass ptr %6 &0 
     add ptr %7 %6 0 
     call @f.stdin %8 
@@ -6472,8 +5548,8 @@ define @f.ios.IStream.delete ptr
     load i64 %10 %7 
     nq i64 %11 %10 %9 
     ass u8 %5 %11 
-    brc %5 l.0_IF3_48 l.1_IF3_48 
-    tar l.0_IF3_48 
+    brc %5 l.0_IF3_40 l.1_IF3_40 
+    tar l.0_IF3_40 
     ass ptr %13 &0 
     add ptr %14 %13 0 
     call @f.stdout %15 
@@ -6481,8 +5557,8 @@ define @f.ios.IStream.delete ptr
     load i64 %17 %14 
     nq i64 %18 %17 %16 
     ass u8 %12 %18 
-    brc %12 l.0_IF4_21 l.1_IF4_21 
-    tar l.0_IF4_21 
+    brc %12 l.0_IF4_17 l.1_IF4_17 
+    tar l.0_IF4_17 
     ass ptr %20 &0 
     add ptr %21 %20 0 
     call @f.stderr %22 
@@ -6490,21 +5566,21 @@ define @f.ios.IStream.delete ptr
     load i64 %24 %21 
     nq i64 %25 %24 %23 
     ass u8 %19 %25 
-    brc %19 l.0_IF5_9 l.1_IF5_9 
-    tar l.0_IF5_9 
+    brc %19 l.0_IF5_7 l.1_IF5_7 
+    tar l.0_IF5_7 
     ass ptr %28 &0 
     add ptr %29 %28 0 
     load i64 %30 %29 
     ass u64 %27 %30 
     call @f.sys.close %27 
-    tar l.1_LOG5_9 
-    tar l.1_IF5_9 
-    tar l.1_LOG4_21 
-    tar l.1_IF4_21 
-    tar l.1_LOG3_48 
-    tar l.1_IF3_48 
-    tar l.1_LOG2_112 
-    tar l.1_IF2_112 
+    tar l.1_LOG5_7 
+    tar l.1_IF5_7 
+    tar l.1_LOG4_17 
+    tar l.1_IF4_17 
+    tar l.1_LOG3_40 
+    tar l.1_IF3_40 
+    tar l.1_LOG2_88 
+    tar l.1_IF2_88 
     ass ptr %31 &0 
     add ptr %32 %31 0 
     neg i64 %33 1 
@@ -6512,7 +5588,7 @@ define @f.ios.IStream.delete ptr
     ret 
 
 define u64 @f.ios.IStream.trim_line ptr ptr
-    tar bb.150_UNNAMED0 
+    tar bb.132_UNNAMED0 
     alloca u64 %size 
     ass ptr %1 &2 
     call @f.cstr.len %0 %1 
@@ -6527,13 +5603,13 @@ define u64 @f.ios.IStream.trim_line ptr ptr
     eq i8 %10 %9 10 
     and u8 %11 %4 %10 
     ass u8 %2 %11 
-    brc %2 l.0_IF2_113 l.1_IF2_113 
-    tar l.0_IF2_113 
+    brc %2 l.0_IF2_89 l.1_IF2_89 
+    tar l.0_IF2_89 
     load u64 %12 %size 
     sub u64 %13 %12 1 
     store u64 %size %13 
-    tar l.1_LOG2_113 
-    tar l.1_IF2_113 
+    tar l.1_LOG2_89 
+    tar l.1_IF2_89 
     load u64 %15 %size 
     gt u64 %16 %15 0 
     load u64 %17 %size 
@@ -6544,13 +5620,13 @@ define u64 @f.ios.IStream.trim_line ptr ptr
     eq i8 %22 %21 13 
     and u8 %23 %16 %22 
     ass u8 %14 %23 
-    brc %14 l.0_IF2_114 l.1_IF2_114 
-    tar l.0_IF2_114 
+    brc %14 l.0_IF2_90 l.1_IF2_90 
+    tar l.0_IF2_90 
     load u64 %24 %size 
     sub u64 %25 %24 1 
     store u64 %size %25 
-    tar l.1_LOG2_114 
-    tar l.1_IF2_114 
+    tar l.1_LOG2_90 
+    tar l.1_IF2_90 
     load u64 %26 %size 
     add ptr %27 &2 %26 
     ass ptr %28 %27 
@@ -6563,7 +5639,7 @@ define u64 @f.ios.IStream.trim_line ptr ptr
     ret 
 
 define ptr @f.ios.IStream.line ptr
-    tar bb.151_UNNAMED0 
+    tar bb.133_UNNAMED0 
     allocs 1 %buffer 
     allocs 40 %vline 
     ass ptr %6 &1 
@@ -6585,11 +5661,11 @@ define ptr @f.ios.IStream.line ptr
     store ptr %15 %4 
     alloca u64 %reading 
     store u64 %reading 1 
-    tar l.0_WHILE2_115 
+    tar l.0_WHILE2_91 
     load u64 %17 %reading 
     ass u8 %16 %17 
-    brc %16 l.2_WHILE2_115 l.1_WHILE2_115 
-    tar l.2_WHILE2_115 
+    brc %16 l.2_WHILE2_91 l.1_WHILE2_91 
+    tar l.2_WHILE2_91 
     alloca u64 %bytes_read 
     ass ptr %20 &1 
     add ptr %21 %20 0 
@@ -6603,20 +5679,20 @@ define ptr @f.ios.IStream.line ptr
     load u64 %27 %bytes_read 
     shr u64 %28 %27 63 
     ass u8 %26 %28 
-    brc %26 l.0_IF3_49 l.1_IF3_49 
-    tar l.0_IF3_49 
+    brc %26 l.0_IF3_41 l.1_IF3_41 
+    tar l.0_IF3_41 
     store u64 %reading 0 
-    jmp l.1_LOG3_49 
-    tar l.1_IF3_49 
+    jmp l.1_LOG3_41 
+    tar l.1_IF3_41 
     load u64 %30 %bytes_read 
     eq u64 %31 %30 0 
     ass u8 %29 %31 
-    brc %29 l.0_ELIF3_49_1 l.1_ELIF3_49_1 
-    tar l.0_ELIF3_49_1 
+    brc %29 l.0_ELIF3_41_1 l.1_ELIF3_41_1 
+    tar l.0_ELIF3_41_1 
     store u64 %reading 0 
-    jmp l.1_LOG3_49 
-    tar l.1_ELIF3_49_1 
-    tar l.0_ELSE3_49 
+    jmp l.1_LOG3_41 
+    tar l.1_ELIF3_41_1 
+    tar l.0_ELSE3_41 
     ass ptr %34 %vline 
     ass ptr %33 %34 
     ass ptr %36 %buffer 
@@ -6629,15 +5705,15 @@ define ptr @f.ios.IStream.line ptr
     load i8 %42 %41 
     eq i8 %43 %42 10 
     ass u8 %38 %43 
-    brc %38 l.0_IF4_22 l.1_IF4_22 
-    tar l.0_IF4_22 
+    brc %38 l.0_IF4_18 l.1_IF4_18 
+    tar l.0_IF4_18 
     store u64 %reading 0 
-    tar l.1_LOG4_22 
-    tar l.1_IF4_22 
-    tar l.1_LOG3_49 
+    tar l.1_LOG4_18 
+    tar l.1_IF4_18 
+    tar l.1_LOG3_41 
     destroy %bytes_read 
-    jmp l.0_WHILE2_115 
-    tar l.1_WHILE2_115 
+    jmp l.0_WHILE2_91 
+    tar l.1_WHILE2_91 
     alloca u64 %size 
     ass ptr %46 %vline 
     ass ptr %45 %46 
@@ -6686,7 +5762,7 @@ define ptr @f.ios.IStream.line ptr
     ret 
 
 define i8 @f.ios.IStream.char ptr
-    tar bb.152_UNNAMED0 
+    tar bb.134_UNNAMED0 
     alloca ptr %line 
     ass ptr %1 &1 
     call @f.ios.IStream.line %0 %1 
@@ -6714,7 +5790,7 @@ define i8 @f.ios.IStream.char ptr
     ret 
 
 define @f.ios.IStream.buff ptr ptr u64
-    tar bb.153_UNNAMED0 
+    tar bb.135_UNNAMED0 
     alloca ptr %line 
     ass ptr %1 &0 
     call @f.ios.IStream.line %0 %1 
@@ -6727,23 +5803,23 @@ define @f.ios.IStream.buff ptr ptr u64
     load u64 %6 %max 
     lt u64 %7 %6 &2 
     ass u8 %5 %7 
-    brc %5 l.0_IF2_116 l.1_IF2_116 
-    tar l.0_IF2_116 
+    brc %5 l.0_IF2_92 l.1_IF2_92 
+    tar l.0_IF2_92 
     ass ptr %9 &1 
     load ptr %11 %line 
     ass ptr %10 %11 
     load u64 %13 %max 
     ass i64 %12 %13 
     call @f.ptr.cpy %9 %10 %12 
-    jmp l.1_LOG2_116 
-    tar l.1_IF2_116 
-    tar l.0_ELSE2_116 
+    jmp l.1_LOG2_92 
+    tar l.1_IF2_92 
+    tar l.0_ELSE2_92 
     ass ptr %15 &1 
     load ptr %17 %line 
     ass ptr %16 %17 
     ass i64 %18 &2 
     call @f.ptr.cpy %15 %16 %18 
-    tar l.1_LOG2_116 
+    tar l.1_LOG2_92 
     ass ptr %19 &0 
     add ptr %20 %19 8 
     load ptr %23 %20 
@@ -6756,7 +5832,7 @@ define @f.ios.IStream.buff ptr ptr u64
     ret 
 
 define ptr @f.ios.IStream.cstr ptr u64
-    tar bb.154_UNNAMED0 
+    tar bb.136_UNNAMED0 
     alloca ptr %line 
     ass ptr %1 &1 
     call @f.ios.IStream.line %0 %1 
@@ -6769,7 +5845,7 @@ define ptr @f.ios.IStream.cstr ptr u64
     ret 
 
 define u64 @f.ios.IStream.uint ptr
-    tar bb.155_UNNAMED0 
+    tar bb.137_UNNAMED0 
     alloca ptr %line 
     ass ptr %1 &1 
     call @f.ios.IStream.line %0 %1 
@@ -6783,8 +5859,8 @@ define u64 @f.ios.IStream.uint ptr
     load u64 %7 %size 
     eq u64 %8 %7 0 
     ass u8 %6 %8 
-    brc %6 l.0_IF2_117 l.1_IF2_117 
-    tar l.0_IF2_117 
+    brc %6 l.0_IF2_93 l.1_IF2_93 
+    tar l.0_IF2_93 
     ass ptr %9 &1 
     add ptr %10 %9 8 
     load ptr %13 %10 
@@ -6796,8 +5872,8 @@ define u64 @f.ios.IStream.uint ptr
     destroy %size 
     destroy %line 
     ret %16 
-    tar l.1_LOG2_117 
-    tar l.1_IF2_117 
+    tar l.1_LOG2_93 
+    tar l.1_IF2_93 
     alloca u64 %num 
     load ptr %19 %line 
     ass ptr %18 %19 
@@ -6822,7 +5898,7 @@ define u64 @f.ios.IStream.uint ptr
     ret 
 
 define i64 @f.ios.IStream.int ptr
-    tar bb.156_UNNAMED0 
+    tar bb.138_UNNAMED0 
     alloca ptr %line 
     ass ptr %1 &1 
     call @f.ios.IStream.line %0 %1 
@@ -6836,8 +5912,8 @@ define i64 @f.ios.IStream.int ptr
     load u64 %7 %size 
     eq u64 %8 %7 0 
     ass u8 %6 %8 
-    brc %6 l.0_IF2_118 l.1_IF2_118 
-    tar l.0_IF2_118 
+    brc %6 l.0_IF2_94 l.1_IF2_94 
+    tar l.0_IF2_94 
     ass ptr %9 &1 
     add ptr %10 %9 8 
     load ptr %13 %10 
@@ -6849,8 +5925,8 @@ define i64 @f.ios.IStream.int ptr
     destroy %size 
     destroy %line 
     ret %16 
-    tar l.1_LOG2_118 
-    tar l.1_IF2_118 
+    tar l.1_LOG2_94 
+    tar l.1_IF2_94 
     alloca i64 %num 
     load ptr %19 %line 
     ass ptr %18 %19 
@@ -6875,7 +5951,7 @@ define i64 @f.ios.IStream.int ptr
     ret 
 
 define u8 @f.ios.IStream.boolean ptr
-    tar bb.157_UNNAMED0 
+    tar bb.139_UNNAMED0 
     alloca ptr %line 
     ass ptr %1 &1 
     call @f.ios.IStream.line %0 %1 
@@ -6889,8 +5965,8 @@ define u8 @f.ios.IStream.boolean ptr
     load u64 %7 %size 
     eq u64 %8 %7 0 
     ass u8 %6 %8 
-    brc %6 l.0_IF2_119 l.1_IF2_119 
-    tar l.0_IF2_119 
+    brc %6 l.0_IF2_95 l.1_IF2_95 
+    tar l.0_IF2_95 
     ass ptr %9 &1 
     add ptr %10 %9 8 
     load ptr %13 %10 
@@ -6902,8 +5978,8 @@ define u8 @f.ios.IStream.boolean ptr
     destroy %size 
     destroy %line 
     ret %16 
-    tar l.1_LOG2_119 
-    tar l.1_IF2_119 
+    tar l.1_LOG2_95 
+    tar l.1_IF2_95 
     alloca u8 %b 
     load ptr %19 %line 
     ass ptr %18 %19 
@@ -6928,7 +6004,7 @@ define u8 @f.ios.IStream.boolean ptr
     ret 
 
 define u64 @f.ios.IStream.hex ptr
-    tar bb.158_UNNAMED0 
+    tar bb.140_UNNAMED0 
     alloca ptr %line 
     ass ptr %1 &1 
     call @f.ios.IStream.line %0 %1 
@@ -6942,8 +6018,8 @@ define u64 @f.ios.IStream.hex ptr
     load u64 %7 %size 
     eq u64 %8 %7 0 
     ass u8 %6 %8 
-    brc %6 l.0_IF2_120 l.1_IF2_120 
-    tar l.0_IF2_120 
+    brc %6 l.0_IF2_96 l.1_IF2_96 
+    tar l.0_IF2_96 
     ass ptr %9 &1 
     add ptr %10 %9 8 
     load ptr %13 %10 
@@ -6955,8 +6031,8 @@ define u64 @f.ios.IStream.hex ptr
     destroy %size 
     destroy %line 
     ret %16 
-    tar l.1_LOG2_120 
-    tar l.1_IF2_120 
+    tar l.1_LOG2_96 
+    tar l.1_IF2_96 
     alloca u64 %num 
     load ptr %19 %line 
     ass ptr %18 %19 
@@ -6981,7 +6057,7 @@ define u64 @f.ios.IStream.hex ptr
     ret 
 
 define u64 @f.ios.IStream.oct ptr
-    tar bb.159_UNNAMED0 
+    tar bb.141_UNNAMED0 
     alloca ptr %line 
     ass ptr %1 &1 
     call @f.ios.IStream.line %0 %1 
@@ -6995,8 +6071,8 @@ define u64 @f.ios.IStream.oct ptr
     load u64 %7 %size 
     eq u64 %8 %7 0 
     ass u8 %6 %8 
-    brc %6 l.0_IF2_121 l.1_IF2_121 
-    tar l.0_IF2_121 
+    brc %6 l.0_IF2_97 l.1_IF2_97 
+    tar l.0_IF2_97 
     ass ptr %9 &1 
     add ptr %10 %9 8 
     load ptr %13 %10 
@@ -7008,8 +6084,8 @@ define u64 @f.ios.IStream.oct ptr
     destroy %size 
     destroy %line 
     ret %16 
-    tar l.1_LOG2_121 
-    tar l.1_IF2_121 
+    tar l.1_LOG2_97 
+    tar l.1_IF2_97 
     alloca u64 %num 
     load ptr %19 %line 
     ass ptr %18 %19 
@@ -7034,7 +6110,7 @@ define u64 @f.ios.IStream.oct ptr
     ret 
 
 define u64 @f.ios.IStream.bin ptr
-    tar bb.160_UNNAMED0 
+    tar bb.142_UNNAMED0 
     alloca ptr %line 
     ass ptr %1 &1 
     call @f.ios.IStream.line %0 %1 
@@ -7048,8 +6124,8 @@ define u64 @f.ios.IStream.bin ptr
     load u64 %7 %size 
     eq u64 %8 %7 0 
     ass u8 %6 %8 
-    brc %6 l.0_IF2_122 l.1_IF2_122 
-    tar l.0_IF2_122 
+    brc %6 l.0_IF2_98 l.1_IF2_98 
+    tar l.0_IF2_98 
     ass ptr %9 &1 
     add ptr %10 %9 8 
     load ptr %13 %10 
@@ -7061,8 +6137,8 @@ define u64 @f.ios.IStream.bin ptr
     destroy %size 
     destroy %line 
     ret %16 
-    tar l.1_LOG2_122 
-    tar l.1_IF2_122 
+    tar l.1_LOG2_98 
+    tar l.1_IF2_98 
     alloca u64 %num 
     load ptr %19 %line 
     ass ptr %18 %19 
@@ -7087,7 +6163,7 @@ define u64 @f.ios.IStream.bin ptr
     ret 
 
 define u8 @f.ios.IStream.uint_s ptr ptr
-    tar bb.161_UNNAMED0 
+    tar bb.143_UNNAMED0 
     alloca ptr %line 
     ass ptr %1 &1 
     call @f.ios.IStream.line %0 %1 
@@ -7101,8 +6177,8 @@ define u8 @f.ios.IStream.uint_s ptr ptr
     load u64 %7 %size 
     eq u64 %8 %7 0 
     ass u8 %6 %8 
-    brc %6 l.0_IF2_123 l.1_IF2_123 
-    tar l.0_IF2_123 
+    brc %6 l.0_IF2_99 l.1_IF2_99 
+    tar l.0_IF2_99 
     ass ptr %9 &1 
     add ptr %10 %9 8 
     load ptr %13 %10 
@@ -7114,8 +6190,8 @@ define u8 @f.ios.IStream.uint_s ptr ptr
     destroy %size 
     destroy %line 
     ret %16 
-    tar l.1_LOG2_123 
-    tar l.1_IF2_123 
+    tar l.1_LOG2_99 
+    tar l.1_IF2_99 
     alloca u8 %ret 
     load ptr %19 %line 
     ass ptr %18 %19 
@@ -7141,7 +6217,7 @@ define u8 @f.ios.IStream.uint_s ptr ptr
     ret 
 
 define u8 @f.ios.IStream.int_s ptr ptr
-    tar bb.162_UNNAMED0 
+    tar bb.144_UNNAMED0 
     alloca ptr %line 
     ass ptr %1 &1 
     call @f.ios.IStream.line %0 %1 
@@ -7155,8 +6231,8 @@ define u8 @f.ios.IStream.int_s ptr ptr
     load u64 %7 %size 
     eq u64 %8 %7 0 
     ass u8 %6 %8 
-    brc %6 l.0_IF2_124 l.1_IF2_124 
-    tar l.0_IF2_124 
+    brc %6 l.0_IF2_100 l.1_IF2_100 
+    tar l.0_IF2_100 
     ass ptr %9 &1 
     add ptr %10 %9 8 
     load ptr %13 %10 
@@ -7168,8 +6244,8 @@ define u8 @f.ios.IStream.int_s ptr ptr
     destroy %size 
     destroy %line 
     ret %16 
-    tar l.1_LOG2_124 
-    tar l.1_IF2_124 
+    tar l.1_LOG2_100 
+    tar l.1_IF2_100 
     alloca u8 %ret 
     load ptr %19 %line 
     ass ptr %18 %19 
@@ -7195,7 +6271,7 @@ define u8 @f.ios.IStream.int_s ptr ptr
     ret 
 
 define u8 @f.ios.IStream.boolean_s ptr ptr
-    tar bb.163_UNNAMED0 
+    tar bb.145_UNNAMED0 
     alloca ptr %line 
     ass ptr %1 &1 
     call @f.ios.IStream.line %0 %1 
@@ -7209,8 +6285,8 @@ define u8 @f.ios.IStream.boolean_s ptr ptr
     load u64 %7 %size 
     eq u64 %8 %7 0 
     ass u8 %6 %8 
-    brc %6 l.0_IF2_125 l.1_IF2_125 
-    tar l.0_IF2_125 
+    brc %6 l.0_IF2_101 l.1_IF2_101 
+    tar l.0_IF2_101 
     ass ptr %9 &1 
     add ptr %10 %9 8 
     load ptr %13 %10 
@@ -7222,8 +6298,8 @@ define u8 @f.ios.IStream.boolean_s ptr ptr
     destroy %size 
     destroy %line 
     ret %16 
-    tar l.1_LOG2_125 
-    tar l.1_IF2_125 
+    tar l.1_LOG2_101 
+    tar l.1_IF2_101 
     alloca u8 %ret 
     load ptr %19 %line 
     ass ptr %18 %19 
@@ -7249,7 +6325,7 @@ define u8 @f.ios.IStream.boolean_s ptr ptr
     ret 
 
 define u8 @f.ios.IStream.hex_s ptr ptr
-    tar bb.164_UNNAMED0 
+    tar bb.146_UNNAMED0 
     alloca ptr %line 
     ass ptr %1 &1 
     call @f.ios.IStream.line %0 %1 
@@ -7263,8 +6339,8 @@ define u8 @f.ios.IStream.hex_s ptr ptr
     load u64 %7 %size 
     eq u64 %8 %7 0 
     ass u8 %6 %8 
-    brc %6 l.0_IF2_126 l.1_IF2_126 
-    tar l.0_IF2_126 
+    brc %6 l.0_IF2_102 l.1_IF2_102 
+    tar l.0_IF2_102 
     ass ptr %9 &1 
     add ptr %10 %9 8 
     load ptr %13 %10 
@@ -7276,8 +6352,8 @@ define u8 @f.ios.IStream.hex_s ptr ptr
     destroy %size 
     destroy %line 
     ret %16 
-    tar l.1_LOG2_126 
-    tar l.1_IF2_126 
+    tar l.1_LOG2_102 
+    tar l.1_IF2_102 
     alloca u8 %ret 
     load ptr %19 %line 
     ass ptr %18 %19 
@@ -7303,7 +6379,7 @@ define u8 @f.ios.IStream.hex_s ptr ptr
     ret 
 
 define u8 @f.ios.IStream.oct_s ptr ptr
-    tar bb.165_UNNAMED0 
+    tar bb.147_UNNAMED0 
     alloca ptr %line 
     ass ptr %1 &1 
     call @f.ios.IStream.line %0 %1 
@@ -7317,8 +6393,8 @@ define u8 @f.ios.IStream.oct_s ptr ptr
     load u64 %7 %size 
     eq u64 %8 %7 0 
     ass u8 %6 %8 
-    brc %6 l.0_IF2_127 l.1_IF2_127 
-    tar l.0_IF2_127 
+    brc %6 l.0_IF2_103 l.1_IF2_103 
+    tar l.0_IF2_103 
     ass ptr %9 &1 
     add ptr %10 %9 8 
     load ptr %13 %10 
@@ -7330,8 +6406,8 @@ define u8 @f.ios.IStream.oct_s ptr ptr
     destroy %size 
     destroy %line 
     ret %16 
-    tar l.1_LOG2_127 
-    tar l.1_IF2_127 
+    tar l.1_LOG2_103 
+    tar l.1_IF2_103 
     alloca u8 %ret 
     load ptr %19 %line 
     ass ptr %18 %19 
@@ -7357,7 +6433,7 @@ define u8 @f.ios.IStream.oct_s ptr ptr
     ret 
 
 define u8 @f.ios.IStream.bin_s ptr ptr
-    tar bb.166_UNNAMED0 
+    tar bb.148_UNNAMED0 
     alloca ptr %line 
     ass ptr %1 &1 
     call @f.ios.IStream.line %0 %1 
@@ -7371,8 +6447,8 @@ define u8 @f.ios.IStream.bin_s ptr ptr
     load u64 %7 %size 
     eq u64 %8 %7 0 
     ass u8 %6 %8 
-    brc %6 l.0_IF2_128 l.1_IF2_128 
-    tar l.0_IF2_128 
+    brc %6 l.0_IF2_104 l.1_IF2_104 
+    tar l.0_IF2_104 
     ass ptr %9 &1 
     add ptr %10 %9 8 
     load ptr %13 %10 
@@ -7384,8 +6460,8 @@ define u8 @f.ios.IStream.bin_s ptr ptr
     destroy %size 
     destroy %line 
     ret %16 
-    tar l.1_LOG2_128 
-    tar l.1_IF2_128 
+    tar l.1_LOG2_104 
+    tar l.1_IF2_104 
     alloca u8 %ret 
     load ptr %19 %line 
     ass ptr %18 %19 
@@ -7411,7 +6487,7 @@ define u8 @f.ios.IStream.bin_s ptr ptr
     ret 
 
 define @f.con.List.init ptr ptr
-    tar bb.167_UNNAMED0 
+    tar bb.149_UNNAMED0 
     ass ptr %0 &0 
     add ptr %1 %0 16 
     store ptr %1 &1 
@@ -7424,7 +6500,7 @@ define @f.con.List.init ptr ptr
     ret 
 
 define @f.con.List.clear ptr
-    tar bb.168_UNNAMED0 
+    tar bb.150_UNNAMED0 
     alloca ptr %n 
     ass ptr %0 &0 
     add ptr %1 %0 0 
@@ -7432,15 +6508,15 @@ define @f.con.List.clear ptr
     store ptr %n %2 
     alloca u64 %i 
     store u64 %i 0 
-    tar l.0_FOR3_50 
+    tar l.0_FOR3_42 
     ass ptr %4 &0 
     add ptr %5 %4 8 
     load u64 %6 %i 
     load u64 %7 %5 
     lt u64 %8 %6 %7 
     ass u8 %3 %8 
-    brc %3 l.2_FOR3_50 l.1_FOR3_50 
-    tar l.2_FOR3_50 
+    brc %3 l.2_FOR3_42 l.1_FOR3_42 
+    tar l.2_FOR3_42 
     ass ptr %9 &0 
     add ptr %10 %9 16 
     load ptr %13 %10 
@@ -7468,8 +6544,8 @@ define @f.con.List.clear ptr
     add u64 %30 %29 1 
     store u64 %i %30 
     destroy %swap 
-    jmp l.0_FOR3_50 
-    tar l.1_FOR3_50 
+    jmp l.0_FOR3_42 
+    tar l.1_FOR3_42 
     destroy %i 
     ass ptr %31 &0 
     add ptr %32 %31 0 
@@ -7481,7 +6557,7 @@ define @f.con.List.clear ptr
     ret 
 
 define @f.con.List.delete ptr
-    tar bb.169_UNNAMED0 
+    tar bb.151_UNNAMED0 
     ass ptr %1 &0 
     call @f.con.List.clear %1 
     ass ptr %2 &0 
@@ -7490,7 +6566,7 @@ define @f.con.List.delete ptr
     ret 
 
 define ptr u64 ptr @f.con.List.new ptr
-    tar bb.170_UNNAMED0 
+    tar bb.152_UNNAMED0 
     allocs 24 %list 
     ass ptr %2 %list 
     ass ptr %1 %2 
@@ -7509,7 +6585,7 @@ define ptr u64 ptr @f.con.List.new ptr
     ret 
 
 define ptr @f.con.List.find ptr u64
-    tar bb.171_UNNAMED0 
+    tar bb.153_UNNAMED0 
     lt u64 %1 &2 0 
     ass ptr %2 &1 
     add ptr %3 %2 8 
@@ -7517,12 +6593,12 @@ define ptr @f.con.List.find ptr u64
     gq u64 %5 &2 %4 
     or u8 %6 %1 %5 
     ass u8 %0 %6 
-    brc %0 l.0_IF2_129 l.1_IF2_129 
-    tar l.0_IF2_129 
+    brc %0 l.0_IF2_105 l.1_IF2_105 
+    tar l.0_IF2_105 
     ass ptr %7 0 
     ret %7 
-    tar l.1_LOG2_129 
-    tar l.1_IF2_129 
+    tar l.1_LOG2_105 
+    tar l.1_IF2_105 
     alloca ptr %element 
     ass ptr %8 &1 
     add ptr %9 %8 0 
@@ -7530,12 +6606,12 @@ define ptr @f.con.List.find ptr u64
     store ptr %element %10 
     alloca i64 %i 
     store i64 %i &2 
-    tar l.0_FOR3_51 
+    tar l.0_FOR3_43 
     load i64 %12 %i 
     gt i64 %13 %12 0 
     ass u8 %11 %13 
-    brc %11 l.2_FOR3_51 l.1_FOR3_51 
-    tar l.2_FOR3_51 
+    brc %11 l.2_FOR3_43 l.1_FOR3_43 
+    tar l.2_FOR3_43 
     load ptr %14 %element 
     add ptr %15 %14 16 
     load ptr %16 %15 
@@ -7543,8 +6619,8 @@ define ptr @f.con.List.find ptr u64
     load i64 %17 %i 
     sub i64 %18 %17 1 
     store i64 %i %18 
-    jmp l.0_FOR3_51 
-    tar l.1_FOR3_51 
+    jmp l.0_FOR3_43 
+    tar l.1_FOR3_43 
     destroy %i 
     load ptr %20 %element 
     ass ptr %19 %20 
@@ -7554,7 +6630,7 @@ define ptr @f.con.List.find ptr u64
     ret 
 
 define ptr @f.con.List.get ptr u64
-    tar bb.172_UNNAMED0 
+    tar bb.154_UNNAMED0 
     lt u64 %1 &2 0 
     ass ptr %2 &1 
     add ptr %3 %2 8 
@@ -7567,12 +6643,12 @@ define ptr @f.con.List.get ptr u64
     lq u64 %10 %9 0 
     or u8 %11 %6 %10 
     ass u8 %0 %11 
-    brc %0 l.0_IF2_130 l.1_IF2_130 
-    tar l.0_IF2_130 
+    brc %0 l.0_IF2_106 l.1_IF2_106 
+    tar l.0_IF2_106 
     ass ptr %12 0 
     ret %12 
-    tar l.1_LOG2_130 
-    tar l.1_IF2_130 
+    tar l.1_LOG2_106 
+    tar l.1_IF2_106 
     alloca ptr %element 
     ass ptr %14 &1 
     ass u64 %15 &2 
@@ -7588,7 +6664,7 @@ define ptr @f.con.List.get ptr u64
     ret 
 
 define @f.con.List.set ptr u64 ptr u64
-    tar bb.173_UNNAMED0 
+    tar bb.155_UNNAMED0 
     gq u64 %1 &1 0 
     ass ptr %2 &0 
     add ptr %3 %2 8 
@@ -7596,8 +6672,8 @@ define @f.con.List.set ptr u64 ptr u64
     lt u64 %5 &1 %4 
     and u8 %6 %1 %5 
     ass u8 %0 %6 
-    brc %0 l.0_IF2_131 l.1_IF2_131 
-    tar l.0_IF2_131 
+    brc %0 l.0_IF2_107 l.1_IF2_107 
+    tar l.0_IF2_107 
     alloca ptr %n 
     ass ptr %8 &0 
     ass u64 %9 &1 
@@ -7633,12 +6709,12 @@ define @f.con.List.set ptr u64 ptr u64
     ass i64 %36 &3 
     call @f.ptr.cpy %30 %34 %36 
     destroy %n 
-    tar l.1_LOG2_131 
-    tar l.1_IF2_131 
+    tar l.1_LOG2_107 
+    tar l.1_IF2_107 
     ret 
 
 define u64 @f.con.List.size ptr
-    tar bb.174_UNNAMED0 
+    tar bb.156_UNNAMED0 
     ass ptr %0 &1 
     add ptr %1 %0 8 
     load u64 %3 %1 
@@ -7647,7 +6723,7 @@ define u64 @f.con.List.size ptr
     ret 
 
 define @f.con.List.push ptr ptr u64
-    tar bb.175_UNNAMED0 
+    tar bb.157_UNNAMED0 
     alloca ptr %n 
     ass ptr %0 &0 
     add ptr %1 %0 16 
@@ -7695,7 +6771,7 @@ define @f.con.List.push ptr ptr u64
     ret 
 
 define @f.con.List.pop ptr
-    tar bb.176_UNNAMED0 
+    tar bb.158_UNNAMED0 
     alloca ptr %first 
     ass ptr %0 &0 
     add ptr %1 %0 0 
@@ -7706,8 +6782,8 @@ define @f.con.List.pop ptr
     load ptr %6 %5 
     nq ptr %7 %6 0 
     ass u8 %3 %7 
-    brc %3 l.0_IF2_132 l.1_IF2_132 
-    tar l.0_IF2_132 
+    brc %3 l.0_IF2_108 l.1_IF2_108 
+    tar l.0_IF2_108 
     alloca ptr %next 
     load ptr %8 %first 
     add ptr %9 %8 16 
@@ -7739,13 +6815,13 @@ define @f.con.List.pop ptr
     sub u64 %33 %32 1 
     store u64 %31 %33 
     destroy %next 
-    tar l.1_LOG2_132 
-    tar l.1_IF2_132 
+    tar l.1_LOG2_108 
+    tar l.1_IF2_108 
     destroy %first 
     ret 
 
 define @f.con.List.print ptr
-    tar bb.177_UNNAMED0 
+    tar bb.159_UNNAMED0 
     ass ptr %1 &cstr.25 
     call @f.io.print %1 
     allocs 70 %cstr 
@@ -7779,15 +6855,15 @@ define @f.con.List.print ptr
     call @f.io.print %28 
     alloca u64 %i 
     store u64 %i 0 
-    tar l.0_FOR3_52 
+    tar l.0_FOR3_44 
     ass ptr %31 &0 
     add ptr %32 %31 8 
     load u64 %33 %i 
     load u64 %34 %32 
     lt u64 %35 %33 %34 
     ass u8 %30 %35 
-    brc %30 l.2_FOR3_52 l.1_FOR3_52 
-    tar l.2_FOR3_52 
+    brc %30 l.2_FOR3_44 l.1_FOR3_44 
+    tar l.2_FOR3_44 
     alloca ptr %element 
     ass ptr %37 &0 
     load u64 %39 %i 
@@ -7801,8 +6877,8 @@ define @f.con.List.print ptr
     load u64 %43 %42 
     eq u64 %44 %43 1 
     ass u8 %40 %44 
-    brc %40 l.0_IF4_23 l.1_IF4_23 
-    tar l.0_IF4_23 
+    brc %40 l.0_IF4_19 l.1_IF4_19 
+    tar l.0_IF4_19 
     load ptr %45 %element 
     add ptr %46 %45 0 
     load ptr %47 %46 
@@ -7810,15 +6886,15 @@ define @f.con.List.print ptr
     ass ptr %49 %48 
     load u8 %50 %49 
     store u64 %visual %50 
-    jmp l.1_LOG4_23 
-    tar l.1_IF4_23 
+    jmp l.1_LOG4_19 
+    tar l.1_IF4_19 
     load ptr %52 %element 
     add ptr %53 %52 8 
     load u64 %54 %53 
     eq u64 %55 %54 2 
     ass u8 %51 %55 
-    brc %51 l.0_ELIF4_23_3 l.1_ELIF4_23_3 
-    tar l.0_ELIF4_23_3 
+    brc %51 l.0_ELIF4_19_3 l.1_ELIF4_19_3 
+    tar l.0_ELIF4_19_3 
     load ptr %56 %element 
     add ptr %57 %56 0 
     load ptr %58 %57 
@@ -7826,15 +6902,15 @@ define @f.con.List.print ptr
     ass ptr %60 %59 
     load u16 %61 %60 
     store u64 %visual %61 
-    jmp l.1_LOG4_23 
-    tar l.1_ELIF4_23_3 
+    jmp l.1_LOG4_19 
+    tar l.1_ELIF4_19_3 
     load ptr %63 %element 
     add ptr %64 %63 8 
     load u64 %65 %64 
     eq u64 %66 %65 4 
     ass u8 %62 %66 
-    brc %62 l.0_ELIF4_23_4 l.1_ELIF4_23_4 
-    tar l.0_ELIF4_23_4 
+    brc %62 l.0_ELIF4_19_4 l.1_ELIF4_19_4 
+    tar l.0_ELIF4_19_4 
     load ptr %67 %element 
     add ptr %68 %67 0 
     load ptr %69 %68 
@@ -7842,15 +6918,15 @@ define @f.con.List.print ptr
     ass ptr %71 %70 
     load u32 %72 %71 
     store u64 %visual %72 
-    jmp l.1_LOG4_23 
-    tar l.1_ELIF4_23_4 
+    jmp l.1_LOG4_19 
+    tar l.1_ELIF4_19_4 
     load ptr %74 %element 
     add ptr %75 %74 8 
     load u64 %76 %75 
     eq u64 %77 %76 8 
     ass u8 %73 %77 
-    brc %73 l.0_ELIF4_23_5 l.1_ELIF4_23_5 
-    tar l.0_ELIF4_23_5 
+    brc %73 l.0_ELIF4_19_5 l.1_ELIF4_19_5 
+    tar l.0_ELIF4_19_5 
     load ptr %78 %element 
     add ptr %79 %78 0 
     load ptr %80 %79 
@@ -7858,8 +6934,8 @@ define @f.con.List.print ptr
     ass ptr %82 %81 
     load u64 %83 %82 
     store u64 %visual %83 
-    tar l.1_LOG4_23 
-    tar l.1_ELIF4_23_5 
+    tar l.1_LOG4_19 
+    tar l.1_ELIF4_19_5 
     ass ptr %86 %cstr 
     ass ptr %85 %86 
     ass i8 %87 32 
@@ -7911,8 +6987,8 @@ define @f.con.List.print ptr
     store u64 %i %131 
     destroy %visual 
     destroy %element 
-    jmp l.0_FOR3_52 
-    tar l.1_FOR3_52 
+    jmp l.0_FOR3_44 
+    tar l.1_FOR3_44 
     destroy %i 
     ass ptr %133 &cstr.31 
     call @f.io.print %133 
@@ -7968,7 +7044,7 @@ extern i32 @f.AlxWindow_DrawCircle ptr i32 i32 ptr
 extern i32 @f.AlxWindow_DrawCircleWire ptr i32 i32 ptr
 
 define @f.win.Window.init ptr ptr ptr u32 u32
-    tar bb.202_UNNAMED0 
+    tar bb.184_UNNAMED0 
     alloca ptr %win 
     ass ptr %1 &1 
     ass u64 %2 608 
@@ -7996,7 +7072,7 @@ define @f.win.Window.init ptr ptr ptr u32 u32
     ret 
 
 define @f.win.Window.delete ptr
-    tar bb.203_UNNAMED0 
+    tar bb.185_UNNAMED0 
     ass ptr %2 &0 
     add ptr %3 %2 0 
     load ptr %4 %3 
@@ -8017,7 +7093,7 @@ define @f.win.Window.delete ptr
     ret 
 
 define ptr ptr @f.win.Window.new ptr ptr u32 u32
-    tar bb.204_UNNAMED0 
+    tar bb.186_UNNAMED0 
     allocs 16 %w 
     ass ptr %2 %w 
     ass ptr %1 %2 
@@ -8037,7 +7113,7 @@ define ptr ptr @f.win.Window.new ptr ptr u32 u32
     ret 
 
 define @f.win.Window.update ptr
-    tar bb.205_UNNAMED0 
+    tar bb.187_UNNAMED0 
     ass ptr %2 &0 
     add ptr %3 %2 0 
     load ptr %4 %3 
@@ -8046,7 +7122,7 @@ define @f.win.Window.update ptr
     ret 
 
 define @f.win.Window.render ptr
-    tar bb.206_UNNAMED0 
+    tar bb.188_UNNAMED0 
     ass ptr %2 &0 
     add ptr %3 %2 0 
     load ptr %4 %3 
@@ -8055,7 +7131,7 @@ define @f.win.Window.render ptr
     ret 
 
 define i32 @f.win.Window.is_running ptr
-    tar bb.207_UNNAMED0 
+    tar bb.189_UNNAMED0 
     ass ptr %2 &1 
     add ptr %3 %2 0 
     load ptr %4 %3 
@@ -8066,7 +7142,7 @@ define i32 @f.win.Window.is_running ptr
     ret 
 
 define ptr @f.win.Window.buffer ptr
-    tar bb.208_UNNAMED0 
+    tar bb.190_UNNAMED0 
     ass ptr %2 &1 
     add ptr %3 %2 0 
     load ptr %4 %3 
@@ -8077,7 +7153,7 @@ define ptr @f.win.Window.buffer ptr
     ret 
 
 define i32 @f.win.Window.width ptr
-    tar bb.209_UNNAMED0 
+    tar bb.191_UNNAMED0 
     ass ptr %2 &1 
     add ptr %3 %2 0 
     load ptr %4 %3 
@@ -8088,7 +7164,7 @@ define i32 @f.win.Window.width ptr
     ret 
 
 define i32 @f.win.Window.height ptr
-    tar bb.210_UNNAMED0 
+    tar bb.192_UNNAMED0 
     ass ptr %2 &1 
     add ptr %3 %2 0 
     load ptr %4 %3 
@@ -8099,7 +7175,7 @@ define i32 @f.win.Window.height ptr
     ret 
 
 define u64 @f.win.Window.elapsed_ns ptr
-    tar bb.211_UNNAMED0 
+    tar bb.193_UNNAMED0 
     ass ptr %2 &1 
     add ptr %3 %2 0 
     load ptr %4 %3 
@@ -8110,7 +7186,7 @@ define u64 @f.win.Window.elapsed_ns ptr
     ret 
 
 define i32 @f.win.Window.mouse_x ptr
-    tar bb.212_UNNAMED0 
+    tar bb.194_UNNAMED0 
     ass ptr %2 &1 
     add ptr %3 %2 0 
     load ptr %4 %3 
@@ -8121,7 +7197,7 @@ define i32 @f.win.Window.mouse_x ptr
     ret 
 
 define i32 @f.win.Window.mouse_y ptr
-    tar bb.213_UNNAMED0 
+    tar bb.195_UNNAMED0 
     ass ptr %2 &1 
     add ptr %3 %2 0 
     load ptr %4 %3 
@@ -8132,7 +7208,7 @@ define i32 @f.win.Window.mouse_y ptr
     ret 
 
 define i32 @f.win.Window.mouse_before_x ptr
-    tar bb.214_UNNAMED0 
+    tar bb.196_UNNAMED0 
     ass ptr %2 &1 
     add ptr %3 %2 0 
     load ptr %4 %3 
@@ -8143,7 +7219,7 @@ define i32 @f.win.Window.mouse_before_x ptr
     ret 
 
 define i32 @f.win.Window.mouse_before_y ptr
-    tar bb.215_UNNAMED0 
+    tar bb.197_UNNAMED0 
     ass ptr %2 &1 
     add ptr %3 %2 0 
     load ptr %4 %3 
@@ -8154,7 +7230,7 @@ define i32 @f.win.Window.mouse_before_y ptr
     ret 
 
 define u32 @f.win.Window.stroke_count ptr
-    tar bb.216_UNNAMED0 
+    tar bb.198_UNNAMED0 
     ass ptr %2 &1 
     add ptr %3 %2 0 
     load ptr %4 %3 
@@ -8165,7 +7241,7 @@ define u32 @f.win.Window.stroke_count ptr
     ret 
 
 define i32 @f.win.Window.get_stroke ptr u32 ptr
-    tar bb.217_UNNAMED0 
+    tar bb.199_UNNAMED0 
     ass ptr %2 &1 
     add ptr %3 %2 0 
     load ptr %4 %3 
@@ -8178,7 +7254,7 @@ define i32 @f.win.Window.get_stroke ptr u32 ptr
     ret 
 
 define i32 @f.win.Window.set_name ptr ptr
-    tar bb.218_UNNAMED0 
+    tar bb.200_UNNAMED0 
     ass ptr %2 &1 
     add ptr %3 %2 0 
     load ptr %4 %3 
@@ -8190,7 +7266,7 @@ define i32 @f.win.Window.set_name ptr ptr
     ret 
 
 define @f.win.Window.toggle_fullscreen ptr
-    tar bb.219_UNNAMED0 
+    tar bb.201_UNNAMED0 
     ass ptr %2 &0 
     add ptr %3 %2 0 
     load ptr %4 %3 
@@ -8199,7 +7275,7 @@ define @f.win.Window.toggle_fullscreen ptr
     ret 
 
 define i32 @f.win.Window.set_mouse_visible ptr i32
-    tar bb.220_UNNAMED0 
+    tar bb.202_UNNAMED0 
     ass ptr %2 &1 
     add ptr %3 %2 0 
     load ptr %4 %3 
@@ -8211,7 +7287,7 @@ define i32 @f.win.Window.set_mouse_visible ptr i32
     ret 
 
 define i32 @f.win.Window.set_mouse_position ptr i32 i32
-    tar bb.221_UNNAMED0 
+    tar bb.203_UNNAMED0 
     ass ptr %2 &1 
     add ptr %3 %2 0 
     load ptr %4 %3 
@@ -8224,7 +7300,7 @@ define i32 @f.win.Window.set_mouse_position ptr i32 i32
     ret 
 
 define i32 @f.win.Window.draw_rect ptr ptr ptr
-    tar bb.222_UNNAMED0 
+    tar bb.204_UNNAMED0 
     ass ptr %1 &2 
     ass ptr %4 &1 
     call @f.win.Window.width %3 %4 
@@ -8239,7 +7315,7 @@ define i32 @f.win.Window.draw_rect ptr ptr ptr
     ret 
 
 define i32 @f.win.Window.draw_rect_wire ptr ptr ptr
-    tar bb.223_UNNAMED0 
+    tar bb.205_UNNAMED0 
     ass ptr %1 &2 
     ass ptr %4 &1 
     call @f.win.Window.width %3 %4 
@@ -8254,7 +7330,7 @@ define i32 @f.win.Window.draw_rect_wire ptr ptr ptr
     ret 
 
 define i32 @f.win.Window.draw_circle ptr ptr ptr
-    tar bb.224_UNNAMED0 
+    tar bb.206_UNNAMED0 
     ass ptr %1 &2 
     ass ptr %4 &1 
     call @f.win.Window.width %3 %4 
@@ -8269,7 +7345,7 @@ define i32 @f.win.Window.draw_circle ptr ptr ptr
     ret 
 
 define i32 @f.win.Window.draw_circle_wire ptr ptr ptr
-    tar bb.225_UNNAMED0 
+    tar bb.207_UNNAMED0 
     ass ptr %1 &2 
     ass ptr %4 &1 
     call @f.win.Window.width %3 %4 
@@ -8284,7 +7360,7 @@ define i32 @f.win.Window.draw_circle_wire ptr ptr ptr
     ret 
 
 global i32 @f.main
-    tar bb.226_UNNAMED0 
+    tar bb.208_UNNAMED0 
     allocs 16 %alloc 
     ass u64 %3 40000 
     call @f.mem.Allocator.make %0 %1 %2 %3 
@@ -8359,13 +7435,13 @@ global i32 @f.main
     store u32 %42 4294918208 
     add ptr %43 %circle_wire 16 
     store u32 %43 2 
-    tar l.0_WHILE2_133 
+    tar l.0_WHILE2_109 
     ass ptr %47 %win 
     ass ptr %46 %47 
     call @f.win.Window.is_running %45 %46 
     ass u8 %44 %45 
-    brc %44 l.2_WHILE2_133 l.1_WHILE2_133 
-    tar l.2_WHILE2_133 
+    brc %44 l.2_WHILE2_109 l.1_WHILE2_109 
+    tar l.2_WHILE2_109 
     ass ptr %50 %win 
     ass ptr %49 %50 
     call @f.win.Window.update %49 
@@ -8408,8 +7484,8 @@ global i32 @f.main
     ass u64 %86 1000000 
     call @f.sys.nanosleep %86 
     destroy %buffer 
-    jmp l.0_WHILE2_133 
-    tar l.1_WHILE2_133 
+    jmp l.0_WHILE2_109 
+    tar l.1_WHILE2_109 
     ass ptr %89 %win 
     ass ptr %88 %89 
     call @f.win.Window.delete %88 

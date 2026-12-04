@@ -41,7 +41,7 @@ comp_86_Linux:
 
 comp_64_Linux: all
 	mkdir -p ./build
-	./$(TARGET) linux
+	./$(TARGET) x64 linux
 	$(NASM) -f elf64 -g -F dwarf ./asm/Output.asm -o ./build/Program.o
 	$(NASM) -f elf64 -g -F dwarf ./linker/x64/Linux/Syscall.asm -o ./build/Syscall.o
 	$(NASM) -f elf64 -g -F dwarf ./linker/x64/Linux/AlxWindow.asm -o ./build/AlxWindowWrapper.o
@@ -58,7 +58,7 @@ comp_86_Win:
 
 comp_64_Win: all
 	mkdir -p ./build
-	./$(TARGET) windows
+	./$(TARGET) x64 windows
 	$(NASM) -f win64 -g -F cv8 ./asm/Output.asm -o ./build/Program.o
 	$(NASM) -f win64 -g -F cv8 ./linker/x64/Win/Syscall.asm -o ./build/Syscall.o
 	$(NASM) -f win64 -g -F cv8 ./linker/x64/Win/AlxWindow.asm -o ./build/AlxWindowWrapper.o

@@ -97,6 +97,7 @@
 #define U64_TYPE                            "u64"
 #define F32_TYPE                            "f32"
 #define F64_TYPE                            "f64"
+#define ARCH_TYPE                           "asize"
 #define VOID_TYPE                           "void"
 #define NULL_TYPE                           VOID_TYPE"*"
 #define STR_TYPE                            "i8*"
