@@ -254,3 +254,19 @@ i64 sum = 0;
     }
 
     return sum;
+
+/*
+pragma ...;
+pragma:
+- independ of functions etc.
+- sets settings of compiler
+- examples:
+    - pragma link "./lib/hello.o";  <link> cstr
+    - pragma optimise 0;            <optimise> <0-3>
+    
+    - pragma packed 0;              <packed> <0-1>
+    - pragma packed 1;              <packed> <0-1>
+*/
+
+// wrapped: use System-V-ABI instead
+// extern wrapped u32 dosome();

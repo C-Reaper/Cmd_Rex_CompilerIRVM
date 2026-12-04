@@ -10,23 +10,20 @@
 #define PATH_ASM        "./asm/Output.asm"
 
 int main(int argc,char** argv){
-    char* target = argc > 1 ? argv[1] : "linux";
-    char* libpath;
-
-    if(argc > 2){
-        fprintf(stderr,"Usage: %s [linux|windows]\n",argv[0]);
+    char* arch = argc > 1 ? argv[1] : "x64";
+    char* os = argc > 2 ? argv[2] : "Linux";
+    
+    if(argc > 3){
+        fprintf(stderr,"Usage: %s [x86|x64] [Linux|Win]\n",argv[0]);
         return 2;
     }
-    if(strcmp(target,"linux") == 0){
-        libpath = "./lib/x64/Linux";
-    }else if(strcmp(target,"windows") == 0){
-        libpath = "./lib/x64/Win";
-    }else{
-        fprintf(stderr,"Unknown target '%s'. Use 'linux' or 'windows'.\n",target);
-        return 2;
-    }
+    
+    CStr path_os = CStr_Format("./lib/%s/%s",arch,os);
+    CStr path_generic = CStr_Format("./lib/%s/generic",arch,os);
+    RexLang ll = RexLang_New(IRVM_New(IRVM_ARCH_64),path_os,path_generic,PATH_SRC,PATH_IRVM);
+    CStr_Free(&path_os);
+    CStr_Free(&path_generic);
 
-    RexLang ll = RexLang_New(IRVM_New(IRVM_ARCH_64),libpath,"./lib/x64/generic",PATH_SRC,PATH_IRVM);
     RexLang_Build(&ll);
     RexLang_SaveIRVM(&ll);
     int status = ll.ev.error ? 1 : 0;
