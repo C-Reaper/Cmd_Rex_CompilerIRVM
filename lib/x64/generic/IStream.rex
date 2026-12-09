@@ -5,16 +5,16 @@ import Vector;
 
 namespace ios {
     struct IStream[
-        i64 file,
+        asize file,
         mem::Allocator* alloc
     ];
 
     impl IStream {
-        pub void init(IStream* self,mem::Allocator* alloc,i64 file){
+        pub void init(IStream* self,mem::Allocator* alloc,asize file){
             self->file = file;
             self->alloc = alloc;
         }
-        pub IStream new(mem::Allocator* alloc,i64 file){
+        pub IStream new(mem::Allocator* alloc,asize file){
             IStream stream;
             stream.init(alloc,file);
             return stream;

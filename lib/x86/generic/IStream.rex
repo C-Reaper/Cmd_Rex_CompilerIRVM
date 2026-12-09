@@ -5,7 +5,7 @@ import Vector;
 
 namespace ios {
     struct IStream[
-        i32 file,
+        asize file,
         mem::Allocator* alloc
     ];
 
@@ -21,11 +21,11 @@ namespace ios {
             }
         }
 
-        pub void init(IStream* self,mem::Allocator* alloc,i32 file){
+        pub void init(IStream* self,mem::Allocator* alloc,asize file){
             self->file = file;
             self->alloc = alloc;
         }
-        pub IStream new(mem::Allocator* alloc,i32 file){
+        pub IStream new(mem::Allocator* alloc,asize file){
             IStream stream;
             stream.init(alloc,file);
             return stream;
@@ -35,7 +35,13 @@ namespace ios {
         //}
         pub void delete(IStream* self){
             if self->file>2 {
-                sys::close(self->file);
+                if self->file != stdin() {
+                    if self->file != stdout() {
+                        if self->file != stderr() {
+                            sys::close(self->file);
+                        }
+                    }
+                }
             }
             self->file = -1;
         }

@@ -10,6 +10,10 @@ extern u32 syscall(
     asize a6, asize a7, asize a8, asize a9, asize a10
 );
 
+extern asize stdin();
+extern asize stdout();
+extern asize stderr();
+
 define CURRENT_PROCESS              0xFFFFFFFF;
 define OBJ_CASE_INSENSITIVE         0x00000040;
 define GENERIC_READ                 0x80000000;
@@ -84,14 +88,27 @@ namespace sys {
         return PAGE_NOACCESS;
     }
 
+    asize complete_io(asize handle,i32 status,IO_STATUS_BLOCK* iosb) {
+        i32 final_status = status;
+        if final_status == 259 {
+            i32 wait_status = (i32)syscall(4,
+                handle, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+            );
+            if wait_status < 0 { return 0xFFFFFFFF; }
+            final_status = (i32)iosb->StatusOrPointer;
+        }
+
+        if final_status >= 0 { return iosb->Information; }
+        return 0xFFFFFFFF;
+    }
+
     asize read(asize handle, i8* buffer, asize count) {
         IO_STATUS_BLOCK iosb;
         i32 status = (i32)syscall(6,
             handle, 0, 0, 0, (asize)&iosb,
             (asize)buffer, count, 0, 0, 0, 0
         );
-        if status < 0 { return 0xFFFFFFFF; }
-        return iosb.Information;
+        return sys::complete_io(handle,status,&iosb);
     }
 
     asize write(asize handle, i8* buffer, asize count) {
@@ -100,8 +117,7 @@ namespace sys {
             handle, 0, 0, 0, (asize)&iosb,
             (asize)buffer, count, 0, 0, 0, 0
         );
-        if status < 0 { return 0xFFFFFFFF; }
-        return iosb.Information;
+        return sys::complete_io(handle,status,&iosb);
     }
 
     u32 open(

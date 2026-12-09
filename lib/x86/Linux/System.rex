@@ -2,6 +2,10 @@ pragma link "./build/Syscall.o";
 
 extern i32 syscall(i32 nr,asize a0,asize a1,asize a2,asize a3,asize a4,asize a5);
 
+extern asize stdin();
+extern asize stdout();
+extern asize stderr();
+
 define CLOCK_REALTIME           0;
 define CLOCK_MONOTONIC          1;
 define CLOCK_PROCESS_CPUTIME_ID 2;

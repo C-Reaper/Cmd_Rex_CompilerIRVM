@@ -4,7 +4,7 @@ import Memory;
 
 namespace ios {
     struct OStream[
-        i32 file,
+        asize file,
         asize size,
         asize memory_size,
         i8* memory,
@@ -12,7 +12,7 @@ namespace ios {
     ];
 
     impl OStream {
-        pub void init(OStream* self,mem::Allocator* alloc,i32 file){
+        pub void init(OStream* self,mem::Allocator* alloc,asize file){
             self->file = file;
             self->alloc = alloc;
             self->size = 0;
@@ -21,7 +21,13 @@ namespace ios {
         }
         pub void delete(OStream* self){
             if self->file > 2 {
-                sys::close(self->file);
+                if self->file != stdin() {
+                    if self->file != stdout() {
+                        if self->file != stderr() {
+                            sys::close(self->file);
+                        }
+                    }
+                }
             }
 
             void* mem = self->memory;
@@ -31,7 +37,7 @@ namespace ios {
             self->memory_size = 0;
             self->memory = null;
         }
-        pub OStream new(mem::Allocator* alloc,i32 file){
+        pub OStream new(mem::Allocator* alloc,asize file){
             OStream stream;
             stream.init(alloc,file);
             return stream;
