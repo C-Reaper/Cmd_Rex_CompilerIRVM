@@ -192,7 +192,9 @@ Token RexLang_Int_Handler_Size8(RexLang* ll,Token* op,Vector* args){
 }
 
 void RexLang_LoadIntType(RexLang* ll,CStr type){
-    const Number size = IRVM_Impl_Size(ll->vm.arch_bytes,type);
+    const Number size = CStr_Cmp(type,ARCH_TYPE)
+        ? ll->vm.arch_bytes
+        : IRVM_Impl_Size(ll->vm.arch_bytes,type);
     
     TypeMap_Push(&ll->ev.sc.types,(Type[]){
         Type_Make(type,sizeof(RexLangVariable),OperatorInterationMap_Make((OperatorInterater[]){

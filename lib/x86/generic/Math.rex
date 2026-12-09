@@ -98,16 +98,16 @@ namespace math {
             }
             return out;
         }
-        u32 logb(u32 base,u32 res){// BASE ab 16, res, out
+        asize logb(u32 base,u32 res){// BASE ab 16, res, out
             u32 val = res;
-            u32 out = -1;
+            asize out = -1;
             while val > 0 {
                 val /= base;
                 out += 1;
             }
             return out;
         }
-        u32 log10(u32 res){
+        asize log10(u32 res){
             return math::uint::logb(10,res);
         }
         

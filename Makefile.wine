@@ -11,6 +11,23 @@ SRC_DIR = ./src
 BUILD_DIR = ./build
 TARGET = $(BUILD_DIR)/Main.exe
 
+X64_WIN_ASM_SRCS = $(wildcard ./linker/x64/Win/*.asm)
+X64_WIN_C_SRCS = $(wildcard ./linker/x64/Win/*.c)
+X64_WIN_ASM_OBJS = $(patsubst ./linker/x64/Win/%.asm,./build/%.o,$(X64_WIN_ASM_SRCS))
+X64_WIN_C_OBJS = $(patsubst ./linker/x64/Win/%.c,./build/%.c.o,$(X64_WIN_C_SRCS))
+
+$(BUILD_DIR):
+	mkdir -p $@
+
+.PHONY: FORCE
+FORCE:
+
+./build/%.o: ./linker/x64/Win/%.asm FORCE | $(BUILD_DIR)
+	$(NASM) -f win64 -g -F cv8 $< -o $@
+
+./build/%.c.o: ./linker/x64/Win/%.c FORCE | $(BUILD_DIR)
+	$(CC) -O0 -mavx2 -std=gnu17 -I$(ALXWINDOW_INCLUDE) -c $< -o $@
+
 all: 
 	mkdir -p $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(INCLUDES) ./$(SRC_DIR)/Main.c -o ./$(TARGET) $(LDFLAGS) 
@@ -27,14 +44,11 @@ exe: $(TARGET)
 comp:
 	echo "Compiler Target Platform is Linux!"
 
-comp_64_Win: all
+comp_64_Win: all $(X64_WIN_ASM_OBJS) $(X64_WIN_C_OBJS)
 	mkdir -p ./build
-	WINEPREFIX=~/wine64 WINEARCH=win64 wine ./$(TARGET) windows
+	WINEPREFIX=~/wine64 WINEARCH=win64 wine ./$(TARGET) x64 Win
 	$(NASM) -f win64 -g -F cv8 ./asm/Output.asm -o ./build/Program.o
-	$(NASM) -f win64 -g -F cv8 ./linker/x64/Win/Syscall.asm -o ./build/Syscall.o
-	$(NASM) -f win64 -g -F cv8 ./linker/x64/Win/AlxWindow.asm -o ./build/AlxWindowWrapper.o
-	$(CC) -O0 -mavx2 -std=gnu17 -I$(ALXWINDOW_INCLUDE) -c ./linker/alx/AlxWindow.c -o ./build/AlxWindow.o
-	$(CC) -Wl,--subsystem,console ./build/Program.o ./build/Syscall.o ./build/AlxWindowWrapper.o ./build/AlxWindow.o -lkernel32 -lntdll -luser32 -lgdi32 -lwinmm -lole32 -loleaut32 -lwindowscodecs -lm -o ./build/Output.exe
+	$(CC) -Wl,--subsystem,console @./build/linker.rsp -o ./build/Output.exe
 	WINEPREFIX=~/wine64 WINEARCH=win64 wine ./build/Output.exe; echo $$?
 
 clean:

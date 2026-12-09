@@ -1,5 +1,6 @@
+pragma link "./build/Syscall.o";
 
-extern u32 syscall(i32 nr,i32 a,i32 b,i32 c,i32 d,i32 e,i32 f);
+extern i32 syscall(i32 nr,asize a0,asize a1,asize a2,asize a3,asize a4,asize a5);
 
 define CLOCK_REALTIME           0;
 define CLOCK_MONOTONIC          1;
@@ -20,8 +21,10 @@ namespace sys {
     ];
 
     struct Timespec [
-        pub i64 tv_sec,
-        pub i64 tv_nsec
+        pub u32 tv_sec_low,
+        pub i32 tv_sec_high,
+        pub u32 tv_nsec_low,
+        pub i32 tv_nsec_high
     ];
 
     struct RUsage [
@@ -48,56 +51,58 @@ namespace sys {
         pub i32 ru_nivcsw
     ];
 
-    u32 read(u32 fd,i8* buf,u32 count) {
-        return syscall(3,fd,(i32)buf,count,0,0,0);
+    asize read(asize fd,i8* buf,asize count) {
+        return syscall(3,fd,(asize)buf,count,0,0,0);
     }
 
-    u32 write(u32 fd,i8* buf,u32 count) {
-        return syscall(4,fd,(i32)buf,count,0,0,0);
+    asize write(asize fd,i8* buf,asize count) {
+        return syscall(4,fd,(asize)buf,count,0,0,0);
     }
 
     u32 open(i8* path,u32 flags,u32 mode) {
-        return syscall(5,(i32)path,flags,mode,0,0,0);
+        return syscall(5,(asize)path,flags,mode,0,0,0);
     }
 
     void close(u32 fd) {
         syscall(6,fd,0,0,0,0,0);
     }
 
-    void* alloc(u32 len) {
+    void* alloc(asize len) {
         return (void*)syscall(192,0,len,3,34,-1,0);
     }
 
-    void free(void* addr,u32 len) {
-        syscall(91,(i32)addr,len,0,0,0,0);
+    void free(void* addr,asize len) {
+        syscall(91,(asize)addr,len,0,0,0,0);
     }
 
     void ioctl(u32 fd,u32 cmd,u32 arg) {
         syscall(54,fd,cmd,arg,0,0,0);
     }
 
-    void nanosleep(u64 nanos) {
+    void nanosleep(asize nanos) {
         Timespec rqtp;
 
-        rqtp.tv_sec = nanos / 1000000000;
-        rqtp.tv_nsec = nanos % 1000000000;
+        rqtp.tv_sec_low = nanos / 1000000000;
+        rqtp.tv_sec_high = 0;
+        rqtp.tv_nsec_low = nanos % 1000000000;
+        rqtp.tv_nsec_high = 0;
 
-        syscall(407,(i32)&rqtp,0,0,0,0,0);
+        syscall(407,(asize)&rqtp,0,0,0,0,0);
     }
 
     void exit(u32 code) {
         syscall(252,code,0,0,0,0,0);
     }
 
-    u64 time_nano() {
+    asize time_nano() {
         Timespec sp;
-        syscall(403,CLOCK_MONOTONIC,(i32)&sp,0,0,0,0);
-        return (u64)sp.tv_sec * 1000000000 + (u64)sp.tv_nsec;
+        syscall(403,CLOCK_MONOTONIC,(asize)&sp,0,0,0,0);
+        return sp.tv_sec_low * 1000000000 + sp.tv_nsec_low;
     }
-    u64 time_micro() {
+    asize time_micro() {
         return sys::time_nano() / 1000;
     }
-    u64 time_milli() {
+    asize time_milli() {
         return sys::time_nano() / 1000000;
     }
 }

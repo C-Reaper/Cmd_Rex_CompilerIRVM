@@ -1,3 +1,5 @@
+import Window_Linker;
+
 extern void AlxWindow_Render(void* alxw);
 extern void AlxWindow_Update(void* alxw);
 extern i32 AlxWindow_IsRunning(void* alxw);

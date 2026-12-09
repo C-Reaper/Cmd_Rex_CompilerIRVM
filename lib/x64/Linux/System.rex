@@ -1,3 +1,5 @@
+pragma link "./build/Syscall.o";
+
 extern u64 syscall(i64 a,i64 b,i64 c,i64 d,i64 e,i64 f);
 
 extern u64 stdin();

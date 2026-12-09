@@ -44,7 +44,7 @@ namespace parse {
             if num == 0 {
                 *out = 48;
             }else{
-                u32 size = math::uint::log10(num);
+                asize size = math::uint::log10(num);
                 u32 value = num;
 
                 for i32 i = size,i >= 0,i -= 1 {
@@ -55,19 +55,19 @@ namespace parse {
             }
         }
         u32 by(i8* cstr){
-            i32 size = cstr::len(cstr);
+            asize size = cstr::len(cstr);
             u32 out = 0;
             
             i32 startdigit = 0;
-            i32 digits = 0;
+            asize digits = 0;
         
-            i32 i = size-1;
-            while i>=0 {
+            asize i = size;
+            while i>0 {
+                i-=1;
                 i8 c = *(cstr+i);
                 if c>=48 && c<=57 {
                     out += (c-48) * math::uint::pow(10,digits);
                     digits+=1;
-                    i-=1;
                 }else{
                     return 0;
                 }
@@ -79,19 +79,19 @@ namespace parse {
                 return false;
             }
             
-            i32 size = cstr::len(cstr);
+            asize size = cstr::len(cstr);
             u32 out = 0;
             
             i32 startdigit = 0;
-            i32 digits = 0;
+            asize digits = 0;
         
-            i32 i = size-1;
-            while i>=0 {
+            asize i = size;
+            while i>0 {
+                i-=1;
                 i8 c = *(cstr + i);
                 if c>=48 && c<=57 {
                     out += (c-48) * math::uint::pow(10,digits);
                     digits += 1;
-                    i -= 1;
                 }else{
                     return false;
                 }
@@ -114,7 +114,7 @@ namespace parse {
                     out[0] = '-';
                     value = -value;
                 }
-                u32 size = math::uint::log10(value);
+                asize size = math::uint::log10(value);
             
                 for i32 i = minus+size,i>=minus,i-=1 {
                     u32 dig = value % 10;
@@ -124,24 +124,24 @@ namespace parse {
             }
         }
         i32 by(i8* cstr){
-            i32 size = cstr::len(cstr);
+            asize size = cstr::len(cstr);
             i32 out = 0;
             
             i32 startdigit = 0;
-            i32 digits = 0;
+            asize digits = 0;
 
-            i32 sign = 0;
+            asize sign = 0;
             if cstr[0]=='-' {
                 sign = 1;
             }
         
-            i32 i = size-1;
-            while i>=sign {
+            asize i = size;
+            while i>sign {
+                i-=1;
                 i8 c = *(cstr+i);
                 if c>=48 && c<=57 {
                     out += (c-48) * math::uint::pow(10,digits);
                     digits+=1;
-                    i-=1;
                 }else{
                     return 0;
                 }
@@ -156,24 +156,24 @@ namespace parse {
                 return false;
             }
             
-            i32 size = cstr::len(cstr);
+            asize size = cstr::len(cstr);
             i32 out = 0;
             
             i32 startdigit = 0;
-            i32 digits = 0;
+            asize digits = 0;
 
-            i32 sign = 0;
+            asize sign = 0;
             if cstr[0]=='-' {
                 sign = 1;
             }
         
-            i32 i = size-1;
-            while i>=sign {
+            asize i = size;
+            while i>sign {
+                i-=1;
                 i8 c = *(cstr+i);
                 if c>=48 && c<=57 {
                     out += (c-48) * math::uint::pow(10,digits);
                     digits+=1;
-                    i-=1;
                 }else{
                     return false;
                 }
@@ -272,7 +272,7 @@ namespace parse {
             if num==0 {
                 out[2] = 48;
             }else{
-                u32 size = math::uint::logb(16,num);
+                asize size = math::uint::logb(16,num);
                 u32 value = num;
                 
                 for i32 i = size,i >= 0,i -= 1 {
@@ -287,20 +287,20 @@ namespace parse {
                 return 0;
             }
             
-            i32 size = cstr::len(cstr);
+            asize size = cstr::len(cstr);
             u32 out = 0;
             
             i32 startdigit = 0;
-            i32 digits = 0;
+            asize digits = 0;
         
-            i32 i = size-1;
-            while i>=2 {
+            asize i = size;
+            while i>2 {
+                i-=1;
                 i8 c = *(cstr+i);
                 i32 num = char::by::hex(c);
                 if num>=0 {
                     out += num * math::uint::pow(16,digits);
                     digits+=1;
-                    i-=1;
                 }else{
                     return 0;
                 }
@@ -315,20 +315,20 @@ namespace parse {
                 return false;
             }
             
-            i32 size = cstr::len(cstr);
+            asize size = cstr::len(cstr);
             u32 out = 0;
             
             i32 startdigit = 0;
-            i32 digits = 0;
+            asize digits = 0;
         
-            i32 i = size-1;
-            while i>=2 {
+            asize i = size;
+            while i>2 {
+                i-=1;
                 i8 c = *(cstr+i);
                 i32 num = char::by::hex(c);
                 if num>=0 {
                     out += num * math::uint::pow(16,digits);
                     digits+=1;
-                    i-=1;
                 }else{
                     return false;
                 }
@@ -345,7 +345,7 @@ namespace parse {
             if num==0 {
                 out[2] = 48;
             }else{
-                u32 size = math::uint::logb(8,num);
+                asize size = math::uint::logb(8,num);
                 u32 value = num;
 
                 for i32 i = size,i>=0,i-=1 {
@@ -360,20 +360,20 @@ namespace parse {
                 return 0;
             }
             
-            i32 size = cstr::len(cstr);
+            asize size = cstr::len(cstr);
             u32 out = 0;
             
             i32 startdigit = 0;
-            i32 digits = 0;
+            asize digits = 0;
         
-            i32 i = size-1;
-            while i>=2 {
+            asize i = size;
+            while i>2 {
+                i-=1;
                 i8 c = *(cstr+i);
                 i32 num = char::by::oct(c);
                 if num>=0 {
                     out += num * math::uint::pow(8,digits);
                     digits+=1;
-                    i-=1;
                 }else{
                     return 0;
                 }
@@ -388,20 +388,20 @@ namespace parse {
                 return false;
             }
             
-            i32 size = cstr::len(cstr);
+            asize size = cstr::len(cstr);
             u32 out = 0;
             
             i32 startdigit = 0;
-            i32 digits = 0;
+            asize digits = 0;
         
-            i32 i = size-1;
-            while i>=2 {
+            asize i = size;
+            while i>2 {
+                i-=1;
                 i8 c = *(cstr+i);
                 i32 num = char::by::oct(c);
                 if num>=0 {
                     out += num * math::uint::pow(8,digits);
                     digits+=1;
-                    i-=1;
                 }else{
                     return false;
                 }
@@ -418,7 +418,7 @@ namespace parse {
             if num==0 {
                 out[2] = 48;
             }else{
-                u32 size = math::uint::logb(2,num);
+                asize size = math::uint::logb(2,num);
                 u32 value = num;
 
                 for i32 i = size,i>=0,i-=1 {
@@ -433,20 +433,20 @@ namespace parse {
                 return 0;
             }
             
-            i32 size = cstr::len(cstr);
+            asize size = cstr::len(cstr);
             u32 out = 0;
             
             i32 startdigit = 0;
-            i32 digits = 0;
+            asize digits = 0;
         
-            i32 i = size-1;
-            while i>=2 {
+            asize i = size;
+            while i>2 {
+                i-=1;
                 i8 c = *(cstr+i);
                 i32 num = char::by::bin(c);
                 if num>=0 {
                     out += num * math::uint::pow(2,digits);
                     digits+=1;
-                    i-=1;
                 }else{
                     return 0;
                 }
@@ -461,20 +461,20 @@ namespace parse {
                 return false;
             }
             
-            i32 size = cstr::len(cstr);
+            asize size = cstr::len(cstr);
             u32 out = 0;
             
             i32 startdigit = 0;
-            i32 digits = 0;
+            asize digits = 0;
         
-            i32 i = size-1;
-            while i>=2 {
+            asize i = size;
+            while i>2 {
+                i-=1;
                 i8 c = *(cstr+i);
                 i32 num = char::by::bin(c);
                 if num>=0 {
                     out += num * math::uint::pow(2,digits);
                     digits+=1;
-                    i-=1;
                 }else{
                     return false;
                 }

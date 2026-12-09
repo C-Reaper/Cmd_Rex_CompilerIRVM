@@ -5,15 +5,15 @@ import Memory;
 
 namespace con {
     struct Vector[
-        u32 elementsize,
-        u32 size,
-        u32 memory_size,
+        asize elementsize,
+        asize size,
+        asize memory_size,
         void* memory,
         pub mem::Allocator* alloc
     ];
 
     impl Vector{
-        pub void init(Vector* self,mem::Allocator* alloc,u32 elementsize,u32 size){
+        pub void init(Vector* self,mem::Allocator* alloc,asize elementsize,asize size){
             self->alloc = alloc;
             self->elementsize = elementsize;
             self->size = 0;
@@ -29,42 +29,42 @@ namespace con {
             self->memory_size = 0;
             self->memory = null;
         }
-        pub Vector new(mem::Allocator* alloc,u32 elementsize){
+        pub Vector new(mem::Allocator* alloc,asize elementsize){
             Vector vec;
             vec.init(alloc,elementsize,5);
             return vec;
         }
-        pub Vector make(mem::Allocator* alloc,u32 elementsize,u32 size){
+        pub Vector make(mem::Allocator* alloc,asize elementsize,asize size){
             Vector vec;
             vec.init(alloc,elementsize,size);
             return vec;
         }
 
-        pub void* get(Vector* self,u32 i){
-            if i<0 || i>=self->size {
+        pub void* get(Vector* self,asize i){
+            if i>=self->size {
                 return null;
             }
             return self->memory + i * self->elementsize;
         }
-        pub void set(Vector* self,u32 i,void* element){
-            if i>=0 && i<self->size {
+        pub void set(Vector* self,asize i,void* element){
+            if i<self->size {
                 ptr::cpy(self->memory + i * self->elementsize,element,self->elementsize);
             }
         }
-        pub void set_c(Vector* self,u32 i,void* elements,u32 count){
-            if elements != null && i>=0 && i+count<=self->size {
+        pub void set_c(Vector* self,asize i,void* elements,asize count){
+            if elements != null && i+count<=self->size {
                 ptr::cpy(self->memory + i * self->elementsize,elements,self->elementsize * count);
             }
         }
-        pub void expand(Vector* self,u32 count){
-            u32 length = self->size + count;
+        pub void expand(Vector* self,asize count){
+            asize length = self->size + count;
             if length > self->memory_size {
-                u32 newsize = self->memory_size;
+                asize newsize = self->memory_size;
                 while length>newsize {
                     newsize *= 2;
                 }
 
-                u32 elementsize = self->elementsize;
+                asize elementsize = self->elementsize;
                 void* block = self->alloc->alloc(newsize * elementsize);
                 ptr::cpy(block,self->memory,self->size * elementsize);
                 
@@ -73,10 +73,10 @@ namespace con {
                 self->memory_size = newsize;
             }
         }
-        pub void shrink(Vector* self,u32 count){
-            u32 newsize = self->memory_size / 2;
+        pub void shrink(Vector* self,asize count){
+            asize newsize = self->memory_size / 2;
             if self->size <= newsize && newsize>5 {
-                u32 elementsize = self->elementsize;
+                asize elementsize = self->elementsize;
                 void* block = self->alloc->alloc(newsize * elementsize);
                 ptr::cpy(block,self->memory,self->size * elementsize);
                 
@@ -90,7 +90,7 @@ namespace con {
             ptr::set(self->memory,0,self->size * self->elementsize);
         }
         pub void clear(Vector* self){
-            u32 elementsize = self->elementsize;
+            asize elementsize = self->elementsize;
             void* block = self->alloc->alloc(5 * elementsize);
             self->alloc->free(self->memory);
             self->memory = block;
@@ -101,7 +101,7 @@ namespace con {
         pub void* get_data(Vector* self){
             return self->memory;
         }
-        pub u32 get_size(Vector* self){
+        pub asize get_size(Vector* self){
             return self->size;
         }
         
@@ -115,13 +115,13 @@ namespace con {
             self->shrink(1);
         }
         
-        pub void push_c(Vector* self,void* elements,u32 count){
+        pub void push_c(Vector* self,void* elements,asize count){
             self->expand(count);
             self->size+=count;
             self->set_c(self->size-count,elements,count);
         }
-        pub void pop_c(Vector* self,u32 count){
-            u32 rcount = count;
+        pub void pop_c(Vector* self,asize count){
+            asize rcount = count;
             if self->size<count {
                 rcount = self->size;
             }
@@ -141,7 +141,7 @@ namespace con {
             parse::uint::get(cstr+42,(u32)self->size);
             io::print(cstr);
 
-            for u32 i = 0,i<self->size,i+=1 {
+            for asize i = 0,i<self->size,i+=1 {
                 void* element = self->get(i);
                 u32 visiual = 0;
                 

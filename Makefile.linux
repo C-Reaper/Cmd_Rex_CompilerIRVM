@@ -15,6 +15,38 @@ CODE_DIR = code
 
 TARGET = $(BUILD_DIR)/Main
 
+X86_LINUX_ASM_SRCS = $(wildcard ./linker/x86/Linux/*.asm)
+X86_WIN_ASM_SRCS = $(wildcard ./linker/x86/Win/*.asm)
+X64_LINUX_ASM_SRCS = $(wildcard ./linker/x64/Linux/*.asm)
+X64_WIN_ASM_SRCS = $(wildcard ./linker/x64/Win/*.asm)
+
+X86_LINUX_C_SRCS = $(wildcard ./linker/x86/Linux/*.c)
+X86_WIN_C_SRCS = $(wildcard ./linker/x86/Win/*.c)
+X64_LINUX_C_SRCS = $(wildcard ./linker/x64/Linux/*.c)
+X64_WIN_C_SRCS = $(wildcard ./linker/x64/Win/*.c)
+
+X86_LINUX_ASM_OBJS = $(patsubst ./linker/x86/Linux/%.asm,./build/%.o,$(X86_LINUX_ASM_SRCS))
+X86_WIN_ASM_OBJS = $(patsubst ./linker/x86/Win/%.asm,./build/%.o,$(X86_WIN_ASM_SRCS))
+X64_LINUX_ASM_OBJS = $(patsubst ./linker/x64/Linux/%.asm,./build/%.o,$(X64_LINUX_ASM_SRCS))
+X64_WIN_ASM_OBJS = $(patsubst ./linker/x64/Win/%.asm,./build/%.o,$(X64_WIN_ASM_SRCS))
+
+X86_LINUX_C_OBJS = $(patsubst ./linker/x86/Linux/%.c,./build/%.c.o,$(X86_LINUX_C_SRCS))
+X86_WIN_C_OBJS = $(patsubst ./linker/x86/Win/%.c,./build/%.c.o,$(X86_WIN_C_SRCS))
+X64_LINUX_C_OBJS = $(patsubst ./linker/x64/Linux/%.c,./build/%.c.o,$(X64_LINUX_C_SRCS))
+X64_WIN_C_OBJS = $(patsubst ./linker/x64/Win/%.c,./build/%.c.o,$(X64_WIN_C_SRCS))
+
+$(BUILD_DIR):
+	mkdir -p $@
+
+.PHONY: FORCE
+FORCE:
+
+./build/%.o: FORCE | $(BUILD_DIR)
+	$(NASM) -f $(TARGET_NASM_FORMAT) -g -F $(TARGET_DEBUG_FORMAT) ./linker/$(TARGET_ARCH)/$(TARGET_OS)/$*.asm -o $@
+
+./build/%.c.o: FORCE | $(BUILD_DIR)
+	$(TARGET_CC) $(TARGET_CFLAGS) -I$(ALXWINDOW_INCLUDE) -c ./linker/$(TARGET_ARCH)/$(TARGET_OS)/$*.c -o $@
+
 all: 
 	mkdir -p $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(INCLUDES) ./$(SRC_DIR)/Main.c -o ./$(TARGET) $(LDFLAGS) 
@@ -32,38 +64,56 @@ exe:
 clean:
 	rm -rf $(BUILD_DIR)/*
 
-comp_86_Linux:
+comp_86_Linux: TARGET_ARCH = x86
+comp_86_Linux: TARGET_OS = Linux
+comp_86_Linux: TARGET_NASM_FORMAT = elf32
+comp_86_Linux: TARGET_DEBUG_FORMAT = dwarf
+comp_86_Linux: TARGET_CC = $(CC)
+comp_86_Linux: TARGET_CFLAGS = -m32 -O0 -mavx2 -std=gnu17
+comp_86_Linux: all $(X86_LINUX_ASM_OBJS) $(X86_LINUX_C_OBJS)
 	mkdir -p ./build
+	./$(TARGET) x86 Linux
 	nasm -f elf32 -g -F dwarf ./asm/Output.asm -o ./build/Program.o
-	nasm -f elf32 -g -F dwarf ./linker/x86/Linux.asm -o ./build/Entry.o
-	ld -m elf_i386 -no-pie ./build/Program.o ./build/Entry.o -o ./build/Output
+	$(CC) -m32 -no-pie -nostartfiles @./build/linker.rsp -o ./build/Output
 	./build/Output; echo $$?
 
-comp_64_Linux: all
+comp_64_Linux: TARGET_ARCH = x64
+comp_64_Linux: TARGET_OS = Linux
+comp_64_Linux: TARGET_NASM_FORMAT = elf64
+comp_64_Linux: TARGET_DEBUG_FORMAT = dwarf
+comp_64_Linux: TARGET_CC = $(CC)
+comp_64_Linux: TARGET_CFLAGS = -O0 -mavx2 -std=gnu17
+comp_64_Linux: all $(X64_LINUX_ASM_OBJS) $(X64_LINUX_C_OBJS)
 	mkdir -p ./build
 	./$(TARGET) x64 Linux
 	$(NASM) -f elf64 -g -F dwarf ./asm/Output.asm -o ./build/Program.o
-	$(NASM) -f elf64 -g -F dwarf ./linker/x64/Linux/Syscall.asm -o ./build/Syscall.o
-	$(NASM) -f elf64 -g -F dwarf ./linker/x64/Linux/AlxWindow.asm -o ./build/AlxWindowWrapper.o
-	$(CC) -O0 -mavx2 -std=gnu17 -I$(ALXWINDOW_INCLUDE) -c ./linker/alx/AlxWindow.c -o ./build/AlxWindow.o
-	$(CC) -no-pie ./build/Program.o ./build/Syscall.o ./build/AlxWindowWrapper.o ./build/AlxWindow.o -lX11 -lXrender -lpthread -lpng -ljpeg -lm -o ./build/Output
+	$(CC) -no-pie @./build/linker.rsp -o ./build/Output
 	./build/Output; echo $$?
 
-comp_86_Win:
+comp_86_Win: TARGET_ARCH = x86
+comp_86_Win: TARGET_OS = Win
+comp_86_Win: TARGET_NASM_FORMAT = win32
+comp_86_Win: TARGET_DEBUG_FORMAT = cv8
+comp_86_Win: TARGET_CC = i686-w64-mingw32-gcc
+comp_86_Win: TARGET_CFLAGS = -O0 -mavx2 -std=gnu17
+comp_86_Win: all $(X86_WIN_ASM_OBJS) $(X86_WIN_C_OBJS)
 	mkdir -p ./build
+	./$(TARGET) x86 Win
 	nasm -f win32 -g -F cv8 ./asm/Output.asm -o ./build/Program.o
-	nasm -f win32 -g -F cv8 ./linker/x86/Win.asm -o ./build/Entry.o
-	i686-w64-mingw32-gcc -nostdlib -Wl,-e,_start -Wl,--subsystem,console ./build/Program.o ./build/Entry.o -lkernel32 -o ./build/Output.exe
+	i686-w64-mingw32-gcc -nostartfiles -Wl,-e,_start -Wl,--subsystem,console @./build/linker.rsp -o ./build/Output.exe
 	wine ./build/Output.exe; echo $$?
 
-comp_64_Win: all
+comp_64_Win: TARGET_ARCH = x64
+comp_64_Win: TARGET_OS = Win
+comp_64_Win: TARGET_NASM_FORMAT = win64
+comp_64_Win: TARGET_DEBUG_FORMAT = cv8
+comp_64_Win: TARGET_CC = $(WIN_CC)
+comp_64_Win: TARGET_CFLAGS = -O0 -mavx2 -std=gnu17
+comp_64_Win: all $(X64_WIN_ASM_OBJS) $(X64_WIN_C_OBJS)
 	mkdir -p ./build
 	./$(TARGET) x64 Win
 	$(NASM) -f win64 -g -F cv8 ./asm/Output.asm -o ./build/Program.o
-	$(NASM) -f win64 -g -F cv8 ./linker/x64/Win/Syscall.asm -o ./build/Syscall.o
-	$(NASM) -f win64 -g -F cv8 ./linker/x64/Win/AlxWindow.asm -o ./build/AlxWindowWrapper.o
-	$(WIN_CC) -O0 -mavx2 -std=gnu17 -I$(ALXWINDOW_INCLUDE) -c ./linker/alx/AlxWindow.c -o ./build/AlxWindow.o
-	$(WIN_CC) -Wl,--subsystem,console ./build/Program.o ./build/Syscall.o ./build/AlxWindowWrapper.o ./build/AlxWindow.o -lkernel32 -lntdll -luser32 -lgdi32 -lwinmm -lole32 -loleaut32 -lwindowscodecs -lm -o ./build/Output.exe
+	$(WIN_CC) -Wl,--subsystem,console @./build/linker.rsp -o ./build/Output.exe
 	wine ./build/Output.exe; echo $$?
 
 do: clean all exe

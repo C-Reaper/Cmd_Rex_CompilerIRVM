@@ -2,6 +2,8 @@
 #define REXLANG_H
 
 #include "/home/codeleaded/System/Static/Container/CVector.h"
+#include "/home/codeleaded/System/Static/Container/DataStream.h"
+
 #include "/home/codeleaded/System/Static/Library/AlxScope.h"
 #include "/home/codeleaded/System/Static/Library/AlxShutingYard.h"
 #include "/home/codeleaded/System/Static/Library/AlxCompiler.h"
@@ -620,6 +622,44 @@ Boolean RexLang_PP_Curly_R(RexLang* ll,TokenMap* tm){
     return False;
 }
 
+Boolean RexLang_Pragma(RexLang* ll,TokenMap* tm){
+    if(!tm || tm->size < 2){
+        Compiler_ErrorHandler(&ll->ev,"Pragma: expected command: pragma <cmd> <args...>!");
+        return True;
+    }
+
+    Token* cmd = (Token*)Vector_Get(tm,1);
+    if(!cmd || !cmd->str || cmd->tt!=TOKEN_STRING){
+        Compiler_ErrorHandler(&ll->ev,"Pragma: expected command: pragma <cmd> <args...>!");
+        return True;
+    }
+
+    if(CStr_Cmp(cmd->str,REXLANG_PRAGMA_LINK) && tm->size == 3){
+        Token* path = (Token*)Vector_Get(tm,2);
+        if(!path || path->tt != TOKEN_CONSTSTRING_DOUBLE){
+            Compiler_ErrorHandler(&ll->ev,"Pragma: link expected path: \"%s\"!",path->str);
+            return True;
+        }
+
+        if(path->str[0] == '-'){
+            if(!Vec_CStr_Contains(&ll->linker,path->str))
+                Vec_CStr_Push(&ll->linker,path->str);
+        }else{
+            CStr fname = Files_Exists(path->str)
+                ? Files_CompressPath(path->str)
+                : CStr_Cpy(path->str);
+
+            if(!Vec_CStr_Contains(&ll->linker,fname))
+                Vec_CStr_Push(&ll->linker,fname);
+
+            CStr_Free(&fname);
+        }
+    }else{
+        Compiler_ErrorHandler(&ll->ev,"Pragma: command \"%s\" doesn't exist or invalid usage!",cmd->str);
+    }
+
+    return True;
+}
 Boolean RexLang_Import(RexLang* ll,TokenMap* tm){
     if(!tm || tm->size<2){
         Compiler_ErrorHandler(&ll->ev,"Import: module path is missing!");
@@ -1490,7 +1530,7 @@ void RexLang_Function_Handler(RexLang* ll,Token* t,Function* f){
     }
 }
 
-RexLang RexLang_New(IRVM vm,char* libpath,char* genpath,char* src,char* output) {
+RexLang RexLang_New(IRVM vm,char* libpath,char* genpath,char* linker,char* src,char* output) {
     RexLang ll;
     ll.ev = Compiler_New(
         KeywordMap_Make((KeywordRP[]){
@@ -1502,6 +1542,7 @@ RexLang RexLang_New(IRVM vm,char* libpath,char* genpath,char* src,char* output) 
             KeywordRP_New("else",TOKEN_REXLANG_ELSE),
             KeywordRP_New("while",TOKEN_REXLANG_WHILE),
             KeywordRP_New("for",TOKEN_REXLANG_FOR),
+            KeywordRP_New("pragma",TOKEN_REXLANG_PRAGMA),
             KeywordRP_New("import",TOKEN_REXLANG_IMPORT),
             KeywordRP_New("const",TOKEN_REXLANG_CONST),
             KeywordRP_New("struct",TOKEN_REXLANG_STRUCT),
@@ -1770,7 +1811,7 @@ RexLang RexLang_New(IRVM vm,char* libpath,char* genpath,char* src,char* output) 
         ),
         Scope_Make(
             (StdConstType[]){
-                StdConstType_New(TOKEN_NUMBER,I64_TYPE),
+                StdConstType_New(TOKEN_NUMBER,vm.arch_bytes == 4U ? I32_TYPE : I64_TYPE),
                 StdConstType_New(TOKEN_FLOAT,F64_TYPE),
                 StdConstType_New(TOKEN_BOOL,BOOL_TYPE),
                 StdConstType_New(TOKEN_CONSTSTRING_DOUBLE,STR_TYPE),
@@ -1832,6 +1873,7 @@ RexLang RexLang_New(IRVM vm,char* libpath,char* genpath,char* src,char* output) 
             KeywordExecuter_New(TOKEN_REXLANG_FOR,         (void*)RexLang_PP_for),
             KeywordExecuter_New(TOKEN_CURLY_BRACES_L,      (void*)RexLang_PP_Curly_L),
             KeywordExecuter_New(TOKEN_CURLY_BRACES_R,      (void*)RexLang_PP_Curly_R),
+            KeywordExecuter_New(TOKEN_REXLANG_PRAGMA,      (void*)RexLang_Pragma),
             KeywordExecuter_New(TOKEN_REXLANG_IMPORT,      (void*)RexLang_Import),
             KeywordExecuter_New(TOKEN_REXLANG_DEFINE,      (void*)RexLang_Define),
             KEYWORDEXECUTER_END
@@ -1871,6 +1913,7 @@ RexLang RexLang_New(IRVM vm,char* libpath,char* genpath,char* src,char* output) 
     );
 
     ll.vm = vm;
+    ll.linker = Vec_CStr_New();
     ll.return_ssas = Vec_CStr_New();
     ll.ssas = 0;
     ll.logic = TOKEN_NONE;
@@ -1880,6 +1923,7 @@ RexLang RexLang_New(IRVM vm,char* libpath,char* genpath,char* src,char* output) 
     ll.output = CStr_Cpy(output);
     ll.libpath = CStr_Cpy(libpath);
     ll.genpath = CStr_Cpy(genpath);
+    ll.linker_path = CStr_Cpy(linker);
 
     ll.filesstack = CVector_New(sizeof(CStr),(void*)CStr_Free,NULL,(void*)CStr_PCmp,(void*)CStr_print);
     ll.filesinc = CVector_New(sizeof(CStr),(void*)CStr_Free,NULL,(void*)CStr_PCmp,(void*)CStr_print);
@@ -1938,6 +1982,41 @@ void RexLang_Build(RexLang* ll) {
         printf(ANSI_FG_WHITE "[RexLang]: Build -> " ANSI_FG_RED "Aborted because of Errors!" ANSI_FG_WHITE "\n");
     }
 }
+void RexLang_ExportLinker(RexLang* ll) {
+    printf(ANSI_FG_WHITE "[RexLang]: Exporting content of linker...\n" ANSI_FG_GRAY);
+    
+    String buffer = String_New();
+
+    for(int i = 0;i<ll->linker.size;i++){
+        CStr path = *(CStr*)Vector_Get(&ll->linker,i);
+
+        if(path && path[0] == '-'){
+            printf("  (arg) %s\n",path);
+        }else{
+            printf("  (path) %s\n",path ? path : "(null)");
+        }
+
+        if(path){
+            String_Append(&buffer,path);
+            String_AppendChar(&buffer,'\n');
+        }else{
+            Compiler_ErrorHandler(&ll->ev,"ExportLinker: linker entry is null!");
+        }
+    }
+
+    if(!ll->linker_path)
+        Compiler_ErrorHandler(&ll->ev,"ExportLinker: path for linker invalid \"%s\"!",ll->linker_path);
+
+    if(!ll->ev.error){
+        Files_WriteT(ll->linker_path,buffer.Memory,buffer.size);
+        printf(ANSI_FG_WHITE "[RexLang]: ExportLinker -> " ANSI_FG_GREEN "successful!" ANSI_FG_WHITE "\n");
+    }else{
+        Compiler_FlushLogs(&ll->ev);
+        printf(ANSI_FG_WHITE "[RexLang]: ExportLinker -> " ANSI_FG_RED "Aborted because of Errors!" ANSI_FG_WHITE "\n");
+    }
+
+    String_Free(&buffer);
+}
 void RexLang_SaveIRVM(RexLang* ll) {
     if(!ll->ev.error){
         printf(ANSI_FG_WHITE "[RexLang]: SaveIRVM -> " ANSI_FG_GREEN "Writing to " ANSI_FG_GRAY "'%s' ..." ANSI_FG_WHITE "\n",ll->output);
@@ -1951,11 +2030,14 @@ void RexLang_Free(RexLang* ll) {
     IRVM_Free(&ll->vm);
     Compiler_Free(&ll->ev);
 
+    Vec_CStr_Free(&ll->linker);
     Vec_CStr_Free(&ll->return_ssas);
+
     CStr_Free(&ll->libpath);
     CStr_Free(&ll->genpath);
     CStr_Free(&ll->src);
     CStr_Free(&ll->output);
+    CStr_Free(&ll->linker_path);
 
     CVector_Free(&ll->filesstack);
     CVector_Free(&ll->filesinc);
@@ -1964,7 +2046,7 @@ void RexLang_Free(RexLang* ll) {
 }
 void RexLang_Print(RexLang* ll) {
     printf("------------- RexLang -------------\n");
-    printf("lib: %s, gen: %s, src: %s, output: %s\n",ll->libpath,ll->genpath,ll->src,ll->output);
+    printf("lib: %s, gen: %s, link: %s, src: %s, output: %s\n",ll->libpath,ll->genpath,ll->linker_path,ll->src,ll->output);
     CVector_Print(&ll->filesinc);
     CVector_Print(&ll->defines);
     Compiler_Print(&ll->ev);

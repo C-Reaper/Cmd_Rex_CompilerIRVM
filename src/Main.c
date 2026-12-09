@@ -1,6 +1,7 @@
 #include "../src/RexLang.h"
-//#include "/home/codeleaded/System/Static/Library/IRVM_Exe.h"
 #include "/home/codeleaded/System/Static/Library/IRVM_Comp.h"
+//#include "/home/codeleaded/System/Static/Library/IRVM_Exe.h"
+
 #include <stdio.h>
 #include <string.h>
 
@@ -8,23 +9,28 @@
 #define PATH_IRVM       "./asm/Main.iralx"
 #define PATH_OPT_IRVM   "./asm/Opt.iralx"
 #define PATH_ASM        "./asm/Output.asm"
+#define PATH_LINKER     "./build/linker.rsp"
 
 int main(int argc,char** argv){
     char* arch = argc > 1 ? argv[1] : "x64";
     char* os = argc > 2 ? argv[2] : "Linux";
     
-    if(argc > 3){
+    if(argc > 3
+        || (strcmp(arch,"x86") != 0 && strcmp(arch,"x64") != 0)
+        || (strcmp(os,"Linux") != 0 && strcmp(os,"Win") != 0)){
         fprintf(stderr,"Usage: %s [x86|x64] [Linux|Win]\n",argv[0]);
         return 2;
     }
     
     CStr path_os = CStr_Format("./lib/%s/%s",arch,os);
-    CStr path_generic = CStr_Format("./lib/%s/generic",arch,os);
-    RexLang ll = RexLang_New(IRVM_New(IRVM_ARCH_64),path_os,path_generic,PATH_SRC,PATH_IRVM);
+    CStr path_generic = CStr_Format("./lib/%s/generic",arch);
+    uint32_t arch_bytes = strcmp(arch,"x86") == 0 ? IRVM_ARCH_32 : IRVM_ARCH_64;
+    RexLang ll = RexLang_New(IRVM_New(arch_bytes),path_os,path_generic,PATH_LINKER,PATH_SRC,PATH_IRVM);
     CStr_Free(&path_os);
     CStr_Free(&path_generic);
 
     RexLang_Build(&ll);
+    RexLang_ExportLinker(&ll);
     RexLang_SaveIRVM(&ll);
     int status = ll.ev.error ? 1 : 0;
     
@@ -60,12 +66,9 @@ int main(int argc,char** argv){
         
         IRVM_Comp exe = IRVM_Comp_New(vm,PATH_ASM);
         IRVM_Comp_Build(&exe);
-        if(!exe.state){
-            IRVM_Comp_CreateOutput(&exe);
-        }
-        if(exe.state){
-            status = 1;
-        }
+        IRVM_Comp_CreateOutput(&exe);
+        
+        if(exe.state) status = 1;        
         IRVM_Comp_Free(&exe);
     }
 

@@ -1,6 +1,6 @@
 
 namespace ptr {
-    void set(void* ptr,i8 value,i32 size){
+    void set(void* ptr,i8 value,asize size){
         //i8* cptr = ptr;
         //i32 todo = size / 8 * 8;
         //i32 rest = size - todo;
@@ -18,11 +18,11 @@ namespace ptr {
         //}
 
         i8* cdst = ptr;
-        for i32 i = 0,i<size,i+=1 {
+        for asize i = 0,i<size,i+=1 {
             cdst[i] = value;
         }
     }
-    void cpy(void* dst,void* src,i32 size){
+    void cpy(void* dst,void* src,asize size){
         //i32 todo = (size / 8) * 8;
         //i32 rest = size - todo;
         //i32* dst64 = dst;
@@ -42,20 +42,20 @@ namespace ptr {
 
         i8* cdst = dst;
         i8* csrc = src;
-        for i32 i = 0,i<size,i+=1 {
+        for asize i = 0,i<size,i+=1 {
             cdst[i] = csrc[i];
         }
     }
-    void mov(void* dst,void* src,i32 size){
+    void mov(void* dst,void* src,asize size){
         i8* cdst = dst;
         i8* csrc = src;
         
-        i32 todo = size / 8 * 8;
-        i32 rest = size - todo;
+        asize todo = size / 8 * 8;
+        asize rest = size - todo;
         
         i32* dst64 = dst;
         i32* src64 = src;
-        i32 i = 0;
+        asize i = 0;
         for ,i<todo,i+=8 {
             *(dst64+i) = *(src64+i);
             *(src64+i) = 0;
@@ -65,16 +65,16 @@ namespace ptr {
             csrc[i] = 0;
         }
     }
-    void shl(void* dst,i32 count,i32 size){
+    void shl(void* dst,asize count,asize size){
         i8* cdst = dst;
         
-        i32 todo = size / 8 * 8;
-        i32 rest = size - todo;
+        asize todo = size / 8 * 8;
+        asize rest = size - todo;
         
         i8* src = (dst - count);
         i32* dst64 = src;
         i32* src64 = dst;
-        i32 i = 0;
+        asize i = 0;
         for ,i<todo,i+=8 {
             *(dst64+i) = *(src64+i);
         }
@@ -82,16 +82,16 @@ namespace ptr {
             cdst[i] = src[i];
         }
     }
-    void shr(void* dst,i32 count,i32 size){
+    void shr(void* dst,asize count,asize size){
         i8* cdst = dst;
         
-        i32 todo = size / 8 * 8;
-        i32 rest = size - todo;
+        asize todo = size / 8 * 8;
+        asize rest = size - todo;
         
         i8* src = (dst + count);
         i32* dst64 = src;
         i32* src64 = dst;
-        i32 i = size-1;
+        asize i = size-1;
         for ,i>todo,i-=1 {
             cdst[i] = src[i];
         }

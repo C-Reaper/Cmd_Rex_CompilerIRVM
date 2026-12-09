@@ -30,15 +30,15 @@ define STDOUT       1;
 define STDERR       2;
 
 namespace io {
-    void input(i8* cstr,i32 len){
+    void input(i8* cstr,asize len){
         sys::read(0,cstr,len);
     }
     void print(i8* cstr){
-        i32 len = cstr::len(cstr);
+        asize len = cstr::len(cstr);
         sys::write(1,cstr,len);
     }
     void error(i8* cstr){
-        i32 len = cstr::len(cstr);
+        asize len = cstr::len(cstr);
         sys::write(2,cstr,len);
     }
     
@@ -50,14 +50,14 @@ namespace io {
         i8[24] str;
         ptr::set(str,0,24);
         parse::int::get(str,a);
-        i32 len = cstr::len(str);
+        asize len = cstr::len(str);
         sys::write(1,str,len);
     }
     void print_uint(u32 a){
         i8[24] str;
         ptr::set(str,0,24);
         parse::uint::get(str,a);
-        i32 len = cstr::len(str);
+        asize len = cstr::len(str);
         sys::write(1,str,len);
     }
     /*
@@ -65,7 +65,7 @@ namespace io {
         i8[24] str;
         ptr::set(str,0,24);
         parse::float::get(str,a,6);
-        i32 len = cstr::len(str);
+        asize len = cstr::len(str);
         sys::write(1,str,len);
     }
     */
@@ -73,7 +73,7 @@ namespace io {
         i8[24] str;
         ptr::set(str,0,24);
         parse::hex::get(str,a);
-        i32 len = cstr::len(str);
+        asize len = cstr::len(str);
         sys::write(1,str,len);
     }
 }

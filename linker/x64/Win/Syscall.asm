@@ -1,12 +1,9 @@
 ;
-; Entry Program for IRVM Code
+; Syscall Wrapper Program for IRVM Code
 ; Owner: Codeleaded
 ;
 
 bits 64
-
-extern f.main
-global main
 
 global f.stdout
 global f.stderr
@@ -133,16 +130,4 @@ f.stdin:
     mov rax, gs:[0x60]
     mov rax, [rax + 0x20]
     mov rbx, [rax + 0x20]
-    ret
-
-main:
-    push rbp
-    mov rbp, rsp
-    sub rsp, 0x30
-    mov [rbp - 8], rbx
-    call f.main
-    mov eax, ebx
-    mov rbx, [rbp - 8]
-    mov rsp, rbp
-    pop rbp
     ret

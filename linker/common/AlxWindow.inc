@@ -1,3 +1,4 @@
+/* Shared implementation included only by supported platform wrappers. */
 #include <stdint.h>
 
 #if defined(_WIN32)
@@ -10,6 +11,10 @@
 
 #include "Rect.h"
 #include "Circle.h"
+
+uint32_t AlxWindow_Sizeof(void){
+    return (uint32_t)sizeof(AlxWindow);
+}
 
 void AlxWindow_InitRex(
     AlxWindow* w,

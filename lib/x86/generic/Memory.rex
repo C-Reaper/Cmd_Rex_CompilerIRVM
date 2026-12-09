@@ -5,18 +5,18 @@ import Parser;
 
 namespace mem {
     struct Header[
-        pub u32 length,
+        pub asize length,
         pub u32 flags
     ];
 
     struct Allocator[
         void* memory,
-        u32 length,
+        asize length,
         u32 flags
     ];
 
     impl Allocator{
-        pub void init(Allocator* self,void* block,u32 size){
+        pub void init(Allocator* self,void* block,asize size){
             if block == null {
                 self->memory = sys::alloc(size);
                 self->flags = 0;
@@ -46,27 +46,25 @@ namespace mem {
             alloc.init(null,10000);
             return alloc;
         }
-        pub Allocator make(u32 size){
+        pub Allocator make(asize size){
             Allocator alloc;
             alloc.init(null,size);
             return alloc;
         }
-        pub Allocator by(void* block,u32 size){
+        pub Allocator by(void* block,asize size){
             Allocator alloc;
             alloc.init(block,size);
             return alloc;
         }
 
-        pub void* alloc(Allocator* self,u32 size){
+        pub void* alloc(Allocator* self,asize size){
             void* addr = null;
             Header* first = self->memory;
             
-            while true {
-                if first+8+size > self->memory+self->length {
-                    return null;
-                }elif first->flags==0 && first->length>=size {
-                    u32 rem = first->length - size;
-                    u32 rsize = size;
+            while first+8+size <= self->memory+self->length {
+                if first->flags==0 && first->length>=size {
+                    asize rem = first->length - size;
+                    asize rsize = size;
                     
                     if rem<=8 {
                         rsize = first->length;
@@ -84,10 +82,10 @@ namespace mem {
 
                     return addr;
                 }else{
-                    first = first + 8 + (u32)first->length;
+                    first = first + 8 + (asize)first->length;
                 }
             }
-            return addr;
+            return null;
         }
         pub void free(Allocator* self,void* addr){
             if self == null || addr == null {
@@ -100,13 +98,13 @@ namespace mem {
             Header* prev = null;
             Header* first = self->memory;
             
-            while true {
-                if first + 8 + (u32)first->length > self->memory+self->length {
+            while first + 8 <= self->memory+self->length {
+                if first + 8 + (asize)first->length > self->memory+self->length {
                     return;
-                }elif addr >= first && addr < first + 8 + (u32)first->length {
+                }elif addr >= first && addr < first + 8 + (asize)first->length {
                     first->flags = 0;
                     
-                    Header* next = first + 8 + (u32)first->length;
+                    Header* next = first + 8 + (asize)first->length;
                     if next<=self->memory + self->length {
                         if next->flags==0 {
                             first->length += 8 + next->length;
@@ -121,39 +119,39 @@ namespace mem {
                     return;
                 }else{
                     prev = first;
-                    first = first + 8 + (u32)first->length;
+                    first = first + 8 + (asize)first->length;
                 }
             }
         }
         
-        pub void* realloc(Allocator* self,void* addr,u32 size){
+        pub void* realloc(Allocator* self,void* addr,asize size){
             if addr<self->memory || addr>self->memory+self->length {
                 return null;
             }
             
             Header* first = self->memory;
             
-            while true {
-                if first + 8 + (u32)first->length > self->memory+self->length {
+            while first + 8 <= self->memory+self->length {
+                if first + 8 + (asize)first->length > self->memory+self->length {
                     return null;
                 }elif addr >= first && addr < first+8+first->length {
-                    Header* next = first + 8 + (u32)first->length;
+                    Header* next = first + 8 + (asize)first->length;
                     
                     if first->length>size {
-                        u32 diff = (u32)first->length - size - 8;
+                        asize diff = (asize)first->length - size - 8;
                         if diff>0 {
                             first->length = size;
-                            Header* renext = first + 8 + (u32)first->length;
+                            Header* renext = first + 8 + (asize)first->length;
                             renext->flags = 0;
                             renext->length = diff;
                         }
                         return addr;
                     }elif next->flags==0 {
                         if first->length + 8 + next->length>size {
-                            u32 diff = (u32)first->length + (u32)next->length - size;// + 8 & - 8 => 0
+                            asize diff = (asize)first->length + (asize)next->length - size;// + 8 & - 8 => 0
                             if diff>0 {
                                 first->length = size;
-                                Header* renext = first + 8 + (u32)first->length;
+                                Header* renext = first + 8 + (asize)first->length;
                                 renext->flags = 0;
                                 renext->length = diff;
                             }else{
@@ -168,12 +166,12 @@ namespace mem {
                     self->free(addr);
                     return newptr;
                 }else{
-                    first = first + 8 + (u32)first->length;
+                    first = first + 8 + (asize)first->length;
                 }
             }
-            return addr;
+            return null;
         }
-        pub void* calloc(Allocator* self,u32 count,u32 elementsize){
+        pub void* calloc(Allocator* self,asize count,asize elementsize){
             void* addr = self->alloc(count * elementsize);
             ptr::set(addr,0,count * elementsize);
             return addr;
@@ -186,7 +184,7 @@ namespace mem {
             
             ptr::set(cstr,32,128);
             ptr::cpy(cstr,"| Memory:",9);
-            parse::hex::get(cstr + 10,(u32)self->memory);
+            parse::hex::get(cstr + 10,(asize)self->memory);
             
             cstr[53] = '|';
             ptr::cpy(cstr+125,"\n",2);
@@ -206,7 +204,7 @@ namespace mem {
                 ptr::set(cstr,32,128);
                 ptr::cpy(cstr,"| Block:",8);
                 
-                parse::hex::get(cstr+9,(u32)first);
+                parse::hex::get(cstr+9,(asize)first);
                 parse::uint::get(cstr+28,(u32)first->length);
                 parse::hex::get(cstr+45,(u32)first->flags);
                 
@@ -214,7 +212,7 @@ namespace mem {
                 ptr::cpy(cstr+125,"\n",2);
                 io::print(cstr);
             
-                first = first + 8 + (u32)first->length;
+                first = first + 8 + (asize)first->length;
             }
 
             io::print("------------------------------------------------------\n");

@@ -1,3 +1,9 @@
+pragma link "./build/Syscall.o";
+pragma link "-lkernel32";
+pragma link "-lntdll";
+pragma link "-luser32";
+pragma link "-lm";
+
 struct LARGE_INTEGER [
     pub i64 QuadPart
 ];

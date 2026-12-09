@@ -50,6 +50,8 @@ typedef struct RexLang {
     char* genpath;
     char* src;
     char* output;
+    char* linker_path;
+    Vec_CStr linker;
     Vec_CStr return_ssas;
     unsigned int ssas;
     TT_Type logic;
@@ -340,13 +342,16 @@ char RexLang_CompressStackType(TokenMap* tm,int start){
     return 0;
 }
 
+CStr RexLang_DefaultIntegerType(const RexLang* ll){
+    return ll->vm.arch_bytes == 4U ? I32_TYPE : I64_TYPE;
+}
 CStr RexLang_VariableType(RexLang* ll,Token* a){
     if(a->tt==TOKEN_STRING){
         Variable* v_a = Scope_FindVariable(&ll->ev.sc,a->str);
         if(v_a) return RexLang_TypeOfDref(v_a->typename);
     }
     if(a->tt==TOKEN_BOOL)               return CStr_Cpy(BOOL_TYPE);
-    if(a->tt==TOKEN_NUMBER)             return CStr_Cpy(I64_TYPE);
+    if(a->tt==TOKEN_NUMBER)             return CStr_Cpy(RexLang_DefaultIntegerType(ll));
     if(a->tt==TOKEN_CONSTSTRING_DOUBLE) return CStr_Cpy(STR_TYPE);
     if(a->tt==TOKEN_CONSTSTRING_SINGLE) return CStr_Cpy(CHAR_TYPE);
     if(a->tt==TOKEN_FLOAT)              return CStr_Cpy(F64_TYPE);
@@ -365,7 +370,7 @@ CStr RexLang_TokenType(RexLang* ll,Token* a){
         if(v_a) return v_a->typename;
     }
     if(a->tt==TOKEN_BOOL)               return BOOL_TYPE;
-    if(a->tt==TOKEN_NUMBER)             return I64_TYPE;
+    if(a->tt==TOKEN_NUMBER)             return RexLang_DefaultIntegerType(ll);
     if(a->tt==TOKEN_CONSTSTRING_DOUBLE) return STR_TYPE;
     if(a->tt==TOKEN_CONSTSTRING_SINGLE) return CHAR_TYPE;
     if(a->tt==TOKEN_FLOAT)              return F64_TYPE;

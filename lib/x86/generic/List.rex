@@ -6,13 +6,13 @@ import Memory;
 namespace con {
     struct Node[
         pub void* data,
-        pub u32 size,
+        pub asize size,
         pub void* next
     ];
 
     struct List[
         Node* first,
-        u32 size,
+        asize size,
         mem::Allocator* alloc
     ];
 
@@ -25,7 +25,7 @@ namespace con {
         pub void clear(List* self){
             con::Node* n = self->first;
             
-            for u32 i = 0,i<self->size,i+=1 {
+            for asize i = 0,i<self->size,i+=1 {
                 self->alloc->free(n->data);
                 
                 con::Node* swap = n;
@@ -46,27 +46,27 @@ namespace con {
             return list;
         }
 
-        pub Node* find(List* self,u32 index){
-            if index < 0 || index >= self->size {
+        pub Node* find(List* self,asize index){
+            if index >= self->size {
                 return null;
             }
             
             con::Node* element = self->first;
-            for i32 i = index,i > 0,i -= 1 {
+            for asize i = index,i > 0,i -= 1 {
                 element = element->next;
             }
             return element;
         }
 
-        pub void* get(List* self,u32 i){
-            if i<0 || i>=self->size || self->size<=0 {
+        pub void* get(List* self,asize i){
+            if i>=self->size || self->size<=0 {
                 return null;
             }
             con::Node* element = self->find(i);
             return element->data;
         }
-        pub void set(List* self,u32 i,void* element,u32 elementsize){
-            if i>=0 && i<self->size {
+        pub void set(List* self,asize i,void* element,asize elementsize){
+            if i<self->size {
                 con::Node* n = self->find(i);
                 self->alloc->free(n->data);
                 
@@ -76,11 +76,11 @@ namespace con {
             }
         }
 
-        pub u32 size(List* self){
+        pub asize size(List* self){
             return self->size;
         }
         
-        pub void push(List* self,void* element,u32 elementsize){
+        pub void push(List* self,void* element,asize elementsize){
             con::Node* n = self->alloc->alloc(24);
             n->size = elementsize;
             n->data = self->alloc->alloc(elementsize);
@@ -111,7 +111,7 @@ namespace con {
             parse::uint::get(cstr+20,(u32)self->size);
             io::print(cstr);
 
-            for u32 i = 0,i<self->size,i+=1 {
+            for asize i = 0,i<self->size,i+=1 {
                 con::Node* element = self->find(i);
                 u32 visual = 0;
                 

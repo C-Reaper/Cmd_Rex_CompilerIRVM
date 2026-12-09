@@ -1,18 +1,15 @@
 ;
-; Entry Program for IRVM Code
+; Syscall Wrapper Program for IRVM Code
 ; Owner: Codeleaded
 ;
 
 bits 64
 
 global f.syscall
-global main
 
 global f.stdout
 global f.stderr
 global f.stdin
-
-extern f.main
 
 section .text
 
@@ -38,18 +35,6 @@ f.syscall:
 	xor r9,r9
 	syscall
 	mov rbx,rax
-	ret
-
-main:
-	push rbp
-	mov rbp,rsp
-	sub rsp,16
-	mov [rbp - 8],rbx
-	call f.main
-	mov eax,ebx
-	mov rbx,[rbp - 8]
-	mov rsp,rbp
-	pop rbp
 	ret
 
 section .note.GNU-stack noalloc noexec nowrite progbits

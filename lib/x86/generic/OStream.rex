@@ -5,8 +5,8 @@ import Memory;
 namespace ios {
     struct OStream[
         i32 file,
-        u32 size,
-        u32 memory_size,
+        asize size,
+        asize memory_size,
         i8* memory,
         pub mem::Allocator* alloc
     ];
@@ -49,21 +49,21 @@ namespace ios {
         //    sys::lseek(self->file,pos,SEEK_END);
         //}
 
-        pub i8 get(OStream* self,u32 i){
+        pub i8 get(OStream* self,asize i){
             if i>=self->size {
                 return 0;
             }
             return self->memory[i];
         }
-        pub void set_c(OStream* self,u32 i,i8* cstr,u32 count){
-            if cstr != null && i>=0 && i+count<=self->size {
+        pub void set_c(OStream* self,asize i,i8* cstr,asize count){
+            if cstr != null && i+count<=self->size {
                 ptr::cpy(self->memory + i,cstr,count);
             }
         }
-        pub void expand(OStream* self,u32 count){
-            u32 length = self->size + count;
+        pub void expand(OStream* self,asize count){
+            asize length = self->size + count;
             if length > self->memory_size {
-                u32 newsize = self->memory_size;
+                asize newsize = self->memory_size;
                 while length>newsize {
                     newsize *= 2;
                 }
@@ -75,8 +75,8 @@ namespace ios {
                 self->memory_size = newsize;
             }
         }
-        pub void shrink(OStream* self,u32 count){
-            u32 newsize = self->memory_size / 2;
+        pub void shrink(OStream* self,asize count){
+            asize newsize = self->memory_size / 2;
             if self->size <= newsize && newsize>5 {
                 void* block = self->alloc->alloc(newsize);
                 ptr::cpy(block,self->memory,self->size);
@@ -94,7 +94,7 @@ namespace ios {
             self->memory_size = 5;
         }
 
-        pub void push_c(OStream* self,i8* cstr,u32 count){
+        pub void push_c(OStream* self,i8* cstr,asize count){
             self->expand(count);
             self->size += count;
             self->set_c(self->size - count,cstr,count);
@@ -106,7 +106,7 @@ namespace ios {
             return self;
         }
         pub OStream* cstr(OStream* self,i8* ptr){
-            u32 len = cstr::len(ptr);
+            asize len = cstr::len(ptr);
             self->push_c(ptr,len);
             return self;
         }
@@ -114,7 +114,7 @@ namespace ios {
             i8[48] block;
             ptr::set(block,0,48);
             parse::uint::get(block,n);
-            u32 len = cstr::len(block);
+            asize len = cstr::len(block);
             self->push_c(block,len);
             return self;
         }
@@ -122,7 +122,7 @@ namespace ios {
             i8[48] block;
             ptr::set(block,0,48);
             parse::int::get(block,n);
-            u32 len = cstr::len(block);
+            asize len = cstr::len(block);
             self->push_c(block,len);
             return self;
         }
@@ -130,7 +130,7 @@ namespace ios {
             i8[8] block;
             ptr::set(block,0,8);
             parse::boolean::get(block,b);
-            u32 len = cstr::len(block);
+            asize len = cstr::len(block);
             self->push_c(block,len);
             return self;
         }
@@ -138,7 +138,7 @@ namespace ios {
         //    i8[48] block;
         //    ptr::set(block,0,48);
         //    parse::float::get(block,n,postdigits);
-        //    u32 len = cstr::len(block);
+        //    asize len = cstr::len(block);
         //    self->push_c(block,len);
         //    return self;
         //}
@@ -147,7 +147,7 @@ namespace ios {
             i8[48] block;
             ptr::set(block,0,48);
             parse::hex::get(block,n);
-            u32 len = cstr::len(block);
+            asize len = cstr::len(block);
             self->push_c(block,len);
             return self;
         }
@@ -155,7 +155,7 @@ namespace ios {
             i8[48] block;
             ptr::set(block,0,48);
             parse::oct::get(block,n);
-            u32 len = cstr::len(block);
+            asize len = cstr::len(block);
             self->push_c(block,len);
             return self;
         }
@@ -163,7 +163,7 @@ namespace ios {
             i8[48] block;
             ptr::set(block,0,48);
             parse::bin::get(block,n);
-            u32 len = cstr::len(block);
+            asize len = cstr::len(block);
             self->push_c(block,len);
             return self;
         }
@@ -175,23 +175,23 @@ namespace ios {
             void* addr = n;
             void** ptr = &addr;
             
-            for i32 j = 0,j<8,j += 1 {
+            for asize j = 0,j<4,j += 1 {
                 u8 ch = *((u8*)(ptr+j));
                 *(block+j*2) = char::to::hex((u32)(ch & 0xF0) >> 8);
                 *(block+j*2+1) = char::to::hex(ch & 0xF);
             }
 
-            u32 len = cstr::len(block);
+            asize len = cstr::len(block);
             self->push_c(block,len);
             return self;
         }
-        pub OStream* mem(OStream* self,void* n,u32 bytes){
-            u32 count = bytes * 2;
+        pub OStream* mem(OStream* self,void* n,asize bytes){
+            asize count = bytes * 2;
             i8* block = self->alloc->alloc(count+1);
             
             ptr::set(block,0,count+1);
             
-            for i32 j = 0,j<bytes,j+=1 {
+            for asize j = 0,j<bytes,j+=1 {
                 u8 ch = *((u8*)(n+j));
                 *(block+j*2) = char::to::hex((u32)(ch & 0xF0) >> 8);
                 *(block+j*2+1) = char::to::hex(ch & 0xF);
@@ -203,7 +203,7 @@ namespace ios {
         }
         
         pub OStream* flush(OStream* self){
-            u32 size = self->size;
+            asize size = self->size;
             if size>0 {
                 sys::write(self->file,self->memory,size);
                 self->clear();
