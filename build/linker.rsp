@@ -1,3 +1,7 @@
 /home/codeleaded/Hecke/C/Cmd_Rex_CompilerIRVM/build/Program.o
 /home/codeleaded/Hecke/C/Cmd_Rex_CompilerIRVM/build/Entry.o
 /home/codeleaded/Hecke/C/Cmd_Rex_CompilerIRVM/build/Syscall.o
+-lkernel32
+-lntdll
+-luser32
+-lm

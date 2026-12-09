@@ -249,7 +249,10 @@ namespace mem {
             }
             void* addr = self->alloc(size);
             if addr != null {
-                ptr::set(addr,0,size);
+                i8* bytes = addr;
+                for u64 i = 0,i<size,i+=1 {
+                    bytes[i] = 0;
+                }
             }
             return addr;
         }

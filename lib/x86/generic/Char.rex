@@ -1,7 +1,13 @@
 
 namespace char {
     bool alpha(i8 ch){
-        return (ch>=65 && ch<91) || (ch>=97 && ch<123); 
+        if ch>=65 && ch<=90 {
+            return true;
+        }
+        if ch>=97 && ch<=122 {
+            return true;
+        }
+        return false;
     }
     bool num(i8 ch){
         return ch>=48 && ch<58; 

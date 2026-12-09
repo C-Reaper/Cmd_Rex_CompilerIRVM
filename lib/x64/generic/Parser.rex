@@ -57,17 +57,20 @@ namespace parse {
         u64 by(i8* cstr){
             i64 size = cstr::len(cstr);
             u64 out = 0;
-            
-            i64 startdigit = 0;
-            i64 digits = 0;
-        
-            i64 i = size-1;
-            while i>=0 {
+
+            for i64 i = 0,i<size,i+=1 {
                 i8 c = *(cstr+i);
                 if c>=48 && c<=57 {
-                    out += (c-48) * math::uint::pow(10,digits);
-                    digits+=1;
-                    i-=1;
+                    out = out * 10;
+                    if c==49 { out = out + 1; }
+                    elif c==50 { out = out + 2; }
+                    elif c==51 { out = out + 3; }
+                    elif c==52 { out = out + 4; }
+                    elif c==53 { out = out + 5; }
+                    elif c==54 { out = out + 6; }
+                    elif c==55 { out = out + 7; }
+                    elif c==56 { out = out + 8; }
+                    elif c==57 { out = out + 9; }
                 }else{
                     return 0;
                 }
@@ -80,18 +83,24 @@ namespace parse {
             }
             
             i64 size = cstr::len(cstr);
+            if size == 0 {
+                return false;
+            }
             u64 out = 0;
-            
-            i64 startdigit = 0;
-            i64 digits = 0;
-        
-            i64 i = size-1;
-            while i>=0 {
+
+            for i64 i = 0,i<size,i+=1 {
                 i8 c = *(cstr + i);
                 if c>=48 && c<=57 {
-                    out += (c-48) * math::uint::pow(10,digits);
-                    digits += 1;
-                    i -= 1;
+                    out = out * 10;
+                    if c==49 { out = out + 1; }
+                    elif c==50 { out = out + 2; }
+                    elif c==51 { out = out + 3; }
+                    elif c==52 { out = out + 4; }
+                    elif c==53 { out = out + 5; }
+                    elif c==54 { out = out + 6; }
+                    elif c==55 { out = out + 7; }
+                    elif c==56 { out = out + 8; }
+                    elif c==57 { out = out + 9; }
                 }else{
                     return false;
                 }
@@ -125,28 +134,35 @@ namespace parse {
         }
         i64 by(i8* cstr){
             i64 size = cstr::len(cstr);
-            i64 out = 0;
-            
-            i64 startdigit = 0;
-            i64 digits = 0;
-
             i64 sign = 0;
             if cstr[0]=='-' {
                 sign = 1;
             }
-        
-            i64 i = size-1;
-            while i>=sign {
+
+            if size <= sign {
+                return 0;
+            }
+
+            u64 magnitude = 0;
+            for i64 i = sign,i<size,i+=1 {
                 i8 c = *(cstr+i);
                 if c>=48 && c<=57 {
-                    out += (c-48) * math::uint::pow(10,digits);
-                    digits+=1;
-                    i-=1;
+                    magnitude = magnitude * 10;
+                    if c==49 { magnitude = magnitude + 1; }
+                    elif c==50 { magnitude = magnitude + 2; }
+                    elif c==51 { magnitude = magnitude + 3; }
+                    elif c==52 { magnitude = magnitude + 4; }
+                    elif c==53 { magnitude = magnitude + 5; }
+                    elif c==54 { magnitude = magnitude + 6; }
+                    elif c==55 { magnitude = magnitude + 7; }
+                    elif c==56 { magnitude = magnitude + 8; }
+                    elif c==57 { magnitude = magnitude + 9; }
                 }else{
                     return 0;
                 }
             }
-            if sign>0 {
+            i64 out = (i64)magnitude;
+            if sign > 0 {
                 out = -out;
             }
             return out;
@@ -157,28 +173,38 @@ namespace parse {
             }
             
             i64 size = cstr::len(cstr);
-            i64 out = 0;
-            
-            i64 startdigit = 0;
-            i64 digits = 0;
-
+            if size == 0 {
+                return false;
+            }
             i64 sign = 0;
             if cstr[0]=='-' {
                 sign = 1;
             }
-        
-            i64 i = size-1;
-            while i>=sign {
+
+            if size <= sign {
+                return false;
+            }
+
+            u64 magnitude = 0;
+            for i64 i = sign,i<size,i+=1 {
                 i8 c = *(cstr+i);
                 if c>=48 && c<=57 {
-                    out += (c-48) * math::uint::pow(10,digits);
-                    digits+=1;
-                    i-=1;
+                    magnitude = magnitude * 10;
+                    if c==49 { magnitude = magnitude + 1; }
+                    elif c==50 { magnitude = magnitude + 2; }
+                    elif c==51 { magnitude = magnitude + 3; }
+                    elif c==52 { magnitude = magnitude + 4; }
+                    elif c==53 { magnitude = magnitude + 5; }
+                    elif c==54 { magnitude = magnitude + 6; }
+                    elif c==55 { magnitude = magnitude + 7; }
+                    elif c==56 { magnitude = magnitude + 8; }
+                    elif c==57 { magnitude = magnitude + 9; }
                 }else{
                     return false;
                 }
             }
-            if sign>0 {
+            i64 out = (i64)magnitude;
+            if sign > 0 {
                 out = -out;
             }
             *ptr = out;
@@ -288,22 +314,18 @@ namespace parse {
             }
             
             i64 size = cstr::len(cstr);
+            if size <= 2 {
+                return 0;
+            }
             u64 out = 0;
-            
-            i64 startdigit = 0;
-            i64 digits = 0;
-        
-            i64 i = size-1;
-            while i>=2 {
+
+            for i64 i = 2,i<size,i+=1 {
                 i8 c = *(cstr+i);
-                i64 num = char::by::hex(c);
-                if num>=0 {
-                    out += num * math::uint::pow(16,digits);
-                    digits+=1;
-                    i-=1;
-                }else{
+                if (c<48 || c>57) && (c<65 || c>70) && (c<97 || c>102) {
                     return 0;
                 }
+                i64 num = char::by::hex(c);
+                out = out * 16 + (u64)num;
             }
             return out;
         }
@@ -316,22 +338,18 @@ namespace parse {
             }
             
             i64 size = cstr::len(cstr);
+            if size <= 2 {
+                return false;
+            }
             u64 out = 0;
-            
-            i64 startdigit = 0;
-            i64 digits = 0;
-        
-            i64 i = size-1;
-            while i>=2 {
+
+            for i64 i = 2,i<size,i+=1 {
                 i8 c = *(cstr+i);
-                i64 num = char::by::hex(c);
-                if num>=0 {
-                    out += num * math::uint::pow(16,digits);
-                    digits+=1;
-                    i-=1;
-                }else{
+                if (c<48 || c>57) && (c<65 || c>70) && (c<97 || c>102) {
                     return false;
                 }
+                i64 num = char::by::hex(c);
+                out = out * 16 + (u64)num;
             }
             *ptr = out;
             return true;
@@ -361,22 +379,18 @@ namespace parse {
             }
             
             i64 size = cstr::len(cstr);
+            if size <= 2 {
+                return 0;
+            }
             u64 out = 0;
-            
-            i64 startdigit = 0;
-            i64 digits = 0;
-        
-            i64 i = size-1;
-            while i>=2 {
+
+            for i64 i = 2,i<size,i+=1 {
                 i8 c = *(cstr+i);
-                i64 num = char::by::oct(c);
-                if num>=0 {
-                    out += num * math::uint::pow(8,digits);
-                    digits+=1;
-                    i-=1;
-                }else{
+                if c<48 || c>55 {
                     return 0;
                 }
+                i64 num = char::by::oct(c);
+                out = out * 8 + (u64)num;
             }
             return out;
         }
@@ -389,22 +403,18 @@ namespace parse {
             }
             
             i64 size = cstr::len(cstr);
+            if size <= 2 {
+                return false;
+            }
             u64 out = 0;
-            
-            i64 startdigit = 0;
-            i64 digits = 0;
-        
-            i64 i = size-1;
-            while i>=2 {
+
+            for i64 i = 2,i<size,i+=1 {
                 i8 c = *(cstr+i);
-                i64 num = char::by::oct(c);
-                if num>=0 {
-                    out += num * math::uint::pow(8,digits);
-                    digits+=1;
-                    i-=1;
-                }else{
+                if c<48 || c>55 {
                     return false;
                 }
+                i64 num = char::by::oct(c);
+                out = out * 8 + (u64)num;
             }
             *ptr = out;
             return true;
@@ -434,22 +444,18 @@ namespace parse {
             }
             
             i64 size = cstr::len(cstr);
+            if size <= 2 {
+                return 0;
+            }
             u64 out = 0;
-            
-            i64 startdigit = 0;
-            i64 digits = 0;
-        
-            i64 i = size-1;
-            while i>=2 {
+
+            for i64 i = 2,i<size,i+=1 {
                 i8 c = *(cstr+i);
-                i64 num = char::by::bin(c);
-                if num>=0 {
-                    out += num * math::uint::pow(2,digits);
-                    digits+=1;
-                    i-=1;
-                }else{
+                if c<48 || c>49 {
                     return 0;
                 }
+                i64 num = char::by::bin(c);
+                out = out * 2 + (u64)num;
             }
             return out;
         }
@@ -462,22 +468,18 @@ namespace parse {
             }
             
             i64 size = cstr::len(cstr);
+            if size <= 2 {
+                return false;
+            }
             u64 out = 0;
-            
-            i64 startdigit = 0;
-            i64 digits = 0;
-        
-            i64 i = size-1;
-            while i>=2 {
+
+            for i64 i = 2,i<size,i+=1 {
                 i8 c = *(cstr+i);
-                i64 num = char::by::bin(c);
-                if num>=0 {
-                    out += num * math::uint::pow(2,digits);
-                    digits+=1;
-                    i-=1;
-                }else{
+                if c<48 || c>49 {
                     return false;
                 }
+                i64 num = char::by::bin(c);
+                out = out * 2 + (u64)num;
             }
             *ptr = out;
             return true;

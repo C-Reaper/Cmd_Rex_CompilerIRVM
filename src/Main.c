@@ -14,18 +14,19 @@
 int main(int argc,char** argv){
     char* arch = argc > 1 ? argv[1] : "x64";
     char* os = argc > 2 ? argv[2] : "Linux";
+    char* path_src = argc > 3 ? argv[3] : PATH_SRC;
     
-    if(argc > 3
+    if(argc > 4
         || (strcmp(arch,"x86") != 0 && strcmp(arch,"x64") != 0)
         || (strcmp(os,"Linux") != 0 && strcmp(os,"Win") != 0)){
-        fprintf(stderr,"Usage: %s [x86|x64] [Linux|Win]\n",argv[0]);
+        fprintf(stderr,"Usage: %s [x86|x64] [Linux|Win] [source.rex]\n",argv[0]);
         return 2;
     }
     
     CStr path_os = CStr_Format("./lib/%s/%s",arch,os);
     CStr path_generic = CStr_Format("./lib/%s/generic",arch);
     uint32_t arch_bytes = strcmp(arch,"x86") == 0 ? IRVM_ARCH_32 : IRVM_ARCH_64;
-    RexLang ll = RexLang_New(IRVM_New(arch_bytes),path_os,path_generic,PATH_LINKER,PATH_SRC,PATH_IRVM);
+    RexLang ll = RexLang_New(IRVM_New(arch_bytes),path_os,path_generic,PATH_LINKER,path_src,PATH_IRVM);
     CStr_Free(&path_os);
     CStr_Free(&path_generic);
 

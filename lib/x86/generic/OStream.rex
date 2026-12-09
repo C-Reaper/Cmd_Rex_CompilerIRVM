@@ -133,11 +133,11 @@ namespace ios {
             return self;
         }
         pub OStream* boolean(OStream* self,bool b){
-            i8[8] block;
-            ptr::set(block,0,8);
-            parse::boolean::get(block,b);
-            asize len = cstr::len(block);
-            self->push_c(block,len);
+            if b {
+                self->cstr("true");
+            }else{
+                self->cstr("false");
+            }
             return self;
         }
         //pub OStream* float(OStream* self,f64 n,u32 postdigits){
@@ -179,11 +179,11 @@ namespace ios {
             ptr::set(block,0,48);
             
             void* addr = n;
-            void** ptr = &addr;
+            u8* ptr = (u8*)&addr;
             
             for asize j = 0,j<4,j += 1 {
-                u8 ch = *((u8*)(ptr+j));
-                *(block+j*2) = char::to::hex((u32)(ch & 0xF0) >> 8);
+                u8 ch = ptr[j];
+                *(block+j*2) = char::to::hex((u32)(ch & 0xF0) >> 4);
                 *(block+j*2+1) = char::to::hex(ch & 0xF);
             }
 
@@ -199,7 +199,7 @@ namespace ios {
             
             for asize j = 0,j<bytes,j+=1 {
                 u8 ch = *((u8*)(n+j));
-                *(block+j*2) = char::to::hex((u32)(ch & 0xF0) >> 8);
+                *(block+j*2) = char::to::hex((u32)(ch & 0xF0) >> 4);
                 *(block+j*2+1) = char::to::hex(ch & 0xF);
             }
 

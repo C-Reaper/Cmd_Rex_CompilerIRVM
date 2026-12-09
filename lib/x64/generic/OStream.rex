@@ -179,11 +179,11 @@ namespace ios {
             ptr::set(block,0,48);
             
             void* addr = n;
-            void** ptr = &addr;
+            u8* ptr = (u8*)&addr;
             
             for i32 j = 0,j<8,j += 1 {
-                u8 ch = *((u8*)(ptr+j));
-                *(block+j*2) = char::to::hex((u64)(ch & 0xF0) >> 8);
+                u8 ch = ptr[j];
+                *(block+j*2) = char::to::hex((u64)(ch & 0xF0) >> 4);
                 *(block+j*2+1) = char::to::hex(ch & 0xF);
             }
 
@@ -199,7 +199,7 @@ namespace ios {
             
             for i32 j = 0,j<bytes,j+=1 {
                 u8 ch = *((u8*)(n+j));
-                *(block+j*2) = char::to::hex((u64)(ch & 0xF0) >> 8);
+                *(block+j*2) = char::to::hex((u64)(ch & 0xF0) >> 4);
                 *(block+j*2+1) = char::to::hex(ch & 0xF);
             }
 

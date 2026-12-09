@@ -17,6 +17,15 @@ namespace mem {
 
     impl Allocator{
         pub void init(Allocator* self,void* block,asize size){
+            if self == null || size < 8 {
+                if self != null {
+                    self->memory = null;
+                    self->length = 0;
+                    self->flags = 0;
+                }
+                return;
+            }
+
             if block == null {
                 self->memory = sys::alloc(size);
                 self->flags = 0;
@@ -26,6 +35,11 @@ namespace mem {
             }
 
             self->length = size;
+            if self->memory == null {
+                self->length = 0;
+                return;
+            }
+
             ptr::set(self->memory,0,size);
 
             Header* first = self->memory;
@@ -58,32 +72,41 @@ namespace mem {
         }
 
         pub void* alloc(Allocator* self,asize size){
-            void* addr = null;
+            if self == null || self->memory == null || size == 0 {
+                return null;
+            }
+
             Header* first = self->memory;
-            
-            while first+8+size <= self->memory+self->length {
-                if first->flags==0 && first->length>=size {
-                    asize rem = first->length - size;
-                    asize rsize = size;
-                    
-                    if rem<=8 {
-                        rsize = first->length;
-                    }
-                    
-                    first->flags = 1;
-                    first->length = rsize;
-                    addr = first + 8;
 
-                    Header* next = addr + rsize;
-                    if rem>8 && next+rem<=self->memory+self->length {
-                        next->length = rem - 8;
-                        next->flags = 0;
-                    }
-
-                    return addr;
-                }else{
-                    first = first + 8 + (asize)first->length;
+            void* end = self->memory + self->length;
+            while first < end {
+                if first + 8 > end {
+                    return null;
                 }
+
+                Header* next = first + 8 + (asize)first->length;
+                if next > end {
+                    return null;
+                }
+
+                if first->flags==0 && first->length>=size {
+                    asize remaining = first->length - size;
+                    asize used = size;
+                    if remaining <= 8 {
+                        used = first->length;
+                    }
+
+                    first->flags = 1;
+                    first->length = used;
+                    if remaining > 8 {
+                        Header* remainder = first + 8 + used;
+                        remainder->length = remaining - 8;
+                        remainder->flags = 0;
+                    }
+                    return first + 8;
+                }
+
+                first = next;
             }
             return null;
         }
@@ -91,27 +114,41 @@ namespace mem {
             if self == null || addr == null {
                 return;
             }
-            if addr<self->memory || addr>self->memory+self->length {
+            if self->memory == null {
+                return;
+            }
+
+            void* end = self->memory + self->length;
+            if addr<self->memory || addr>=end {
                 return;
             }
             
             Header* prev = null;
             Header* first = self->memory;
             
-            while first + 8 <= self->memory+self->length {
-                if first + 8 + (asize)first->length > self->memory+self->length {
+            while first < end {
+                if first + 8 > end {
                     return;
-                }elif addr >= first && addr < first + 8 + (asize)first->length {
+                }
+
+                Header* next = first + 8 + (asize)first->length;
+                if next > end {
+                    return;
+                }
+
+                if addr == first + 8 {
+                    if first->flags == 0 {
+                        return;
+                    }
                     first->flags = 0;
-                    
-                    Header* next = first + 8 + (asize)first->length;
-                    if next<=self->memory + self->length {
+
+                    if next + 8 <= end {
                         if next->flags==0 {
                             first->length += 8 + next->length;
                         }
                     }
 
-                    if prev>=self->memory {
+                    if prev != null {
                         if prev->flags==0 {
                             prev->length += 8 + first->length;
                         }
@@ -119,61 +156,102 @@ namespace mem {
                     return;
                 }else{
                     prev = first;
-                    first = first + 8 + (asize)first->length;
+                    first = next;
                 }
             }
         }
         
         pub void* realloc(Allocator* self,void* addr,asize size){
-            if addr<self->memory || addr>self->memory+self->length {
+            if self == null || self->memory == null {
+                return null;
+            }
+
+            if addr == null {
+                return self->alloc(size);
+            }
+            if size == 0 {
+                self->free(addr);
+                return null;
+            }
+
+            void* end = self->memory + self->length;
+            if addr < self->memory || addr >= end {
                 return null;
             }
             
             Header* first = self->memory;
             
-            while first + 8 <= self->memory+self->length {
-                if first + 8 + (asize)first->length > self->memory+self->length {
+            while first < end {
+                if first + 8 > end {
                     return null;
-                }elif addr >= first && addr < first+8+first->length {
-                    Header* next = first + 8 + (asize)first->length;
-                    
-                    if first->length>size {
-                        asize diff = (asize)first->length - size - 8;
-                        if diff>0 {
+                }
+
+                Header* next = first + 8 + (asize)first->length;
+                if next > end {
+                    return null;
+                }
+
+                if addr == first + 8 {
+                    if first->length >= size {
+                        asize remaining = first->length - size;
+                        if remaining > 8 {
                             first->length = size;
-                            Header* renext = first + 8 + (asize)first->length;
-                            renext->flags = 0;
-                            renext->length = diff;
+                            Header* remainder = first + 8 + size;
+                            remainder->flags = 0;
+                            remainder->length = remaining - 8;
+                            Header* after_remainder = remainder + 8 + (asize)remainder->length;
+                            if after_remainder + 8 <= end && after_remainder->flags == 0 {
+                                remainder->length += 8 + after_remainder->length;
+                            }
                         }
                         return addr;
-                    }elif next->flags==0 {
-                        if first->length + 8 + next->length>size {
-                            asize diff = (asize)first->length + (asize)next->length - size;// + 8 & - 8 => 0
-                            if diff>0 {
+                    }
+
+                    if next + 8 <= end && next->flags == 0 {
+                        asize available = first->length + 8 + next->length;
+                        if available >= size {
+                            asize remaining = available - size;
+                            if remaining > 8 {
                                 first->length = size;
-                                Header* renext = first + 8 + (asize)first->length;
-                                renext->flags = 0;
-                                renext->length = diff;
-                            }else{
-                                first->length += 8 + next->length;
+                                Header* remainder = first + 8 + size;
+                                remainder->flags = 0;
+                                remainder->length = remaining - 8;
+                                Header* after_remainder = remainder + 8 + (asize)remainder->length;
+                                if after_remainder + 8 <= end && after_remainder->flags == 0 {
+                                    remainder->length += 8 + after_remainder->length;
+                                }
+                            } else {
+                                first->length = available;
                             }
                             return addr;
                         }
                     }
 
                     void* newptr = self->alloc(size);
+                    if newptr == null {
+                        return null;
+                    }
                     ptr::cpy(newptr,addr,first->length);
                     self->free(addr);
                     return newptr;
                 }else{
-                    first = first + 8 + (asize)first->length;
+                    first = next;
                 }
             }
             return null;
         }
         pub void* calloc(Allocator* self,asize count,asize elementsize){
-            void* addr = self->alloc(count * elementsize);
-            ptr::set(addr,0,count * elementsize);
+            asize size = count * elementsize;
+            if count != 0 && size / count != elementsize {
+                return null;
+            }
+            void* addr = self->alloc(size);
+            if addr != null {
+                i8* bytes = addr;
+                for asize i = 0,i<size,i+=1 {
+                    bytes[i] = 0;
+                }
+            }
             return addr;
         }
 

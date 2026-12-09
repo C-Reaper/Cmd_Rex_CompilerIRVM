@@ -12,6 +12,9 @@ ALXWINDOW_INCLUDE ?= /home/codeleaded/System/Static/Library
 SRC_DIR = src
 BUILD_DIR = build
 CODE_DIR = code
+REX_SOURCE ?=
+REX_TEST_MODE ?= 0
+REX_TEST_STDIN = $(if $(filter 1,$(REX_TEST_MODE)),< ./code/tests/LibraryTests.stdin,)
 
 TARGET = $(BUILD_DIR)/Main
 
@@ -72,10 +75,10 @@ comp_86_Linux: TARGET_CC = $(CC)
 comp_86_Linux: TARGET_CFLAGS = -m32 -O0 -mavx2 -std=gnu17
 comp_86_Linux: all $(X86_LINUX_ASM_OBJS) $(X86_LINUX_C_OBJS)
 	mkdir -p ./build
-	./$(TARGET) x86 Linux
+	./$(TARGET) x86 Linux $(REX_SOURCE)
 	nasm -f elf32 -g -F dwarf ./asm/Output.asm -o ./build/Program.o
 	$(CC) -m32 -no-pie -nostartfiles @./build/linker.rsp -o ./build/Output
-	./build/Output; echo $$?
+	./build/Output $(REX_TEST_STDIN); status=$$?; echo $$status; if [ "$(REX_TEST_MODE)" = "1" ] && [ $$status -ne 0 ]; then exit $$status; fi
 
 comp_64_Linux: TARGET_ARCH = x64
 comp_64_Linux: TARGET_OS = Linux
@@ -85,10 +88,10 @@ comp_64_Linux: TARGET_CC = $(CC)
 comp_64_Linux: TARGET_CFLAGS = -O0 -mavx2 -std=gnu17
 comp_64_Linux: all $(X64_LINUX_ASM_OBJS) $(X64_LINUX_C_OBJS)
 	mkdir -p ./build
-	./$(TARGET) x64 Linux
+	./$(TARGET) x64 Linux $(REX_SOURCE)
 	$(NASM) -f elf64 -g -F dwarf ./asm/Output.asm -o ./build/Program.o
 	$(CC) -no-pie @./build/linker.rsp -o ./build/Output
-	./build/Output; echo $$?
+	./build/Output $(REX_TEST_STDIN); status=$$?; echo $$status; if [ "$(REX_TEST_MODE)" = "1" ] && [ $$status -ne 0 ]; then exit $$status; fi
 
 comp_86_Win: TARGET_ARCH = x86
 comp_86_Win: TARGET_OS = Win
@@ -98,10 +101,10 @@ comp_86_Win: TARGET_CC = i686-w64-mingw32-gcc
 comp_86_Win: TARGET_CFLAGS = -O0 -mavx2 -std=gnu17
 comp_86_Win: all $(X86_WIN_ASM_OBJS) $(X86_WIN_C_OBJS)
 	mkdir -p ./build
-	./$(TARGET) x86 Win
+	./$(TARGET) x86 Win $(REX_SOURCE)
 	nasm -f win32 -g -F cv8 ./asm/Output.asm -o ./build/Program.o
 	i686-w64-mingw32-gcc -nostartfiles -Wl,-e,_start -Wl,--subsystem,console @./build/linker.rsp -o ./build/Output.exe
-	wine ./build/Output.exe; echo $$?
+	wine ./build/Output.exe $(REX_TEST_STDIN); status=$$?; echo $$status; if [ "$(REX_TEST_MODE)" = "1" ] && [ $$status -ne 0 ]; then exit $$status; fi
 
 comp_64_Win: TARGET_ARCH = x64
 comp_64_Win: TARGET_OS = Win
@@ -111,10 +114,17 @@ comp_64_Win: TARGET_CC = $(WIN_CC)
 comp_64_Win: TARGET_CFLAGS = -O0 -mavx2 -std=gnu17
 comp_64_Win: all $(X64_WIN_ASM_OBJS) $(X64_WIN_C_OBJS)
 	mkdir -p ./build
-	./$(TARGET) x64 Win
+	./$(TARGET) x64 Win $(REX_SOURCE)
 	$(NASM) -f win64 -g -F cv8 ./asm/Output.asm -o ./build/Program.o
 	$(WIN_CC) -Wl,--subsystem,console @./build/linker.rsp -o ./build/Output.exe
-	wine ./build/Output.exe; echo $$?
+	wine ./build/Output.exe $(REX_TEST_STDIN); status=$$?; echo $$status; if [ "$(REX_TEST_MODE)" = "1" ] && [ $$status -ne 0 ]; then exit $$status; fi
+
+.PHONY: test_libraries
+test_libraries:
+	$(MAKE) -f Makefile.linux comp_86_Linux REX_SOURCE=./code/tests/LibraryTests.rex REX_TEST_MODE=1
+	$(MAKE) -f Makefile.linux comp_86_Win REX_SOURCE=./code/tests/LibraryTests.rex REX_TEST_MODE=1
+	$(MAKE) -f Makefile.linux comp_64_Linux REX_SOURCE=./code/tests/LibraryTests.rex REX_TEST_MODE=1
+	$(MAKE) -f Makefile.linux comp_64_Win REX_SOURCE=./code/tests/LibraryTests.rex REX_TEST_MODE=1
 
 do: clean all exe
 

@@ -1,0 +1,16 @@
+line-value
+123
+-45
+true
+0x2A
+0o52
+0b101010
+321
+-123
+false
+0xFF
+0o77
+0b1101
+buffer-text
+string-text
+Z
