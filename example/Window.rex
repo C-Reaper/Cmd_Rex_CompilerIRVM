@@ -1,4 +1,5 @@
 pragma link "./build/Program.o";
+pragma link "./build/Entry.o";
 
 import System;
 import Parser;

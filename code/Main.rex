@@ -19,9 +19,9 @@ global i32 main(){
     i8[40000] buffer;
     mem::Allocator alloc = mem::Allocator::by(buffer,40000);
 
-    ios::IStream cin = ios::IStream::new(&alloc,stdin());
-    asize input1 = cin.uint();
-    asize input2 = cin.uint();
+    ios::IStream cin = ios::IStream::new(&alloc,0);
+    u32 input1 = cin.uint();
+    u32 input2 = cin.uint();
     cin.delete();
 
     alloc.delete();
