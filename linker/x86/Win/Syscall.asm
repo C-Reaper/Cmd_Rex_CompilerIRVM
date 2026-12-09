@@ -5,9 +5,9 @@
 bits 32
 
 global f.syscall
-global f.stdin
-global f.stdout
-global f.stderr
+global f.sys.stdin
+global f.sys.stdout
+global f.sys.stderr
 
 extern _NtAllocateVirtualMemory@24
 extern _NtClose@4
@@ -49,19 +49,19 @@ section .text
 %endmacro
 
 ; REX arguments: number in esi, arg1 in edi, arg2 in ecx, remaining args on stack.
-f.stdin:
+f.sys.stdin:
     mov eax, fs:[0x30]
     mov eax, [eax + 0x10]
     mov ebx, [eax + 0x18]
     ret
 
-f.stdout:
+f.sys.stdout:
     mov eax, fs:[0x30]
     mov eax, [eax + 0x10]
     mov ebx, [eax + 0x1C]
     ret
 
-f.stderr:
+f.sys.stderr:
     mov eax, fs:[0x30]
     mov eax, [eax + 0x10]
     mov ebx, [eax + 0x20]

@@ -302,8 +302,10 @@ Boolean RexLang_Compress_function(RexLang* ll,TokenMap* tm){
             CStr realname = RexLang_FuncSpaceName(ll,tname->str);
             CStr_Set((char**)&tname->str,realname);
 
-            CallPosition cp = CallPosition_New(TOKEN_FUNCTIONDECL,ll->ev.iter);
-            Vector_Push(&ll->ev.cs,&cp);
+            if(it_ext < 0){
+                CallPosition cp = CallPosition_New(TOKEN_FUNCTIONDECL,ll->ev.iter);
+                Vector_Push(&ll->ev.cs,&cp);
+            }
 
             Function f = Function_MakeX(ll->ev.iter,it_pub >= 0,realname,ttype->str,(Member*)params.Memory);
             f.f_global = it_gbl >= 0;

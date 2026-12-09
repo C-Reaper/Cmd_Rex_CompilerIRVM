@@ -24,9 +24,9 @@ namespace ios {
         //}
         pub void delete(IStream* self){
             if self->file > 2 {
-                if self->file != (i64)stdin() {
-                    if self->file != (i64)stdout() {
-                        if self->file != (i64)stderr() {
+                if self->file != (i64)sys::stdin() {
+                    if self->file != (i64)sys::stdout() {
+                        if self->file != (i64)sys::stderr() {
                             sys::close(self->file);
                         }
                     }

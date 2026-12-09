@@ -5,9 +5,9 @@
 
 bits 64
 
-global f.stdout
-global f.stderr
-global f.stdin
+global f.sys.stdout
+global f.sys.stderr
+global f.sys.stdin
 
 ; Windows x64 function ABI adapter
 ; IRVM: RSI, RDI, R8, R9, R10, R11, stack
@@ -114,19 +114,19 @@ WIN_WRAPPER f.RtlUTF8ToUnicodeN, RtlUTF8ToUnicodeN, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0
 WIN_WRAPPER f.RtlDosPathNameToNtPathName_U, RtlDosPathNameToNtPathName_U, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
 WIN_WRAPPER f.RtlFreeUnicodeString, RtlFreeUnicodeString, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
 
-f.stdout:
+f.sys.stdout:
     mov rax, gs:[0x60]       ; PEB
     mov rax, [rax + 0x20]    ; ProcessParameters
     mov rbx, [rax + 0x28]    ; StandardOutput
     ret
 
-f.stderr:
+f.sys.stderr:
     mov rax, gs:[0x60]
     mov rax, [rax + 0x20]
     mov rbx, [rax + 0x30]
     ret
 
-f.stdin:
+f.sys.stdin:
     mov rax, gs:[0x60]
     mov rax, [rax + 0x20]
     mov rbx, [rax + 0x20]

@@ -114,11 +114,11 @@ extern i32 RtlUTF8ToUnicodeN(u16* a, u32 b, u32* c, i8* d, u32 e);
 extern i32 RtlDosPathNameToNtPathName_U(u16* a, UNICODE_STRING* b, u16** c, void* d);
 extern void RtlFreeUnicodeString(UNICODE_STRING* a);
 
-extern u64 stdin();
-extern u64 stdout();
-extern u64 stderr();
-
 namespace sys {
+    extern u64 stdin();
+    extern u64 stdout();
+    extern u64 stderr();
+
     u32 page_protection(u64 prot) {
         if prot & 4 {
             if prot & 2 { return 64; }

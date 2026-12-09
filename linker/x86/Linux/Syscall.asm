@@ -5,21 +5,21 @@
 bits 32
 
 global f.syscall
-global f.stdin
-global f.stdout
-global f.stderr
+global f.sys.stdin
+global f.sys.stdout
+global f.sys.stderr
 
 section .text
 
-f.stdin:
+f.sys.stdin:
     xor ebx, ebx
     ret
 
-f.stdout:
+f.sys.stdout:
     mov ebx, 1
     ret
 
-f.stderr:
+f.sys.stderr:
     mov ebx, 2
     ret
 

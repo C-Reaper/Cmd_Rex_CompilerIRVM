@@ -21,9 +21,9 @@ namespace ios {
         }
         pub void delete(OStream* self){
             if self->file > 2 {
-                if self->file != stdin() {
-                    if self->file != stdout() {
-                        if self->file != stderr() {
+                if self->file != sys::stdin() {
+                    if self->file != sys::stdout() {
+                        if self->file != sys::stderr() {
                             sys::close(self->file);
                         }
                     }

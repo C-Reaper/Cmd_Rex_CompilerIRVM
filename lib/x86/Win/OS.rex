@@ -4,6 +4,8 @@ extern u32 syscall(
     asize a6, asize a7, asize a8, asize a9, asize a10
 );
 
-extern asize stdin();
-extern asize stdout();
-extern asize stderr();
+namespace sys {
+    extern asize stdin();
+    extern asize stdout();
+    extern asize stderr();
+}

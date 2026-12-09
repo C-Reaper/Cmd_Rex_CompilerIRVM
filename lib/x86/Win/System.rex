@@ -10,10 +10,6 @@ extern u32 syscall(
     asize a6, asize a7, asize a8, asize a9, asize a10
 );
 
-extern asize stdin();
-extern asize stdout();
-extern asize stderr();
-
 define CURRENT_PROCESS              0xFFFFFFFF;
 define OBJ_CASE_INSENSITIVE         0x00000040;
 define GENERIC_READ                 0x80000000;
@@ -43,6 +39,10 @@ define PROT_EXEC                    4;
 define ProcessBasicInformation      0;
 
 namespace sys {
+    extern asize stdin();
+    extern asize stdout();
+    extern asize stderr();
+
     struct LARGE_INTEGER [
         pub u32 LowPart,
         pub i32 HighPart

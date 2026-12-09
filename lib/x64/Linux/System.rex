@@ -2,10 +2,6 @@ pragma link "./build/Syscall.o";
 
 extern u64 syscall(i64 a,i64 b,i64 c,i64 d,i64 e,i64 f);
 
-extern u64 stdin();
-extern u64 stdout();
-extern u64 stderr();
-
 define CLOCK_REALTIME           0;
 define CLOCK_MONOTONIC          1;
 define CLOCK_PROCESS_CPUTIME_ID 2;
@@ -45,6 +41,10 @@ define STDOUT                   1;
 define STDERR                   2;
 
 namespace sys {
+    extern u64 stdin();
+    extern u64 stdout();
+    extern u64 stderr();
+
     struct Timeval [
         pub u64 tv_sec,   // seconds
         pub u64 tv_usec   // micro-seconds (0–999999)

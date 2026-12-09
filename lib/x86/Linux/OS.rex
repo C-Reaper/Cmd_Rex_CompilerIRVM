@@ -1,10 +1,10 @@
 extern i32 syscall(i32 nr,asize a0,asize a1,asize a2,asize a3,asize a4,asize a5);
 
-extern asize stdin();
-extern asize stdout();
-extern asize stderr();
-
 namespace sys {
+    extern asize stdin();
+    extern asize stdout();
+    extern asize stderr();
+
     struct Timeval [
         pub asize tv_sec,   // seconds
         pub asize tv_usec   // micro-seconds (0–999999)

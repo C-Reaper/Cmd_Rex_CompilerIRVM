@@ -7,21 +7,21 @@ bits 64
 
 global f.syscall
 
-global f.stdout
-global f.stderr
-global f.stdin
+global f.sys.stdout
+global f.sys.stderr
+global f.sys.stdin
 
 section .text
 
-f.stdout:
+f.sys.stdout:
     mov rbx, 1
     ret
 
-f.stderr:
+f.sys.stderr:
     mov rbx, 2
     ret
 
-f.stdin:
+f.sys.stdin:
     mov rbx, 0
     ret
 

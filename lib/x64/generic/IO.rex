@@ -27,34 +27,34 @@ define SEEK_END     2;        // Datei Ende.
 
 namespace io {
     void input(i8* cstr,i64 len){
-        sys::read(stdin(),cstr,len);
+        sys::read(sys::stdin(),cstr,len);
     }
     void print(i8* cstr){
         i64 len = cstr::len(cstr);
-        sys::write(stdout(),cstr,len);
+        sys::write(sys::stdout(),cstr,len);
     }
     void error(i8* cstr){
         i64 len = cstr::len(cstr);
-        sys::write(stderr(),cstr,len);
+        sys::write(sys::stderr(),cstr,len);
     }
     
     void print_char(i8 ch){
         i8 ch_stack = ch;
-        sys::write(stdout(),&ch_stack,1);
+        sys::write(sys::stdout(),&ch_stack,1);
     }
     void print_int(i64 a){
         i8[24] str;
         ptr::set(str,0,24);
         parse::int::get(str,a);
         i64 len = cstr::len(str);
-        sys::write(stdout(),str,len);
+        sys::write(sys::stdout(),str,len);
     }
     void print_uint(u64 a){
         i8[24] str;
         ptr::set(str,0,24);
         parse::uint::get(str,a);
         i64 len = cstr::len(str);
-        sys::write(stdout(),str,len);
+        sys::write(sys::stdout(),str,len);
     }
     /*
     void print_float(f64 a){
@@ -70,6 +70,6 @@ namespace io {
         ptr::set(str,0,24);
         parse::hex::get(str,a);
         i64 len = cstr::len(str);
-        sys::write(stdout(),str,len);
+        sys::write(sys::stdout(),str,len);
     }
 }
