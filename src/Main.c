@@ -62,6 +62,7 @@ int main(int argc,char** argv){
             IRVM_OPTIMISATION_PR    |
             0
         ));
+        
         //IRVM_PrintFnInfo(&vm);
         IRVM_Save(&vm,PATH_OPT_IRVM);
         //IRVM_Free(&vm);

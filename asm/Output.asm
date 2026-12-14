@@ -66,7 +66,6 @@ f.cstr.len:
     jne l.2_WHILE2_0 
     jmp l.1_WHILE2_0 
     l.2_WHILE2_0 : 
-    mov r15 , r15 
     add r15 , 1 
     jmp l.0_WHILE2_0 
     l.1_WHILE2_0 : 
@@ -79,21 +78,15 @@ f.sys.read:
     push rbp 
     mov rbp , rsp 
     mov QWORD[rbp - 16] , rbx 
-    mov QWORD[rbp - 24] , rsi 
-    mov QWORD[rbp - 32] , rdi 
-    mov QWORD[rbp - 40] , r8 
+    mov r9 , r8 
+    mov r8 , rdi 
+    mov rdi , rsi 
     mov rsi , 0 
-    mov rdi , QWORD[rbp - 24] 
-    mov r8 , QWORD[rbp - 32] 
-    mov r9 , QWORD[rbp - 40] 
     mov r10 , 0 
     mov r11 , 0 
-    sub rsp , 40 
+    sub rsp , 16 
     call f.syscall 
-    add rsp , 40 
-    mov r8 , QWORD[rbp - 40] 
-    mov rdi , QWORD[rbp - 32] 
-    mov rsi , QWORD[rbp - 24] 
+    add rsp , 16 
     mov r15 , rbx 
     mov rbx , QWORD[rbp - 16] 
     mov rbx , r15 
@@ -104,17 +97,15 @@ f.sys.read:
 f.sys.close:
     push rbp 
     mov rbp , rsp 
-    mov QWORD[rbp - 16] , rsi 
+    mov rdi , rsi 
     mov rsi , 3 
-    mov rdi , QWORD[rbp - 16] 
     mov r8 , 0 
     mov r9 , 0 
     mov r10 , 0 
     mov r11 , 0 
-    sub rsp , 16 
+    sub rsp , 8 
     call f.syscall 
-    add rsp , 16 
-    mov rsi , QWORD[rbp - 16] 
+    add rsp , 8 
     mov r15 , rbx 
     mov rsp , rbp 
     pop rbp 
@@ -124,17 +115,15 @@ f.sys.alloc:
     push rbp 
     mov rbp , rsp 
     mov QWORD[rbp - 16] , rbx 
-    mov QWORD[rbp - 24] , rsi 
-    mov rsi , 9 
     mov rdi , 0 
-    mov r8 , QWORD[rbp - 24] 
+    mov r8 , rsi 
+    mov rsi , 9 
     mov r9 , 3 
     mov r10 , 34 
     mov r11 , -1 
-    sub rsp , 24 
+    sub rsp , 16 
     call f.syscall 
-    add rsp , 24 
-    mov rsi , QWORD[rbp - 24] 
+    add rsp , 16 
     mov r15 , rbx 
     mov rbx , QWORD[rbp - 16] 
     cmp r15 , 0 
@@ -156,19 +145,15 @@ f.sys.alloc:
 f.sys.free:
     push rbp 
     mov rbp , rsp 
-    mov QWORD[rbp - 16] , rsi 
-    mov QWORD[rbp - 24] , rdi 
+    mov r8 , rdi 
+    mov rdi , rsi 
     mov rsi , 11 
-    mov rdi , QWORD[rbp - 16] 
-    mov r8 , QWORD[rbp - 24] 
     mov r9 , 0 
     mov r10 , 0 
     mov r11 , 0 
-    sub rsp , 24 
+    sub rsp , 8 
     call f.syscall 
-    add rsp , 24 
-    mov rdi , QWORD[rbp - 24] 
-    mov rsi , QWORD[rbp - 16] 
+    add rsp , 8 
     mov r15 , rbx 
     mov rsp , rbp 
     pop rbp 
@@ -177,17 +162,15 @@ f.sys.free:
 f.sys.exit:
     push rbp 
     mov rbp , rsp 
-    mov QWORD[rbp - 16] , rsi 
+    mov rdi , rsi 
     mov rsi , 60 
-    mov rdi , QWORD[rbp - 16] 
     mov r8 , 0 
     mov r9 , 0 
     mov r10 , 0 
     mov r11 , 0 
-    sub rsp , 16 
+    sub rsp , 8 
     call f.syscall 
-    add rsp , 16 
-    mov rsi , QWORD[rbp - 16] 
+    add rsp , 8 
     mov r15 , rbx 
     mov rsp , rbp 
     pop rbp 
@@ -208,7 +191,6 @@ f.ptr.set:
     mov r14 , rsi 
     add r14 , r15 
     mov BYTE[r14] , dil 
-    mov r15 , r15 
     add r15 , 1 
     jmp l.0_FOR3_5 
     l.1_FOR3_5 : 
@@ -234,7 +216,6 @@ f.ptr.cpy:
     add r13 , r15 
     mov r12b , BYTE[r13] 
     mov BYTE[r14] , r12b 
-    mov r15 , r15 
     add r15 , 1 
     jmp l.0_FOR3_6 
     l.1_FOR3_6 : 
@@ -384,7 +365,6 @@ f.parse.uint.by:
     mov r12 , r13 
     jmp l.1_ELIF5_2_8 
     l.1_ELIF5_2_8 : 
-    mov r14 , r14 
     add r14 , 1 
     mov r15 , r12 
     jmp l.0_FOR3_13 
@@ -485,14 +465,12 @@ f.mem.Allocator.init:
     mov QWORD[rbp - 16] , rsi 
     mov QWORD[rbp - 24] , rdi 
     mov QWORD[rbp - 32] , r8 
-    mov QWORD[rbp - 40] , r15 
-    mov rsi , QWORD[rbp - 40] 
+    mov rsi , r15 
     mov dil , 0 
     mov r8 , QWORD[rbp - 32] 
-    sub rsp , 40 
+    sub rsp , 32 
     call f.ptr.set 
-    add rsp , 40 
-    mov r15 , QWORD[rbp - 40] 
+    add rsp , 32 
     mov r8 , QWORD[rbp - 32] 
     mov rdi , QWORD[rbp - 24] 
     mov rsi , QWORD[rbp - 16] 
@@ -529,19 +507,11 @@ f.mem.Allocator.delete:
     add r14 , 8 
     mov r13d , DWORD[r14] 
     mov QWORD[rbp - 16] , rsi 
-    mov DWORD[rbp - 20] , r13d 
-    mov QWORD[rbp - 28] , r14 
-    mov QWORD[rbp - 36] , r15 
-    mov rsi , QWORD[rbp - 36] 
-    xor rdx , rdx 
-    mov edx , DWORD[rbp - 20] 
-    mov rdi , rdx 
-    sub rsp , 36 
+    mov rsi , r15 
+    mov rdi , r13 
+    sub rsp , 16 
     call f.sys.free 
-    add rsp , 36 
-    mov r15 , QWORD[rbp - 36] 
-    mov r14 , QWORD[rbp - 28] 
-    mov r13d , DWORD[rbp - 20] 
+    add rsp , 16 
     mov rsi , QWORD[rbp - 16] 
     jmp l.1_IF2_62 
     l.1_IF2_62 : 
@@ -562,18 +532,14 @@ f.mem.Allocator.by:
     lea r15 , BYTE[rbp - 28] 
     mov QWORD[rbp - 36] , rbx 
     mov DWORD[rbp - 40] , ecx 
-    mov QWORD[rbp - 48] , rsi 
-    mov QWORD[rbp - 56] , rdi 
-    mov QWORD[rbp - 64] , r15 
-    mov rsi , QWORD[rbp - 64] 
-    mov rdi , QWORD[rbp - 48] 
-    mov r8 , QWORD[rbp - 56] 
-    sub rsp , 64 
-    call f.mem.Allocator.init 
-    add rsp , 64 
-    mov r15 , QWORD[rbp - 64] 
-    mov rdi , QWORD[rbp - 56] 
+    mov QWORD[rbp - 48] , r15 
+    mov r8 , rdi 
+    mov rdi , rsi 
     mov rsi , QWORD[rbp - 48] 
+    sub rsp , 48 
+    call f.mem.Allocator.init 
+    add rsp , 48 
+    mov r15 , QWORD[rbp - 48] 
     mov ecx , DWORD[rbp - 40] 
     mov rbx , QWORD[rbp - 36] 
     mov r14 , QWORD[r15] 
@@ -690,39 +656,33 @@ f.mem.Allocator.alloc:
     mov r12 , r8 
     jmp l.1_IF4_17 
     l.1_IF4_17 : 
-    mov QWORD[rbp - 17] , r14 
-    add QWORD[rbp - 17] , 4 
-    mov rdx , QWORD[rbp - 17] 
-    mov DWORD[rdx] , 1 
+    mov r9 , r14 
+    add r9 , 4 
+    mov DWORD[r9] , 1 
     mov DWORD[r14] , r13d 
     cmp r12 , 8 
-    seta BYTE[rbp - 18] 
-    cmp BYTE[rbp - 18] , 0 
+    seta r9b 
+    cmp r9b , 0 
     jne l.0_IF4_18 
     mov r11 , r14 
     jmp l.1_IF4_18 
     l.0_IF4_18 : 
-    mov QWORD[rbp - 26] , r14 
-    add QWORD[rbp - 26] , 8 
-    mov rax , QWORD[rbp - 26] 
-    mov QWORD[rbp - 34] , rax 
-    add QWORD[rbp - 34] , r13 
-    mov QWORD[rbp - 26] , r12 
-    sub QWORD[rbp - 26] , 8 
-    mov rdx , QWORD[rbp - 34] 
-    mov eax , DWORD[rbp - 26] 
-    mov DWORD[rdx] , eax 
-    mov rax , QWORD[rbp - 34] 
-    mov QWORD[rbp - 26] , rax 
-    add QWORD[rbp - 26] , 4 
-    mov rdx , QWORD[rbp - 26] 
-    mov DWORD[rdx] , 0 
+    mov r9 , r14 
+    add r9 , 8 
+    mov r8 , r9 
+    add r8 , r13 
+    mov r9 , r12 
+    sub r9 , 8 
+    mov DWORD[r8] , r9d 
+    mov r9 , r8 
+    add r9 , 4 
+    mov DWORD[r9] , 0 
     mov r11 , r14 
     jmp l.1_IF4_18 
     l.1_IF4_18 : 
-    mov QWORD[rbp - 42] , r11 
-    add QWORD[rbp - 42] , 8 
-    mov rbx , QWORD[rbp - 42] 
+    mov r9 , r11 
+    add r9 , 8 
+    mov rbx , r9 
     mov rsp , rbp 
     pop rbp 
     ret 
@@ -930,23 +890,13 @@ f.con.Vector.init:
     xor rdx , rdx 
     mul r8 
     mov r14 , rax 
-    mov QWORD[rbp - 16] , rsi 
-    mov QWORD[rbp - 24] , rdi 
-    mov QWORD[rbp - 32] , r8 
-    mov QWORD[rbp - 40] , r9 
-    mov QWORD[rbp - 48] , r14 
-    mov QWORD[rbp - 56] , r15 
-    mov rsi , QWORD[rbp - 24] 
-    mov rdi , QWORD[rbp - 48] 
-    sub rsp , 56 
+    mov QWORD[rbp - 16] , r15 
+    mov rsi , rdi 
+    mov rdi , r14 
+    sub rsp , 16 
     call f.mem.Allocator.alloc 
-    add rsp , 56 
-    mov r15 , QWORD[rbp - 56] 
-    mov r14 , QWORD[rbp - 48] 
-    mov r9 , QWORD[rbp - 40] 
-    mov r8 , QWORD[rbp - 32] 
-    mov rdi , QWORD[rbp - 24] 
-    mov rsi , QWORD[rbp - 16] 
+    add rsp , 16 
+    mov r15 , QWORD[rbp - 16] 
     mov r13 , rbx 
     mov QWORD[r15] , r13 
     mov rsp , rbp 
@@ -963,19 +913,15 @@ f.con.Vector.delete:
     add r13 , 32 
     mov r12 , QWORD[r13] 
     mov QWORD[rbp - 16] , rsi 
-    mov QWORD[rbp - 24] , r12 
-    mov QWORD[rbp - 32] , r13 
-    mov QWORD[rbp - 40] , r14 
-    mov QWORD[rbp - 48] , r15 
-    mov rsi , QWORD[rbp - 24] 
-    mov rdi , QWORD[rbp - 40] 
-    sub rsp , 48 
+    mov QWORD[rbp - 24] , r13 
+    mov QWORD[rbp - 32] , r15 
+    mov rsi , r12 
+    mov rdi , r14 
+    sub rsp , 32 
     call f.mem.Allocator.free 
-    add rsp , 48 
-    mov r15 , QWORD[rbp - 48] 
-    mov r14 , QWORD[rbp - 40] 
-    mov r13 , QWORD[rbp - 32] 
-    mov r12 , QWORD[rbp - 24] 
+    add rsp , 32 
+    mov r15 , QWORD[rbp - 32] 
+    mov r13 , QWORD[rbp - 24] 
     mov rsi , QWORD[rbp - 16] 
     mov QWORD[r13] , 0 
     mov QWORD[rsi] , 0 
@@ -997,17 +943,13 @@ f.con.Vector.new:
     mov QWORD[rbp - 16] , rax 
     mov QWORD[rbp - 80] , rbx 
     mov QWORD[rbp - 88] , rcx 
-    mov QWORD[rbp - 96] , rsi 
-    mov QWORD[rbp - 104] , rdi 
+    mov r8 , rdi 
+    mov rdi , rsi 
     mov rsi , QWORD[rbp - 16] 
-    mov rdi , QWORD[rbp - 96] 
-    mov r8 , QWORD[rbp - 104] 
     mov r9 , 5 
-    sub rsp , 104 
+    sub rsp , 88 
     call f.con.Vector.init 
-    add rsp , 104 
-    mov rdi , QWORD[rbp - 104] 
-    mov rsi , QWORD[rbp - 96] 
+    add rsp , 88 
     mov rcx , QWORD[rbp - 88] 
     mov rbx , QWORD[rbp - 80] 
     mov rdx , QWORD[rbp - 16] 
@@ -1083,18 +1025,12 @@ f.con.Vector.set_c:
     mov QWORD[rbp - 24] , rdi 
     mov QWORD[rbp - 32] , r8 
     mov QWORD[rbp - 40] , r9 
-    mov QWORD[rbp - 48] , r13 
-    mov QWORD[rbp - 56] , r14 
-    mov QWORD[rbp - 64] , r15 
-    mov rsi , QWORD[rbp - 64] 
+    mov rsi , r15 
     mov rdi , QWORD[rbp - 32] 
-    mov r8 , QWORD[rbp - 48] 
-    sub rsp , 64 
+    mov r8 , r13 
+    sub rsp , 40 
     call f.ptr.cpy 
-    add rsp , 64 
-    mov r15 , QWORD[rbp - 64] 
-    mov r14 , QWORD[rbp - 56] 
-    mov r13 , QWORD[rbp - 48] 
+    add rsp , 40 
     mov r9 , QWORD[rbp - 40] 
     mov r8 , QWORD[rbp - 32] 
     mov rdi , QWORD[rbp - 24] 
@@ -1133,105 +1069,76 @@ f.con.Vector.expand:
     jne l.2_WHILE3_38 
     jmp l.1_WHILE3_38 
     l.2_WHILE3_38 : 
-    mov r15 , r15 
     add r15 , r15 
     jmp l.0_WHILE3_38 
     l.1_WHILE3_38 : 
-    mov r13 , QWORD[rsi] 
-    mov r12 , rsi 
-    add r12 , 32 
-    mov r11 , QWORD[r12] 
+    mov r14 , QWORD[rsi] 
+    mov r13 , rsi 
+    add r13 , 32 
+    mov r12 , QWORD[r13] 
     mov rax , r15 
     xor rdx , rdx 
-    mul r13 
-    mov r10 , rax 
+    mul r14 
+    mov r11 , rax 
     mov QWORD[rbp - 16] , rsi 
-    mov QWORD[rbp - 24] , rdi 
-    mov QWORD[rbp - 32] , r10 
-    mov QWORD[rbp - 40] , r11 
-    mov QWORD[rbp - 48] , r12 
-    mov QWORD[rbp - 56] , r13 
-    mov QWORD[rbp - 64] , r14 
-    mov QWORD[rbp - 72] , r15 
-    mov rsi , QWORD[rbp - 40] 
-    mov rdi , QWORD[rbp - 32] 
-    sub rsp , 72 
+    mov QWORD[rbp - 24] , r13 
+    mov QWORD[rbp - 32] , r14 
+    mov QWORD[rbp - 40] , r15 
+    mov rsi , r12 
+    mov rdi , r11 
+    sub rsp , 40 
     call f.mem.Allocator.alloc 
-    add rsp , 72 
-    mov r15 , QWORD[rbp - 72] 
-    mov r14 , QWORD[rbp - 64] 
-    mov r13 , QWORD[rbp - 56] 
-    mov r12 , QWORD[rbp - 48] 
-    mov r11 , QWORD[rbp - 40] 
-    mov r10 , QWORD[rbp - 32] 
-    mov rdi , QWORD[rbp - 24] 
+    add rsp , 40 
+    mov r15 , QWORD[rbp - 40] 
+    mov r14 , QWORD[rbp - 32] 
+    mov r13 , QWORD[rbp - 24] 
     mov rsi , QWORD[rbp - 16] 
-    mov r9 , rbx 
-    mov r11 , rsi 
-    add r11 , 24 
-    mov r10 , QWORD[r11] 
-    mov r8 , rsi 
-    add r8 , 8 
-    mov rcx , QWORD[r8] 
-    mov rax , rcx 
+    mov r10 , rbx 
+    mov r12 , rsi 
+    add r12 , 24 
+    mov r11 , QWORD[r12] 
+    mov r9 , rsi 
+    add r9 , 8 
+    mov r8 , QWORD[r9] 
+    mov rax , r8 
     xor rdx , rdx 
-    mul r13 
-    mov r8 , rax 
-    mov QWORD[rbp - 16] , rcx 
-    mov QWORD[rbp - 24] , rsi 
-    mov QWORD[rbp - 32] , rdi 
-    mov QWORD[rbp - 40] , r8 
-    mov QWORD[rbp - 48] , r9 
-    mov QWORD[rbp - 56] , r10 
-    mov QWORD[rbp - 64] , r11 
-    mov QWORD[rbp - 72] , r12 
-    mov QWORD[rbp - 80] , r13 
-    mov QWORD[rbp - 88] , r14 
-    mov QWORD[rbp - 96] , r15 
-    mov rsi , QWORD[rbp - 48] 
-    mov rdi , QWORD[rbp - 56] 
-    mov r8 , QWORD[rbp - 40] 
-    sub rsp , 96 
-    call f.ptr.cpy 
-    add rsp , 96 
-    mov r15 , QWORD[rbp - 96] 
-    mov r14 , QWORD[rbp - 88] 
-    mov r13 , QWORD[rbp - 80] 
-    mov r12 , QWORD[rbp - 72] 
-    mov r11 , QWORD[rbp - 64] 
-    mov r10 , QWORD[rbp - 56] 
-    mov r9 , QWORD[rbp - 48] 
-    mov r8 , QWORD[rbp - 40] 
-    mov rdi , QWORD[rbp - 32] 
-    mov rsi , QWORD[rbp - 24] 
-    mov rcx , QWORD[rbp - 16] 
-    mov r13 , QWORD[r12] 
-    mov r12 , QWORD[r11] 
+    mul r14 
+    mov r9 , rax 
     mov QWORD[rbp - 16] , rsi 
-    mov QWORD[rbp - 24] , rdi 
-    mov QWORD[rbp - 32] , r9 
-    mov QWORD[rbp - 40] , r11 
-    mov QWORD[rbp - 48] , r12 
-    mov QWORD[rbp - 56] , r13 
-    mov QWORD[rbp - 64] , r14 
-    mov QWORD[rbp - 72] , r15 
-    mov rsi , QWORD[rbp - 56] 
-    mov rdi , QWORD[rbp - 48] 
-    sub rsp , 72 
-    call f.mem.Allocator.free 
-    add rsp , 72 
-    mov r15 , QWORD[rbp - 72] 
-    mov r14 , QWORD[rbp - 64] 
-    mov r13 , QWORD[rbp - 56] 
-    mov r12 , QWORD[rbp - 48] 
-    mov r11 , QWORD[rbp - 40] 
-    mov r9 , QWORD[rbp - 32] 
-    mov rdi , QWORD[rbp - 24] 
+    mov QWORD[rbp - 24] , r10 
+    mov QWORD[rbp - 32] , r12 
+    mov QWORD[rbp - 40] , r13 
+    mov QWORD[rbp - 48] , r15 
+    mov rsi , QWORD[rbp - 24] 
+    mov rdi , r11 
+    mov r8 , r9 
+    sub rsp , 48 
+    call f.ptr.cpy 
+    add rsp , 48 
+    mov r15 , QWORD[rbp - 48] 
+    mov r13 , QWORD[rbp - 40] 
+    mov r12 , QWORD[rbp - 32] 
+    mov r10 , QWORD[rbp - 24] 
     mov rsi , QWORD[rbp - 16] 
-    mov QWORD[r11] , r9 
-    mov r13 , rsi 
-    add r13 , 16 
-    mov QWORD[r13] , r15 
+    mov r14 , QWORD[r13] 
+    mov r13 , QWORD[r12] 
+    mov QWORD[rbp - 16] , rsi 
+    mov QWORD[rbp - 24] , r10 
+    mov QWORD[rbp - 32] , r12 
+    mov QWORD[rbp - 40] , r15 
+    mov rsi , r14 
+    mov rdi , r13 
+    sub rsp , 40 
+    call f.mem.Allocator.free 
+    add rsp , 40 
+    mov r15 , QWORD[rbp - 40] 
+    mov r12 , QWORD[rbp - 32] 
+    mov r10 , QWORD[rbp - 24] 
+    mov rsi , QWORD[rbp - 16] 
+    mov QWORD[r12] , r10 
+    mov r14 , rsi 
+    add r14 , 16 
+    mov QWORD[r14] , r15 
     jmp l.1_IF2_85 
     l.1_IF2_85 : 
     mov rsp , rbp 
@@ -1283,23 +1190,12 @@ f.con.Vector.push_c:
     mov r14 , QWORD[r15] 
     mov r15 , r14 
     sub r15 , r8 
-    mov QWORD[rbp - 16] , rsi 
-    mov QWORD[rbp - 24] , rdi 
-    mov QWORD[rbp - 32] , r8 
-    mov QWORD[rbp - 40] , r14 
-    mov QWORD[rbp - 48] , r15 
-    mov rsi , QWORD[rbp - 16] 
-    mov rdi , QWORD[rbp - 48] 
-    mov r8 , QWORD[rbp - 24] 
-    mov r9 , QWORD[rbp - 32] 
-    sub rsp , 48 
+    mov r9 , r8 
+    mov r8 , rdi 
+    mov rdi , r15 
+    sub rsp , 8 
     call f.con.Vector.set_c 
-    add rsp , 48 
-    mov r15 , QWORD[rbp - 48] 
-    mov r14 , QWORD[rbp - 40] 
-    mov r8 , QWORD[rbp - 32] 
-    mov rdi , QWORD[rbp - 24] 
-    mov rsi , QWORD[rbp - 16] 
+    add rsp , 8 
     mov rsp , rbp 
     pop rbp 
     ret 
@@ -1321,18 +1217,14 @@ f.ios.IStream.new:
     lea r15 , BYTE[rbp - 24] 
     mov QWORD[rbp - 32] , rbx 
     mov QWORD[rbp - 40] , rcx 
-    mov QWORD[rbp - 48] , rsi 
-    mov QWORD[rbp - 56] , rdi 
-    mov QWORD[rbp - 64] , r15 
-    mov rsi , QWORD[rbp - 64] 
-    mov rdi , QWORD[rbp - 48] 
-    mov r8 , QWORD[rbp - 56] 
-    sub rsp , 64 
-    call f.ios.IStream.init 
-    add rsp , 64 
-    mov r15 , QWORD[rbp - 64] 
-    mov rdi , QWORD[rbp - 56] 
+    mov QWORD[rbp - 48] , r15 
+    mov r8 , rdi 
+    mov rdi , rsi 
     mov rsi , QWORD[rbp - 48] 
+    sub rsp , 48 
+    call f.ios.IStream.init 
+    add rsp , 48 
+    mov r15 , QWORD[rbp - 48] 
     mov rcx , QWORD[rbp - 40] 
     mov rbx , QWORD[rbp - 32] 
     mov r14 , QWORD[r15] 
@@ -1356,11 +1248,9 @@ f.ios.IStream.delete:
     jmp l.1_IF2_98 
     l.0_IF2_98 : 
     mov QWORD[rbp - 16] , rsi 
-    mov BYTE[rbp - 17] , r14b 
-    sub rsp , 17 
+    sub rsp , 16 
     call f.sys.stdin 
-    add rsp , 17 
-    mov r14b , BYTE[rbp - 17] 
+    add rsp , 16 
     mov rsi , QWORD[rbp - 16] 
     mov r15 , rbx 
     mov r14 , QWORD[rsi] 
@@ -1371,11 +1261,9 @@ f.ios.IStream.delete:
     jmp l.1_IF3_46 
     l.0_IF3_46 : 
     mov QWORD[rbp - 16] , rsi 
-    mov BYTE[rbp - 17] , r13b 
-    sub rsp , 17 
+    sub rsp , 16 
     call f.sys.stdout 
-    add rsp , 17 
-    mov r13b , BYTE[rbp - 17] 
+    add rsp , 16 
     mov rsi , QWORD[rbp - 16] 
     mov r15 , rbx 
     mov r14 , QWORD[rsi] 
@@ -1386,11 +1274,9 @@ f.ios.IStream.delete:
     jmp l.1_IF4_29 
     l.0_IF4_29 : 
     mov QWORD[rbp - 16] , rsi 
-    mov BYTE[rbp - 17] , r13b 
-    sub rsp , 17 
+    sub rsp , 16 
     call f.sys.stderr 
-    add rsp , 17 
-    mov r13b , BYTE[rbp - 17] 
+    add rsp , 16 
     mov rsi , QWORD[rbp - 16] 
     mov r15 , rbx 
     mov r14 , QWORD[rsi] 
@@ -1402,12 +1288,10 @@ f.ios.IStream.delete:
     l.0_IF5_11 : 
     mov r15 , QWORD[rsi] 
     mov QWORD[rbp - 16] , rsi 
-    mov QWORD[rbp - 24] , r15 
-    mov rsi , QWORD[rbp - 24] 
-    sub rsp , 24 
+    mov rsi , r15 
+    sub rsp , 16 
     call f.sys.close 
-    add rsp , 24 
-    mov r15 , QWORD[rbp - 24] 
+    add rsp , 16 
     mov rsi , QWORD[rbp - 16] 
     jmp l.1_IF5_11 
     l.1_IF5_11 : 
@@ -1426,18 +1310,16 @@ f.ios.IStream.trim_line:
     push rbp 
     mov rbp , rsp 
     mov QWORD[rbp - 16] , rbx 
-    mov QWORD[rbp - 24] , rsi 
-    mov QWORD[rbp - 32] , rdi 
-    mov QWORD[rbp - 40] , r14 
-    mov QWORD[rbp - 48] , r15 
-    mov rsi , QWORD[rbp - 32] 
-    sub rsp , 48 
-    call f.cstr.len 
-    add rsp , 48 
-    mov r15 , QWORD[rbp - 48] 
-    mov r14 , QWORD[rbp - 40] 
-    mov rdi , QWORD[rbp - 32] 
+    mov QWORD[rbp - 24] , rdi 
+    mov QWORD[rbp - 32] , r14 
+    mov QWORD[rbp - 40] , r15 
     mov rsi , QWORD[rbp - 24] 
+    sub rsp , 40 
+    call f.cstr.len 
+    add rsp , 40 
+    mov r15 , QWORD[rbp - 40] 
+    mov r14 , QWORD[rbp - 32] 
+    mov rdi , QWORD[rbp - 24] 
     mov r13 , rbx 
     mov rbx , QWORD[rbp - 16] 
     cmp r13 , 0 
@@ -1461,17 +1343,17 @@ f.ios.IStream.trim_line:
     jmp l.1_IF2_99 
     l.1_IF2_99 : 
     cmp r15 , 0 
-    seta r12b 
-    mov r11 , r15 
-    sub r11 , 1 
-    mov r10 , rdi 
-    add r10 , r11 
-    mov r11b , BYTE[r10] 
-    cmp r11b , 13 
-    sete r10b 
-    mov r11b , r12b 
-    and r11b , r10b 
-    cmp r11b , 0 
+    seta r13b 
+    mov r12 , r15 
+    sub r12 , 1 
+    mov r11 , rdi 
+    add r11 , r12 
+    mov r12b , BYTE[r11] 
+    cmp r12b , 13 
+    sete r11b 
+    mov r12b , r13b 
+    and r12b , r11b 
+    cmp r12b , 0 
     jne l.0_IF2_100 
     mov r14 , r15 
     jmp l.1_IF2_100 
@@ -1480,9 +1362,9 @@ f.ios.IStream.trim_line:
     sub r14 , 1 
     jmp l.1_IF2_100 
     l.1_IF2_100 : 
-    mov r12 , rdi 
-    add r12 , r14 
-    mov BYTE[r12] , 0 
+    mov r13 , rdi 
+    add r13 , r14 
+    mov BYTE[r13] , 0 
     mov rbx , r14 
     mov rsp , rbp 
     pop rbp 
@@ -1496,25 +1378,23 @@ f.ios.IStream.line:
     mov r11 , QWORD[r12] 
     mov QWORD[rbp - 81] , rbx 
     mov QWORD[rbp - 89] , rsi 
-    mov QWORD[rbp - 97] , r11 
-    mov QWORD[rbp - 105] , r13 
-    mov QWORD[rbp - 113] , r14 
-    mov QWORD[rbp - 121] , r15 
-    mov rsi , QWORD[rbp - 97] 
+    mov QWORD[rbp - 97] , r13 
+    mov QWORD[rbp - 105] , r14 
+    mov QWORD[rbp - 113] , r15 
+    mov rsi , r11 
     mov rdi , 1 
-    sub rsp , 121 
+    sub rsp , 113 
     call f.con.Vector.new 
-    mov rax , QWORD[rbp - 169] 
-    mov QWORD[rbp - 57] , rax 
     mov rax , QWORD[rbp - 161] 
-    mov QWORD[rbp - 65] , rax 
+    mov QWORD[rbp - 57] , rax 
     mov rax , QWORD[rbp - 153] 
+    mov QWORD[rbp - 65] , rax 
+    mov rax , QWORD[rbp - 145] 
     mov QWORD[rbp - 73] , rax 
-    add rsp , 121 
-    mov r15 , QWORD[rbp - 121] 
-    mov r14 , QWORD[rbp - 113] 
-    mov r13 , QWORD[rbp - 105] 
-    mov r11 , QWORD[rbp - 97] 
+    add rsp , 113 
+    mov r15 , QWORD[rbp - 113] 
+    mov r14 , QWORD[rbp - 105] 
+    mov r13 , QWORD[rbp - 97] 
     mov rsi , QWORD[rbp - 89] 
     mov r10 , rcx 
     mov r12 , rbx 
@@ -1550,20 +1430,18 @@ f.ios.IStream.line:
     lea r12 , BYTE[rbp - 9] 
     mov QWORD[rbp - 81] , rbx 
     mov QWORD[rbp - 89] , rsi 
-    mov QWORD[rbp - 97] , r12 
-    mov QWORD[rbp - 105] , r13 
-    mov QWORD[rbp - 113] , r14 
-    mov QWORD[rbp - 121] , r15 
+    mov QWORD[rbp - 97] , r13 
+    mov QWORD[rbp - 105] , r14 
+    mov QWORD[rbp - 113] , r15 
     mov rsi , QWORD[rbp - 57] 
-    mov rdi , QWORD[rbp - 97] 
+    mov rdi , r12 
     mov r8 , 1 
-    sub rsp , 121 
+    sub rsp , 113 
     call f.sys.read 
-    add rsp , 121 
-    mov r15 , QWORD[rbp - 121] 
-    mov r14 , QWORD[rbp - 113] 
-    mov r13 , QWORD[rbp - 105] 
-    mov r12 , QWORD[rbp - 97] 
+    add rsp , 113 
+    mov r15 , QWORD[rbp - 113] 
+    mov r14 , QWORD[rbp - 105] 
+    mov r13 , QWORD[rbp - 97] 
     mov rsi , QWORD[rbp - 89] 
     mov r11 , rbx 
     mov rbx , QWORD[rbp - 81] 
@@ -1586,33 +1464,29 @@ f.ios.IStream.line:
     jmp l.1_LOG3_47 
     l.1_ELIF3_47_1 : 
     lea r12 , BYTE[rbp - 49] 
-    lea r10 , BYTE[rbp - 9] 
+    lea r11 , BYTE[rbp - 9] 
     mov QWORD[rbp - 81] , rbx 
     mov QWORD[rbp - 89] , rsi 
-    mov QWORD[rbp - 97] , r10 
-    mov QWORD[rbp - 105] , r11 
-    mov QWORD[rbp - 113] , r12 
-    mov QWORD[rbp - 121] , r13 
-    mov QWORD[rbp - 129] , r14 
-    mov QWORD[rbp - 137] , r15 
-    mov rsi , QWORD[rbp - 113] 
+    mov QWORD[rbp - 97] , r11 
+    mov QWORD[rbp - 105] , r13 
+    mov QWORD[rbp - 113] , r14 
+    mov QWORD[rbp - 121] , r15 
+    mov rsi , r12 
     mov rdi , QWORD[rbp - 97] 
     mov r8 , 1 
-    sub rsp , 137 
+    sub rsp , 121 
     call f.con.Vector.push_c 
-    add rsp , 137 
-    mov r15 , QWORD[rbp - 137] 
-    mov r14 , QWORD[rbp - 129] 
-    mov r13 , QWORD[rbp - 121] 
-    mov r12 , QWORD[rbp - 113] 
-    mov r11 , QWORD[rbp - 105] 
-    mov r10 , QWORD[rbp - 97] 
+    add rsp , 121 
+    mov r15 , QWORD[rbp - 121] 
+    mov r14 , QWORD[rbp - 113] 
+    mov r13 , QWORD[rbp - 105] 
+    mov r11 , QWORD[rbp - 97] 
     mov rsi , QWORD[rbp - 89] 
     mov rbx , QWORD[rbp - 81] 
-    mov r12b , BYTE[r10] 
+    mov r12b , BYTE[r11] 
     cmp r12b , 10 
-    sete r10b 
-    cmp r10b , 0 
+    sete r11b 
+    cmp r11b , 0 
     jne l.0_IF4_30 
     mov r14 , r15 
     jmp l.1_IF4_30 
@@ -1629,14 +1503,37 @@ f.ios.IStream.line:
     lea r12 , BYTE[rbp - 49] 
     mov QWORD[rbp - 81] , rbx 
     mov QWORD[rbp - 89] , rsi 
+    mov QWORD[rbp - 97] , r12 
+    mov QWORD[rbp - 105] , r13 
+    mov QWORD[rbp - 113] , r14 
+    mov QWORD[rbp - 121] , r15 
+    mov rsi , QWORD[rbp - 97] 
+    sub rsp , 121 
+    call f.con.Vector.get_size 
+    add rsp , 121 
+    mov r15 , QWORD[rbp - 121] 
+    mov r14 , QWORD[rbp - 113] 
+    mov r13 , QWORD[rbp - 105] 
+    mov r12 , QWORD[rbp - 97] 
+    mov rsi , QWORD[rbp - 89] 
+    mov r11 , rbx 
+    mov rbx , QWORD[rbp - 81] 
+    mov r10 , rsi 
+    add r10 , 8 
+    mov r9 , QWORD[r10] 
+    mov r10 , r11 
+    add r10 , 1 
+    mov QWORD[rbp - 81] , rbx 
+    mov QWORD[rbp - 89] , rsi 
     mov QWORD[rbp - 97] , r11 
     mov QWORD[rbp - 105] , r12 
     mov QWORD[rbp - 113] , r13 
     mov QWORD[rbp - 121] , r14 
     mov QWORD[rbp - 129] , r15 
-    mov rsi , QWORD[rbp - 105] 
+    mov rsi , r9 
+    mov rdi , r10 
     sub rsp , 129 
-    call f.con.Vector.get_size 
+    call f.mem.Allocator.alloc 
     add rsp , 129 
     mov r15 , QWORD[rbp - 129] 
     mov r14 , QWORD[rbp - 121] 
@@ -1644,116 +1541,71 @@ f.ios.IStream.line:
     mov r12 , QWORD[rbp - 105] 
     mov r11 , QWORD[rbp - 97] 
     mov rsi , QWORD[rbp - 89] 
-    mov r10 , rbx 
+    mov r8 , rbx 
     mov rbx , QWORD[rbp - 81] 
-    mov r9 , rsi 
-    add r9 , 8 
-    mov r8 , QWORD[r9] 
-    mov r9 , r10 
-    add r9 , 1 
     mov QWORD[rbp - 81] , rbx 
     mov QWORD[rbp - 89] , rsi 
     mov QWORD[rbp - 97] , r8 
-    mov QWORD[rbp - 105] , r9 
-    mov QWORD[rbp - 113] , r10 
-    mov QWORD[rbp - 121] , r11 
-    mov QWORD[rbp - 129] , r12 
-    mov QWORD[rbp - 137] , r13 
-    mov QWORD[rbp - 145] , r14 
-    mov QWORD[rbp - 153] , r15 
-    mov rsi , QWORD[rbp - 97] 
-    mov rdi , QWORD[rbp - 105] 
-    sub rsp , 153 
-    call f.mem.Allocator.alloc 
-    add rsp , 153 
-    mov r15 , QWORD[rbp - 153] 
-    mov r14 , QWORD[rbp - 145] 
-    mov r13 , QWORD[rbp - 137] 
-    mov r12 , QWORD[rbp - 129] 
-    mov r11 , QWORD[rbp - 121] 
-    mov r10 , QWORD[rbp - 113] 
-    mov r9 , QWORD[rbp - 105] 
+    mov QWORD[rbp - 105] , r11 
+    mov QWORD[rbp - 113] , r12 
+    mov QWORD[rbp - 121] , r13 
+    mov QWORD[rbp - 129] , r14 
+    mov QWORD[rbp - 137] , r15 
+    mov rsi , QWORD[rbp - 113] 
+    sub rsp , 137 
+    call f.con.Vector.get_data 
+    add rsp , 137 
+    mov r15 , QWORD[rbp - 137] 
+    mov r14 , QWORD[rbp - 129] 
+    mov r13 , QWORD[rbp - 121] 
+    mov r12 , QWORD[rbp - 113] 
+    mov r11 , QWORD[rbp - 105] 
     mov r8 , QWORD[rbp - 97] 
     mov rsi , QWORD[rbp - 89] 
-    mov rdi , rbx 
+    mov r10 , rbx 
     mov rbx , QWORD[rbp - 81] 
     mov QWORD[rbp - 81] , rbx 
     mov QWORD[rbp - 89] , rsi 
-    mov QWORD[rbp - 97] , rdi 
-    mov QWORD[rbp - 105] , r8 
-    mov QWORD[rbp - 113] , r10 
-    mov QWORD[rbp - 121] , r11 
-    mov QWORD[rbp - 129] , r12 
-    mov QWORD[rbp - 137] , r13 
-    mov QWORD[rbp - 145] , r14 
-    mov QWORD[rbp - 153] , r15 
-    mov rsi , QWORD[rbp - 129] 
-    sub rsp , 153 
-    call f.con.Vector.get_data 
-    add rsp , 153 
-    mov r15 , QWORD[rbp - 153] 
-    mov r14 , QWORD[rbp - 145] 
-    mov r13 , QWORD[rbp - 137] 
-    mov r12 , QWORD[rbp - 129] 
-    mov r11 , QWORD[rbp - 121] 
-    mov r10 , QWORD[rbp - 113] 
-    mov r8 , QWORD[rbp - 105] 
-    mov rdi , QWORD[rbp - 97] 
-    mov rsi , QWORD[rbp - 89] 
-    mov r9 , rbx 
-    mov rbx , QWORD[rbp - 81] 
-    mov QWORD[rbp - 81] , rbx 
-    mov QWORD[rbp - 89] , rsi 
-    mov QWORD[rbp - 97] , rdi 
-    mov QWORD[rbp - 105] , r9 
-    mov QWORD[rbp - 113] , r10 
-    mov QWORD[rbp - 121] , r11 
-    mov QWORD[rbp - 129] , r12 
-    mov QWORD[rbp - 137] , r13 
-    mov QWORD[rbp - 145] , r14 
-    mov QWORD[rbp - 153] , r15 
+    mov QWORD[rbp - 97] , r8 
+    mov QWORD[rbp - 105] , r11 
+    mov QWORD[rbp - 113] , r12 
+    mov QWORD[rbp - 121] , r13 
+    mov QWORD[rbp - 129] , r14 
+    mov QWORD[rbp - 137] , r15 
     mov rsi , QWORD[rbp - 97] 
-    mov rdi , QWORD[rbp - 105] 
-    mov r8 , QWORD[rbp - 113] 
-    sub rsp , 153 
+    mov rdi , r10 
+    mov r8 , QWORD[rbp - 105] 
+    sub rsp , 137 
     call f.ptr.cpy 
-    add rsp , 153 
-    mov r15 , QWORD[rbp - 153] 
-    mov r14 , QWORD[rbp - 145] 
-    mov r13 , QWORD[rbp - 137] 
-    mov r12 , QWORD[rbp - 129] 
-    mov r11 , QWORD[rbp - 121] 
-    mov r10 , QWORD[rbp - 113] 
-    mov r9 , QWORD[rbp - 105] 
-    mov rdi , QWORD[rbp - 97] 
+    add rsp , 137 
+    mov r15 , QWORD[rbp - 137] 
+    mov r14 , QWORD[rbp - 129] 
+    mov r13 , QWORD[rbp - 121] 
+    mov r12 , QWORD[rbp - 113] 
+    mov r11 , QWORD[rbp - 105] 
+    mov r8 , QWORD[rbp - 97] 
     mov rsi , QWORD[rbp - 89] 
     mov rbx , QWORD[rbp - 81] 
-    mov r9 , rdi 
-    add r9 , r10 
-    mov BYTE[r9] , 0 
+    mov r10 , r8 
+    add r10 , r11 
+    mov BYTE[r10] , 0 
     mov QWORD[rbp - 81] , rbx 
     mov QWORD[rbp - 89] , rsi 
-    mov QWORD[rbp - 97] , rdi 
-    mov QWORD[rbp - 105] , r9 
-    mov QWORD[rbp - 113] , r11 
-    mov QWORD[rbp - 121] , r12 
-    mov QWORD[rbp - 129] , r13 
-    mov QWORD[rbp - 137] , r14 
-    mov QWORD[rbp - 145] , r15 
-    mov rsi , QWORD[rbp - 121] 
-    sub rsp , 145 
+    mov QWORD[rbp - 97] , r8 
+    mov QWORD[rbp - 105] , r13 
+    mov QWORD[rbp - 113] , r14 
+    mov QWORD[rbp - 121] , r15 
+    mov rsi , r12 
+    sub rsp , 121 
     call f.con.Vector.delete 
-    add rsp , 145 
-    mov r15 , QWORD[rbp - 145] 
-    mov r14 , QWORD[rbp - 137] 
-    mov r13 , QWORD[rbp - 129] 
-    mov r12 , QWORD[rbp - 121] 
-    mov r11 , QWORD[rbp - 113] 
-    mov r9 , QWORD[rbp - 105] 
-    mov rdi , QWORD[rbp - 97] 
+    add rsp , 121 
+    mov r15 , QWORD[rbp - 121] 
+    mov r14 , QWORD[rbp - 113] 
+    mov r13 , QWORD[rbp - 105] 
+    mov r8 , QWORD[rbp - 97] 
     mov rsi , QWORD[rbp - 89] 
     mov rbx , QWORD[rbp - 81] 
-    mov rbx , rdi 
+    mov rbx , r8 
     mov rsp , rbp 
     pop rbp 
     ret 
@@ -1793,17 +1645,13 @@ f.ios.IStream.uint:
     mov r13 , QWORD[r14] 
     mov QWORD[rbp - 16] , rbx 
     mov QWORD[rbp - 24] , rsi 
-    mov QWORD[rbp - 32] , r13 
-    mov QWORD[rbp - 40] , r14 
-    mov QWORD[rbp - 48] , r15 
-    mov rsi , QWORD[rbp - 32] 
-    mov rdi , QWORD[rbp - 48] 
-    sub rsp , 48 
+    mov QWORD[rbp - 32] , r15 
+    mov rsi , r13 
+    mov rdi , QWORD[rbp - 32] 
+    sub rsp , 32 
     call f.mem.Allocator.free 
-    add rsp , 48 
-    mov r15 , QWORD[rbp - 48] 
-    mov r14 , QWORD[rbp - 40] 
-    mov r13 , QWORD[rbp - 32] 
+    add rsp , 32 
+    mov r15 , QWORD[rbp - 32] 
     mov rsi , QWORD[rbp - 24] 
     mov rbx , QWORD[rbp - 16] 
     mov rbx , 0 
@@ -1827,19 +1675,13 @@ f.ios.IStream.uint:
     mov r12 , QWORD[r13] 
     mov QWORD[rbp - 16] , rbx 
     mov QWORD[rbp - 24] , rsi 
-    mov QWORD[rbp - 32] , r12 
-    mov QWORD[rbp - 40] , r13 
-    mov QWORD[rbp - 48] , r14 
-    mov QWORD[rbp - 56] , r15 
-    mov rsi , QWORD[rbp - 32] 
-    mov rdi , QWORD[rbp - 56] 
-    sub rsp , 56 
+    mov QWORD[rbp - 32] , r14 
+    mov rsi , r12 
+    mov rdi , r15 
+    sub rsp , 32 
     call f.mem.Allocator.free 
-    add rsp , 56 
-    mov r15 , QWORD[rbp - 56] 
-    mov r14 , QWORD[rbp - 48] 
-    mov r13 , QWORD[rbp - 40] 
-    mov r12 , QWORD[rbp - 32] 
+    add rsp , 32 
+    mov r14 , QWORD[rbp - 32] 
     mov rsi , QWORD[rbp - 24] 
     mov rbx , QWORD[rbp - 16] 
     mov rbx , r14 
@@ -1852,15 +1694,13 @@ f.main:
     mov rbp , rsp 
     lea r15 , BYTE[rbp - 40008] 
     mov DWORD[rbp - 40032] , ebx 
-    mov QWORD[rbp - 40040] , r15 
-    mov rsi , QWORD[rbp - 40040] 
+    mov rsi , r15 
     mov rdi , 40000 
-    sub rsp , 40040 
+    sub rsp , 40032 
     call f.mem.Allocator.by 
-    mov eax , DWORD[rbp - 40068] 
+    mov eax , DWORD[rbp - 40060] 
     mov DWORD[rbp - 40028] , eax 
-    add rsp , 40040 
-    mov r15 , QWORD[rbp - 40040] 
+    add rsp , 40032 
     mov r13d , ecx 
     mov r14 , rbx 
     mov ebx , DWORD[rbp - 40032] 
@@ -1882,15 +1722,13 @@ f.main:
     mov r14 , rbx 
     mov ebx , DWORD[rbp - 40048] 
     mov DWORD[rbp - 40048] , ebx 
-    mov QWORD[rbp - 40056] , r14 
-    mov QWORD[rbp - 40064] , r15 
-    mov rsi , QWORD[rbp - 40064] 
-    mov rdi , QWORD[rbp - 40056] 
-    sub rsp , 40064 
+    mov QWORD[rbp - 40056] , r15 
+    mov rsi , QWORD[rbp - 40056] 
+    mov rdi , r14 
+    sub rsp , 40056 
     call f.ios.IStream.new 
-    add rsp , 40064 
-    mov r15 , QWORD[rbp - 40064] 
-    mov r14 , QWORD[rbp - 40056] 
+    add rsp , 40056 
+    mov r15 , QWORD[rbp - 40056] 
     mov r12 , rcx 
     mov r13 , rbx 
     mov ebx , DWORD[rbp - 40048] 
@@ -1900,16 +1738,14 @@ f.main:
     add r13 , 8 
     mov QWORD[r13] , r12 
     mov DWORD[rbp - 40048] , ebx 
-    mov QWORD[rbp - 40056] , r12 
-    mov QWORD[rbp - 40064] , r14 
-    mov QWORD[rbp - 40072] , r15 
-    mov rsi , QWORD[rbp - 40064] 
-    sub rsp , 40072 
+    mov QWORD[rbp - 40056] , r14 
+    mov QWORD[rbp - 40064] , r15 
+    mov rsi , QWORD[rbp - 40056] 
+    sub rsp , 40064 
     call f.ios.IStream.uint 
-    add rsp , 40072 
-    mov r15 , QWORD[rbp - 40072] 
-    mov r14 , QWORD[rbp - 40064] 
-    mov r12 , QWORD[rbp - 40056] 
+    add rsp , 40064 
+    mov r15 , QWORD[rbp - 40064] 
+    mov r14 , QWORD[rbp - 40056] 
     mov r13 , rbx 
     mov ebx , DWORD[rbp - 40048] 
     mov DWORD[rbp - 40048] , ebx 
@@ -1928,28 +1764,22 @@ f.main:
     mov DWORD[rbp - 40048] , ebx 
     mov QWORD[rbp - 40056] , r12 
     mov QWORD[rbp - 40064] , r13 
-    mov QWORD[rbp - 40072] , r14 
-    mov QWORD[rbp - 40080] , r15 
-    mov rsi , QWORD[rbp - 40072] 
-    sub rsp , 40080 
+    mov QWORD[rbp - 40072] , r15 
+    mov rsi , r14 
+    sub rsp , 40072 
     call f.ios.IStream.delete 
-    add rsp , 40080 
-    mov r15 , QWORD[rbp - 40080] 
-    mov r14 , QWORD[rbp - 40072] 
+    add rsp , 40072 
+    mov r15 , QWORD[rbp - 40072] 
     mov r13 , QWORD[rbp - 40064] 
     mov r12 , QWORD[rbp - 40056] 
     mov ebx , DWORD[rbp - 40048] 
     mov DWORD[rbp - 40048] , ebx 
     mov QWORD[rbp - 40056] , r12 
     mov QWORD[rbp - 40064] , r13 
-    mov QWORD[rbp - 40072] , r14 
-    mov QWORD[rbp - 40080] , r15 
-    mov rsi , QWORD[rbp - 40080] 
-    sub rsp , 40080 
+    mov rsi , r15 
+    sub rsp , 40064 
     call f.mem.Allocator.delete 
-    add rsp , 40080 
-    mov r15 , QWORD[rbp - 40080] 
-    mov r14 , QWORD[rbp - 40072] 
+    add rsp , 40064 
     mov r13 , QWORD[rbp - 40064] 
     mov r12 , QWORD[rbp - 40056] 
     mov ebx , DWORD[rbp - 40048] 
