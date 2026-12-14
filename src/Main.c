@@ -51,6 +51,7 @@ int main(int argc,char** argv){
             IRVM_OPTIMISATION_CP    |
             IRVM_OPTIMISATION_CPP   |
             IRVM_OPTIMISATION_DCE   |
+            IRVM_OPTIMISATION_UFE   |
             IRVM_OPTIMISATION_CSE   |
             IRVM_OPTIMISATION_BBS   |
             IRVM_OPTIMISATION_BS    |
@@ -61,7 +62,7 @@ int main(int argc,char** argv){
             IRVM_OPTIMISATION_PR    |
             0
         ));
-        //IRVM_Print(&vm);
+        //IRVM_PrintFnInfo(&vm);
         IRVM_Save(&vm,PATH_OPT_IRVM);
         //IRVM_Free(&vm);
         
