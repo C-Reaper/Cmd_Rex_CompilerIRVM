@@ -11,6 +11,12 @@ namespace stream_tests {
         i8[4096] arena;
         mem::Allocator alloc = mem::Allocator::by(arena,4096);
 
+        ios::IStream file = ios::IStream::open(&alloc,"./example/TimeSecOut.rex");
+        i8* file_line = file.line();
+        failures += test::check(cstr::len(file_line) > 0,"input stream opens and reads a file");
+        alloc.free(file_line);
+        file.delete();
+
         ios::IStream input;
         input.init(&alloc,sys::stdin());
         i8* line = input.line();

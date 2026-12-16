@@ -19,9 +19,9 @@ global i32 main(){
     //mem::Allocator alloc = mem::Allocator::by(buffer,65535);
     mem::Allocator alloc = mem::Allocator::make(65535);
 
-    fsys::File stdout = fsys::File::new(1);
+    fs::File stdout = fs::File::new(1);
     
-    fsys::File file = fsys::File::open("/home/codeleaded/Hecke/C/Cmd_Rex_CompilerIRVM/code/Main.rex",O_RDONLY);
+    fs::File file = fs::File::open("/home/codeleaded/Hecke/C/Cmd_Rex_CompilerIRVM/code/Main.rex",O_RDONLY);
     if file.isopen() {
         io::print("Open, Reading.\n");
         

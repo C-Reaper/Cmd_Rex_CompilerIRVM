@@ -50,23 +50,57 @@ namespace memory_tests {
         }
         calloc_alloc.delete();
 
-        i8[6] source;
-        i8[6] destination;
-        i8* source_bytes = (i8*)source;
-        i8* destination_bytes = (i8*)destination;
-        source_bytes[0] = 'A';
-        source_bytes[1] = 'B';
-        source_bytes[2] = 'C';
-        source_bytes[3] = 'D';
-        source_bytes[4] = 'E';
-        source_bytes[5] = 'F';
-        ptr::mov(destination_bytes,source_bytes,6);
-        i8 destination_first = destination_bytes[0];
-        i8 destination_last = destination_bytes[5];
-        i8 source_first = source_bytes[0];
-        i8 source_last = source_bytes[5];
-        failures += test::check(destination_first == 'A' && destination_last == 'F',"pointer move copies bytes");
-        failures += test::check(source_first == 0 && source_last == 0,"pointer move clears source");
+        i8[24] copy_source;
+        i8[24] copy_destination;
+        u8* copy_source_bytes = (u8*)copy_source;
+        u8* copy_destination_bytes = (u8*)copy_destination;
+        for asize i = 0,i<24,i+=1 {
+            copy_source_bytes[i] = (u8)(i+10);
+            copy_destination_bytes[i] = 99;
+        }
+        ptr::cpy(copy_destination_bytes,copy_source_bytes,19);
+        bool copy_ok = copy_destination_bytes[0] == 10 && copy_destination_bytes[18] == 28 && copy_destination_bytes[19] == 99;
+        failures += test::check(copy_ok,"pointer copy copies exactly the requested byte count");
+
+        ptr::set(copy_destination_bytes,0xA5,19);
+        bool set_ok = copy_destination_bytes[0] == 0xA5 && copy_destination_bytes[18] == 0xA5 && copy_destination_bytes[19] == 99;
+        failures += test::check(set_ok,"pointer set fills exactly the requested byte count");
+
+        i8[24] move_right;
+        i8* move_right_bytes = (i8*)move_right;
+        for asize i = 0,i<24,i+=1 {
+            move_right_bytes[i] = (i8)('A'+i);
+        }
+        ptr::mov(move_right_bytes+3,move_right_bytes,19);
+        bool move_right_ok = move_right_bytes[0] == 'A' && move_right_bytes[2] == 'C' && move_right_bytes[3] == 'A' && move_right_bytes[21] == 'S';
+        failures += test::check(move_right_ok,"pointer move handles overlapping destination after source");
+
+        i8[24] move_left;
+        i8* move_left_bytes = (i8*)move_left;
+        for asize i = 0,i<24,i+=1 {
+            move_left_bytes[i] = (i8)('A'+i);
+        }
+        ptr::mov(move_left_bytes,move_left_bytes+3,19);
+        bool move_left_ok = move_left_bytes[0] == 'D' && move_left_bytes[18] == 'V';
+        failures += test::check(move_left_ok,"pointer move handles overlapping destination before source");
+
+        i8[24] shift_left;
+        i8* shift_left_bytes = (i8*)shift_left;
+        for asize i = 0,i<24,i+=1 {
+            shift_left_bytes[i] = (i8)('A'+i);
+        }
+        ptr::shl(shift_left_bytes+3,3,19);
+        bool shift_left_ok = shift_left_bytes[0] == 'D' && shift_left_bytes[18] == 'V';
+        failures += test::check(shift_left_ok,"pointer shift left copies toward lower addresses");
+
+        i8[24] shift_right;
+        i8* shift_right_bytes = (i8*)shift_right;
+        for asize i = 0,i<24,i+=1 {
+            shift_right_bytes[i] = (i8)('A'+i);
+        }
+        ptr::shr(shift_right_bytes,3,19);
+        bool shift_right_ok = shift_right_bytes[3] == 'A' && shift_right_bytes[21] == 'S';
+        failures += test::check(shift_right_ok,"pointer shift right copies toward higher addresses");
 
         i8[512] coalesce_arena;
         mem::Allocator coalesce_alloc = mem::Allocator::by(coalesce_arena,512);

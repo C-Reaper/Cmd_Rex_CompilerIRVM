@@ -19,8 +19,8 @@ REX_TEST_STDIN = $(if $(filter 1,$(REX_TEST_MODE)),< ./code/tests/LibraryTests.s
 TARGET = $(BUILD_DIR)/Main
 
 rwildcard = $(foreach entry,$(wildcard $1*),$(call rwildcard,$(entry)/,$2) $(filter $2,$(entry)))
-linker_asm_objs = $(foreach src,$(1),$(if $(findstring /STD/,$(src)),./build/$(notdir $(basename $(src))).o,./build/linker/$(patsubst ./linker/%,%,$(basename $(src))).o))
-linker_c_objs = $(foreach src,$(1),$(if $(findstring /STD/,$(src)),./build/$(notdir $(basename $(src))).c.o,./build/linker/$(patsubst ./linker/%,%,$(basename $(src))).c.o))
+linker_asm_objs = $(foreach src,$(1),./build/$(notdir $(basename $(src))).o)
+linker_c_objs = $(foreach src,$(1),./build/$(notdir $(basename $(src))).c.o)
 
 X86_LINUX_ASM_SRCS = $(call rwildcard,./linker/x86/Linux/,%.asm)
 X86_WIN_ASM_SRCS = $(call rwildcard,./linker/x86/Win/,%.asm)
@@ -49,18 +49,10 @@ $(BUILD_DIR):
 FORCE:
 
 ./build/%.o: FORCE | $(BUILD_DIR)
-	$(NASM) -f $(TARGET_NASM_FORMAT) -g -F $(TARGET_DEBUG_FORMAT) ./linker/$(TARGET_ARCH)/$(TARGET_OS)/STD/$*.asm -o $@
+	$(NASM) -f $(TARGET_NASM_FORMAT) -g -F $(TARGET_DEBUG_FORMAT) $(filter %/$*.asm,$(TARGET_LINKER_ASM_SRCS)) -o $@
 
 ./build/%.c.o: FORCE | $(BUILD_DIR)
-	$(TARGET_CC) $(TARGET_CFLAGS) -I$(ALXWINDOW_INCLUDE) -c ./linker/$(TARGET_ARCH)/$(TARGET_OS)/STD/$*.c -o $@
-
-./build/linker/%.o: ./linker/%.asm FORCE | $(BUILD_DIR)
-	mkdir -p $(dir $@)
-	$(NASM) -f $(TARGET_NASM_FORMAT) -g -F $(TARGET_DEBUG_FORMAT) $< -o $@
-
-./build/linker/%.c.o: ./linker/%.c FORCE | $(BUILD_DIR)
-	mkdir -p $(dir $@)
-	$(TARGET_CC) $(TARGET_CFLAGS) -I$(ALXWINDOW_INCLUDE) -c $< -o $@
+	$(TARGET_CC) $(TARGET_CFLAGS) -I$(ALXWINDOW_INCLUDE) -c $(filter %/$*.c,$(TARGET_LINKER_C_SRCS)) -o $@
 
 all: 
 	mkdir -p $(BUILD_DIR)
@@ -85,6 +77,8 @@ comp_86_Linux: TARGET_NASM_FORMAT = elf32
 comp_86_Linux: TARGET_DEBUG_FORMAT = dwarf
 comp_86_Linux: TARGET_CC = $(CC)
 comp_86_Linux: TARGET_CFLAGS = -m32 -O0 -mavx2 -std=gnu17
+comp_86_Linux: TARGET_LINKER_ASM_SRCS = $(X86_LINUX_ASM_SRCS)
+comp_86_Linux: TARGET_LINKER_C_SRCS = $(X86_LINUX_C_SRCS)
 comp_86_Linux: all $(X86_LINUX_ASM_OBJS) $(X86_LINUX_C_OBJS)
 	mkdir -p ./build
 	./$(TARGET) x86 Linux $(REX_SOURCE)
@@ -98,6 +92,8 @@ comp_64_Linux: TARGET_NASM_FORMAT = elf64
 comp_64_Linux: TARGET_DEBUG_FORMAT = dwarf
 comp_64_Linux: TARGET_CC = $(CC)
 comp_64_Linux: TARGET_CFLAGS = -O0 -mavx2 -std=gnu17
+comp_64_Linux: TARGET_LINKER_ASM_SRCS = $(X64_LINUX_ASM_SRCS)
+comp_64_Linux: TARGET_LINKER_C_SRCS = $(X64_LINUX_C_SRCS)
 comp_64_Linux: all $(X64_LINUX_ASM_OBJS) $(X64_LINUX_C_OBJS)
 	mkdir -p ./build
 	./$(TARGET) x64 Linux $(REX_SOURCE)
@@ -111,6 +107,8 @@ comp_86_Win: TARGET_NASM_FORMAT = win32
 comp_86_Win: TARGET_DEBUG_FORMAT = cv8
 comp_86_Win: TARGET_CC = i686-w64-mingw32-gcc
 comp_86_Win: TARGET_CFLAGS = -O0 -mavx2 -std=gnu17
+comp_86_Win: TARGET_LINKER_ASM_SRCS = $(X86_WIN_ASM_SRCS)
+comp_86_Win: TARGET_LINKER_C_SRCS = $(X86_WIN_C_SRCS)
 comp_86_Win: all $(X86_WIN_ASM_OBJS) $(X86_WIN_C_OBJS)
 	mkdir -p ./build
 	./$(TARGET) x86 Win $(REX_SOURCE)
@@ -124,6 +122,8 @@ comp_64_Win: TARGET_NASM_FORMAT = win64
 comp_64_Win: TARGET_DEBUG_FORMAT = cv8
 comp_64_Win: TARGET_CC = $(WIN_CC)
 comp_64_Win: TARGET_CFLAGS = -O0 -mavx2 -std=gnu17
+comp_64_Win: TARGET_LINKER_ASM_SRCS = $(X64_WIN_ASM_SRCS)
+comp_64_Win: TARGET_LINKER_C_SRCS = $(X64_WIN_C_SRCS)
 comp_64_Win: all $(X64_WIN_ASM_OBJS) $(X64_WIN_C_OBJS)
 	mkdir -p ./build
 	./$(TARGET) x64 Win $(REX_SOURCE)

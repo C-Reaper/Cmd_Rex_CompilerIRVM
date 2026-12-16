@@ -19,6 +19,9 @@ extern _NtProtectVirtualMemory@20
 extern _NtQueryInformationProcess@20
 extern _NtQueryPerformanceCounter@8
 extern _NtQuerySystemTime@4
+extern _RtlUTF8ToUnicodeN@20
+extern _RtlDosPathNameToNtPathName_U@16
+extern _RtlFreeUnicodeString@4
 extern _NtReadFile@36
 extern _NtTerminateProcess@8
 extern _NtWaitForSingleObject@12
@@ -100,6 +103,12 @@ f.syscall:
     je .create
     cmp eax, 90
     je .system_time
+    cmp eax, 91
+    je .utf8_to_unicode
+    cmp eax, 92
+    je .dos_path_to_nt_path
+    cmp eax, 93
+    je .free_unicode_string
     mov ebx, 0xC0000002
     jmp .done
 
@@ -131,6 +140,12 @@ f.syscall:
     CALL_NT _NtCreateFile@44, 11
 .system_time:
     CALL_NT _NtQuerySystemTime@4, 1
+.utf8_to_unicode:
+    CALL_NT _RtlUTF8ToUnicodeN@20, 5
+.dos_path_to_nt_path:
+    CALL_NT _RtlDosPathNameToNtPathName_U@16, 4
+.free_unicode_string:
+    CALL_NT _RtlFreeUnicodeString@4, 1
 
 .done:
     mov eax, ebx

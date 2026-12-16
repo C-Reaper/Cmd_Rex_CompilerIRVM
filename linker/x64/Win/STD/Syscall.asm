@@ -110,6 +110,7 @@ WIN_WRAPPER f.NtTerminateProcess, NtTerminateProcess, 2, 0, 0, 0, 0, 0, 0, 0, 0,
 WIN_WRAPPER f.NtWaitForSingleObject, NtWaitForSingleObject, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
 WIN_WRAPPER f.NtDelayExecution, NtDelayExecution, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
 WIN_WRAPPER f.NtQueryPerformanceCounter, NtQueryPerformanceCounter, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+WIN_WRAPPER f.NtQuerySystemTime, NtQuerySystemTime, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
 WIN_WRAPPER f.RtlUTF8ToUnicodeN, RtlUTF8ToUnicodeN, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
 WIN_WRAPPER f.RtlDosPathNameToNtPathName_U, RtlDosPathNameToNtPathName_U, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
 WIN_WRAPPER f.RtlFreeUnicodeString, RtlFreeUnicodeString, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0

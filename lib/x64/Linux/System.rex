@@ -168,10 +168,36 @@ namespace sys {
         return syscall(72,fd,cmd,flags,0,0);
     }
 
-    u64 time_nano(){
+    i32 clock_time(u64 clock_id,Timespec* result){
+        return (i32)syscall(228,clock_id,(u64)result,0,0,0);
+    }
+
+    u32 nanos(){
         sys::Timespec sp;
-        syscall(228,CLOCK_MONOTONIC,(u64)&sp,0,0,0);
-        return (u64)sp.tv_sec * 1000000000 + (u64)sp.tv_nsec;
+        if sys::clock_time(CLOCK_MONOTONIC,&sp) < 0 { return 0; }
+        return (u32)sp.tv_nsec;
+    }
+    u32 secs(){
+        sys::Timespec sp;
+        if sys::clock_time(CLOCK_MONOTONIC,&sp) < 0 { return 0; }
+        return sp.tv_sec;
+    }
+    u32 epoch_nanos(){
+        sys::Timespec sp;
+        if sys::clock_time(CLOCK_REALTIME,&sp) < 0 { return 0; }
+        return (u32)sp.tv_nsec;
+    }
+    u64 epoch_secs(){
+        sys::Timespec sp;
+        if sys::clock_time(CLOCK_REALTIME,&sp) < 0 { return 0; }
+        return sp.tv_sec;
+    }
+
+    u64 time_nano(){
+        u64 seconds = sys::secs();
+        u64 nanoseconds = sys::nanos();
+        u64 billion = 1000000000;
+        return seconds * billion + nanoseconds;
     }
     u64 time_micro(){
         return sys::time_nano() / 1000;

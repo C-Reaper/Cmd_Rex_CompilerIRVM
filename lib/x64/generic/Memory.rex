@@ -247,12 +247,10 @@ namespace mem {
             if count != 0 && size / count != elementsize {
                 return null;
             }
+            
             void* addr = self->alloc(size);
             if addr != null {
-                i8* bytes = addr;
-                for u64 i = 0,i<size,i+=1 {
-                    bytes[i] = 0;
-                }
+                ptr::set(addr,0,size);
             }
             return addr;
         }

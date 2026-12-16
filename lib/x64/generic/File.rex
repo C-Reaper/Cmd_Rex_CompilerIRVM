@@ -2,7 +2,7 @@
 
 import System;
 
-namespace fsys {
+namespace fs {
     struct FileStat [
         pub u64 st_dev,
         pub u64 st_ino,
@@ -41,7 +41,7 @@ namespace fsys {
         }
         pub File open(i8* filepath,u64 flags){
             u64 fd = sys::open(filepath,flags,0b110100100);
-            return fsys::File::new(fd);
+            return fs::File::new(fd);
         }
         pub i8 isopen(File* self){
             return (self->fd >> 63) == 0;

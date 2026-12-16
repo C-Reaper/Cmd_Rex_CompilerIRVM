@@ -120,35 +120,92 @@ namespace sys {
         return sys::complete_io(handle,status,&iosb);
     }
 
-    u32 open(
-        u16* path, u16 path_bytes,
-        u32 desired_access, u32 share_access,
-        u32 disposition, u32 options,
-        u32* out_handle
-    ) {
-        if path == null || path_bytes == 0 { return 0xC000000D; }
+    u32 open(i8* path,u32 flags,u32 mode) {
+        if path == null { return 0xC000000D; }
+        u32 path_length = 0;
+        while path[path_length] != 0 {
+            path_length += 1;
+        }
+        if path_length == 0 || path_length > 32760 { return 0xC000000D; }
 
-        UNICODE_STRING name;
+        u32 buffer_size = path_length * 2 + 2;
+        i8* utf16_path = (i8*)sys::alloc(buffer_size);
+        if utf16_path == null { return 0xC0000017; }
+
+        u32 utf16_bytes = 0;
+        i32 status = (i32)syscall(91,
+            (asize)utf16_path, path_length * 2, (asize)&utf16_bytes,
+            (asize)path, path_length, 0, 0, 0, 0, 0
+        );
+        if status < 0 {
+            sys::free(utf16_path,buffer_size);
+            return (u32)status;
+        }
+        utf16_path[utf16_bytes] = 0;
+        utf16_path[utf16_bytes + 1] = 0;
+
+        UNICODE_STRING nt_name;
+        u32 path_status = (u32)syscall(92,
+            (asize)utf16_path, (asize)&nt_name, 0, 0, 0, 0, 0, 0, 0, 0, 0
+        );
+        if path_status == 0 {
+            sys::free(utf16_path,buffer_size);
+            return 0xC0000033;
+        }
+
         OBJECT_ATTRIBUTES oa;
         IO_STATUS_BLOCK iosb;
         u32 handle = 0;
-
-        name.Length = path_bytes;
-        name.MaximumLength = path_bytes;
-        name.Buffer = (asize)path;
         oa.Length = 24;
         oa.RootDirectory = 0;
-        oa.ObjectName = (asize)&name;
+        oa.ObjectName = (asize)&nt_name;
         oa.Attributes = OBJ_CASE_INSENSITIVE;
         oa.SecurityDescriptor = 0;
         oa.SecurityQualityOfService = 0;
 
-        i32 status = (i32)syscall(85,
+        u32 access_mode = flags & 3;
+        if access_mode > 2 {
+            syscall(93,(asize)&nt_name,0,0,0,0,0,0,0,0,0,0);
+            sys::free(utf16_path,buffer_size);
+            return 0xC000000D;
+        }
+
+        u32 desired_access = 0x00100000;
+        if flags & 1024 {
+            desired_access = desired_access | 4;
+            if access_mode == 0 || access_mode == 2 {
+                desired_access = desired_access | 0x80000000;
+            }
+        } else {
+            if access_mode == 0 || access_mode == 2 {
+                desired_access = desired_access | 0x80000000;
+            }
+            if access_mode == 1 || access_mode == 2 {
+                desired_access = desired_access | 0x40000000;
+            }
+        }
+
+        u32 disposition = 1;
+        if flags & 64 {
+            if flags & 128 { disposition = 2; }
+            elif flags & 512 { disposition = 5; }
+            else { disposition = 3; }
+        } elif flags & 512 {
+            disposition = 4;
+        }
+
+        u32 options = 0x20;
+        if flags & 65536 { options = options | 1; }
+        if flags & 4096 || flags & 1048576 { options = options | 2; }
+
+        status = (i32)syscall(85,
             (asize)&handle, desired_access, (asize)&oa, (asize)&iosb,
-            0, 0, share_access, disposition, options, 0, 0
+            0, 0, 7, disposition, options, 0, 0
         );
-        if status >= 0 && out_handle != null { *out_handle = handle; }
-        return (u32)status;
+        syscall(93,(asize)&nt_name,0,0,0,0,0,0,0,0,0,0);
+        sys::free(utf16_path,buffer_size);
+        if status < 0 { return (u32)status; }
+        return handle;
     }
 
     u32 close(u32 handle) {
@@ -251,31 +308,74 @@ namespace sys {
     i32 nanosleep(asize nanos) {
         if nanos == 0 { return 0; }
         LARGE_INTEGER interval;
-        interval.LowPart = 0 - (nanos / 100);
+        asize ticks = nanos / 100 + (nanos % 100 != 0);
+        interval.LowPart = 0 - ticks;
         interval.HighPart = -1;
         return (i32)syscall(52,
             0, (asize)&interval, 0, 0, 0, 0, 0, 0, 0, 0, 0
         );
     }
 
-    asize time_nano() {
+    u64 integer_value(LARGE_INTEGER* value) {
+        return (u64)(u32)value->LowPart | ((u64)(u32)value->HighPart << 32);
+    }
+
+    u32 nanos(){
         LARGE_INTEGER counter;
         LARGE_INTEGER frequency;
         i32 status = (i32)syscall(49,
             (asize)&counter, (asize)&frequency,
             0, 0, 0, 0, 0, 0, 0, 0, 0
         );
-        asize ticks = counter.LowPart;
-        asize freq = frequency.LowPart;
-        if status < 0 || freq == 0 { return 0; }
-
-        asize freq_millions = freq / 1000000;
-        if freq_millions == 0 { freq_millions = 1; }
-        asize seconds = ticks / freq;
-        asize remainder = ticks % freq;
-        return seconds * 1000000000 + (remainder / freq_millions) * 1000;
+        if status < 0 {
+            return 0;
+        }
+        u64 ticks = sys::integer_value(&counter);
+        u64 freq = sys::integer_value(&frequency);
+        if freq == 0 { return 0; }
+        return (u32)((ticks % freq) * 1000000000 / freq);
+    }
+    u32 secs(){
+        LARGE_INTEGER counter;
+        LARGE_INTEGER frequency;
+        i32 status = (i32)syscall(49,
+            (asize)&counter, (asize)&frequency,
+            0, 0, 0, 0, 0, 0, 0, 0, 0
+        );
+        if status < 0 { return 0; }
+        u64 ticks = sys::integer_value(&counter);
+        u64 freq = sys::integer_value(&frequency);
+        if freq == 0 { return 0; }
+        return (u32)(ticks / freq);
+    }
+    u64 unix_filetime(){
+        LARGE_INTEGER system_time;
+        i32 status = (i32)syscall(90,
+            (asize)&system_time, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+        );
+        if status < 0 { return 0; }
+        u64 ticks = sys::integer_value(&system_time);
+        u64 unix_epoch_ticks = 116444736000000000;
+        if ticks < unix_epoch_ticks { return 0; }
+        return ticks - unix_epoch_ticks;
+    }
+    u32 epoch_secs(){
+        return (u32)(sys::unix_filetime() / 10000000);
+    }
+    u32 epoch_nanos(){
+        return (u32)((sys::unix_filetime() % 10000000) * 100);
     }
 
-    asize time_micro() { return sys::time_nano() / 1000; }
-    asize time_milli() { return sys::time_nano() / 1000000; }
+    u64 time_nano(){
+        u64 seconds = sys::secs();
+        u64 nanoseconds = sys::nanos();
+        u64 billion = 1000000000;
+        return seconds * billion + nanoseconds;
+    }
+    u64 time_micro(){
+        return sys::time_nano() / 1000;
+    }
+    u64 time_milli(){
+        return sys::time_nano() / 1000000;
+    }
 }

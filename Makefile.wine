@@ -12,8 +12,8 @@ BUILD_DIR = ./build
 TARGET = $(BUILD_DIR)/Main.exe
 
 rwildcard = $(foreach entry,$(wildcard $1*),$(call rwildcard,$(entry)/,$2) $(filter $2,$(entry)))
-linker_asm_objs = $(foreach src,$(1),$(if $(findstring /STD/,$(src)),./build/$(notdir $(basename $(src))).o,./build/linker/$(patsubst ./linker/%,%,$(basename $(src))).o))
-linker_c_objs = $(foreach src,$(1),$(if $(findstring /STD/,$(src)),./build/$(notdir $(basename $(src))).c.o,./build/linker/$(patsubst ./linker/%,%,$(basename $(src))).c.o))
+linker_asm_objs = $(foreach src,$(1),./build/$(notdir $(basename $(src))).o)
+linker_c_objs = $(foreach src,$(1),./build/$(notdir $(basename $(src))).c.o)
 
 X64_WIN_ASM_SRCS = $(call rwildcard,./linker/x64/Win/,%.asm)
 X64_WIN_C_SRCS = $(call rwildcard,./linker/x64/Win/,%.c)
@@ -27,18 +27,10 @@ $(BUILD_DIR):
 FORCE:
 
 ./build/%.o: FORCE | $(BUILD_DIR)
-	$(NASM) -f win64 -g -F cv8 ./linker/x64/Win/STD/$*.asm -o $@
+	$(NASM) -f win64 -g -F cv8 $(filter %/$*.asm,$(X64_WIN_ASM_SRCS)) -o $@
 
 ./build/%.c.o: FORCE | $(BUILD_DIR)
-	$(CC) -O0 -mavx2 -std=gnu17 -I$(ALXWINDOW_INCLUDE) -c ./linker/x64/Win/STD/$*.c -o $@
-
-./build/linker/%.o: ./linker/%.asm FORCE | $(BUILD_DIR)
-	mkdir -p $(dir $@)
-	$(NASM) -f win64 -g -F cv8 $< -o $@
-
-./build/linker/%.c.o: ./linker/%.c FORCE | $(BUILD_DIR)
-	mkdir -p $(dir $@)
-	$(CC) -O0 -mavx2 -std=gnu17 -I$(ALXWINDOW_INCLUDE) -c $< -o $@
+	$(CC) -O0 -mavx2 -std=gnu17 -I$(ALXWINDOW_INCLUDE) -c $(filter %/$*.c,$(X64_WIN_C_SRCS)) -o $@
 
 all: 
 	mkdir -p $(BUILD_DIR)

@@ -30,9 +30,9 @@ namespace ios {
             stream.init(alloc,file);
             return stream;
         }
-        //pub IStream open(mem::Allocator* alloc,i8* path){
-        //    return ios::IStream::new(alloc,sys::open(path,O_RDONLY));
-        //}
+        pub IStream open(mem::Allocator* alloc,i8* path){
+            return ios::IStream::new(alloc,sys::open(path,O_RDONLY,0));
+        }
         pub void delete(IStream* self){
             if self->file>2 {
                 if self->file != sys::stdin() {

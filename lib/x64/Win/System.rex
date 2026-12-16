@@ -110,6 +110,7 @@ extern i32 NtTerminateProcess(u64 a, i32 b);
 extern i32 NtWaitForSingleObject(u64 a, u32 b, LARGE_INTEGER* c);
 extern i32 NtDelayExecution(u32 a, LARGE_INTEGER* b);
 extern i32 NtQueryPerformanceCounter(LARGE_INTEGER* a, LARGE_INTEGER* b);
+extern i32 NtQuerySystemTime(LARGE_INTEGER* a);
 extern i32 RtlUTF8ToUnicodeN(u16* a, u32 b, u32* c, i8* d, u32 e);
 extern i32 RtlDosPathNameToNtPathName_U(u16* a, UNICODE_STRING* b, u16** c, void* d);
 extern void RtlFreeUnicodeString(UNICODE_STRING* a);
@@ -462,7 +463,7 @@ namespace sys {
         NtDelayExecution(0, &interval);
     }
 
-    u64 time_nano() {
+    u32 nanos() {
         LARGE_INTEGER counter;
         LARGE_INTEGER frequency;
         i32 status = NtQueryPerformanceCounter(&counter, &frequency);
@@ -473,12 +474,46 @@ namespace sys {
 
         u64 ticks = (u64)counter.QuadPart;
         u64 freq = (u64)frequency.QuadPart;
-        return ticks / freq * 1000000000 + (ticks % freq) * 1000000000 / freq;
+        return (u32)((ticks % freq) * 1000000000 / freq);
     }
-    u64 time_micro() {
+    u64 secs() {
+        LARGE_INTEGER counter;
+        LARGE_INTEGER frequency;
+        i32 status = NtQueryPerformanceCounter(&counter, &frequency);
+
+        if status < 0 || frequency.QuadPart <= 0 {
+            return 0;
+        }
+
+        u64 ticks = (u64)counter.QuadPart;
+        u64 freq = (u64)frequency.QuadPart;
+        return ticks / freq;
+    }
+    u64 unix_filetime(){
+        LARGE_INTEGER system_time;
+        if NtQuerySystemTime(&system_time) < 0 { return 0; }
+        u64 ticks = (u64)system_time.QuadPart;
+        u64 unix_epoch_ticks = 116444736000000000;
+        if ticks < unix_epoch_ticks { return 0; }
+        return ticks - unix_epoch_ticks;
+    }
+    u64 epoch_secs(){
+        return sys::unix_filetime() / 10000000;
+    }
+    u32 epoch_nanos(){
+        return (u32)((sys::unix_filetime() % 10000000) * 100);
+    }
+
+    u64 time_nano(){
+        u64 seconds = sys::secs();
+        u64 nanoseconds = sys::nanos();
+        u64 billion = 1000000000;
+        return seconds * billion + nanoseconds;
+    }
+    u64 time_micro(){
         return sys::time_nano() / 1000;
     }
-    u64 time_milli() {
+    u64 time_milli(){
         return sys::time_nano() / 1000000;
     }
 }
