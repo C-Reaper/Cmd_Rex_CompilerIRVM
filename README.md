@@ -52,4 +52,16 @@ To execute the built executable:
 make -f Makefile.(os) exe
 ```
 
-This README provides a structured overview of the project, its features, and how to build and run it.
+#### Linker Libraries
+Linker sources are grouped by architecture and operating system:
+
+```text
+linker/<architecture>/<OS>/STD/        # entry point and system-call support
+linker/<architecture>/<OS>/<library>/  # platform-specific library sources
+```
+
+Add `.asm`, `.c`, and local include files to a library's folder. The Linux,
+Windows, and Wine makefiles discover nested assembly and C sources recursively;
+library object files retain their linker source paths under `build/linker/` to
+avoid basename collisions. `STD` objects keep their existing flat build names
+because the generated linker response file refers to those names.

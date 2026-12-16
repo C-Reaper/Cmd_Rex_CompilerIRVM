@@ -1,13 +1,7 @@
-/* Shared implementation included only by supported platform wrappers. */
+/* Linux implementation included by the Linux Window wrapper. */
 #include <stdint.h>
 
-#if defined(_WIN32)
-#include "AlxWindow_Windows.h"
-#elif defined(__linux__)
 #include "AlxWindow_Linux.h"
-#else
-#error "Unsupported AlxWindow platform"
-#endif
 
 #include "Rect.h"
 #include "Circle.h"
@@ -115,18 +109,11 @@ int AlxWindow_SetNameRex(AlxWindow* w,char* name){
     }
     memcpy(new_name,name,name_length);
 
-#if defined(_WIN32)
-    if(!w->hwnd || !SetWindowTextA(w->hwnd,new_name)){
-        free(new_name);
-        return 0;
-    }
-#else
     if(!w->display || !w->alxwindow || !XStoreName(w->display,w->alxwindow,new_name)){
         free(new_name);
         return 0;
     }
     XFlush(w->display);
-#endif
 
     free(w->Name);
     w->Name = new_name;
@@ -138,15 +125,9 @@ void AlxWindow_ToggleFullscreenRex(AlxWindow* w){
 }
 
 int AlxWindow_SetMouseVisibleRex(AlxWindow* w,int visible){
-#if defined(_WIN32)
-    if(!w || !w->hwnd){
-        return 0;
-    }
-#else
     if(!w || !w->display || !w->alxwindow){
         return 0;
     }
-#endif
 
     if(visible){
         AlxWindow_Mouse_SetVisible(w);
@@ -157,15 +138,9 @@ int AlxWindow_SetMouseVisibleRex(AlxWindow* w,int visible){
 }
 
 int AlxWindow_SetMousePositionRex(AlxWindow* w,int x,int y){
-#if defined(_WIN32)
-    if(!w || !w->hwnd){
-        return 0;
-    }
-#else
     if(!w || !w->display || !w->alxwindow){
         return 0;
     }
-#endif
 
     AlxWindow_Mouse_Set(w,(Vec2){ (float)x,(float)y });
     return 1;

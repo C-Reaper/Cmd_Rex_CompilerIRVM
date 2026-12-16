@@ -1,5 +1,5 @@
-pragma link "./build/AlxWindow.c.o";
-pragma link "./build/AlxWindow.o";
+pragma link "./build/linker/x64/Win/Window/AlxWindow.c.o";
+pragma link "./build/linker/x64/Win/Window/AlxWindow.o";
 
 pragma link "-lgdi32";
 pragma link "-lwinmm";

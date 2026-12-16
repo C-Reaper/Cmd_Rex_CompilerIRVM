@@ -18,25 +18,29 @@ REX_TEST_STDIN = $(if $(filter 1,$(REX_TEST_MODE)),< ./code/tests/LibraryTests.s
 
 TARGET = $(BUILD_DIR)/Main
 
-X86_LINUX_ASM_SRCS = $(wildcard ./linker/x86/Linux/*.asm)
-X86_WIN_ASM_SRCS = $(wildcard ./linker/x86/Win/*.asm)
-X64_LINUX_ASM_SRCS = $(wildcard ./linker/x64/Linux/*.asm)
-X64_WIN_ASM_SRCS = $(wildcard ./linker/x64/Win/*.asm)
+rwildcard = $(foreach entry,$(wildcard $1*),$(call rwildcard,$(entry)/,$2) $(filter $2,$(entry)))
+linker_asm_objs = $(foreach src,$(1),$(if $(findstring /STD/,$(src)),./build/$(notdir $(basename $(src))).o,./build/linker/$(patsubst ./linker/%,%,$(basename $(src))).o))
+linker_c_objs = $(foreach src,$(1),$(if $(findstring /STD/,$(src)),./build/$(notdir $(basename $(src))).c.o,./build/linker/$(patsubst ./linker/%,%,$(basename $(src))).c.o))
 
-X86_LINUX_C_SRCS = $(wildcard ./linker/x86/Linux/*.c)
-X86_WIN_C_SRCS = $(wildcard ./linker/x86/Win/*.c)
-X64_LINUX_C_SRCS = $(wildcard ./linker/x64/Linux/*.c)
-X64_WIN_C_SRCS = $(wildcard ./linker/x64/Win/*.c)
+X86_LINUX_ASM_SRCS = $(call rwildcard,./linker/x86/Linux/,%.asm)
+X86_WIN_ASM_SRCS = $(call rwildcard,./linker/x86/Win/,%.asm)
+X64_LINUX_ASM_SRCS = $(call rwildcard,./linker/x64/Linux/,%.asm)
+X64_WIN_ASM_SRCS = $(call rwildcard,./linker/x64/Win/,%.asm)
 
-X86_LINUX_ASM_OBJS = $(patsubst ./linker/x86/Linux/%.asm,./build/%.o,$(X86_LINUX_ASM_SRCS))
-X86_WIN_ASM_OBJS = $(patsubst ./linker/x86/Win/%.asm,./build/%.o,$(X86_WIN_ASM_SRCS))
-X64_LINUX_ASM_OBJS = $(patsubst ./linker/x64/Linux/%.asm,./build/%.o,$(X64_LINUX_ASM_SRCS))
-X64_WIN_ASM_OBJS = $(patsubst ./linker/x64/Win/%.asm,./build/%.o,$(X64_WIN_ASM_SRCS))
+X86_LINUX_C_SRCS = $(call rwildcard,./linker/x86/Linux/,%.c)
+X86_WIN_C_SRCS = $(call rwildcard,./linker/x86/Win/,%.c)
+X64_LINUX_C_SRCS = $(call rwildcard,./linker/x64/Linux/,%.c)
+X64_WIN_C_SRCS = $(call rwildcard,./linker/x64/Win/,%.c)
 
-X86_LINUX_C_OBJS = $(patsubst ./linker/x86/Linux/%.c,./build/%.c.o,$(X86_LINUX_C_SRCS))
-X86_WIN_C_OBJS = $(patsubst ./linker/x86/Win/%.c,./build/%.c.o,$(X86_WIN_C_SRCS))
-X64_LINUX_C_OBJS = $(patsubst ./linker/x64/Linux/%.c,./build/%.c.o,$(X64_LINUX_C_SRCS))
-X64_WIN_C_OBJS = $(patsubst ./linker/x64/Win/%.c,./build/%.c.o,$(X64_WIN_C_SRCS))
+X86_LINUX_ASM_OBJS = $(call linker_asm_objs,$(X86_LINUX_ASM_SRCS))
+X86_WIN_ASM_OBJS = $(call linker_asm_objs,$(X86_WIN_ASM_SRCS))
+X64_LINUX_ASM_OBJS = $(call linker_asm_objs,$(X64_LINUX_ASM_SRCS))
+X64_WIN_ASM_OBJS = $(call linker_asm_objs,$(X64_WIN_ASM_SRCS))
+
+X86_LINUX_C_OBJS = $(call linker_c_objs,$(X86_LINUX_C_SRCS))
+X86_WIN_C_OBJS = $(call linker_c_objs,$(X86_WIN_C_SRCS))
+X64_LINUX_C_OBJS = $(call linker_c_objs,$(X64_LINUX_C_SRCS))
+X64_WIN_C_OBJS = $(call linker_c_objs,$(X64_WIN_C_SRCS))
 
 $(BUILD_DIR):
 	mkdir -p $@
@@ -45,10 +49,18 @@ $(BUILD_DIR):
 FORCE:
 
 ./build/%.o: FORCE | $(BUILD_DIR)
-	$(NASM) -f $(TARGET_NASM_FORMAT) -g -F $(TARGET_DEBUG_FORMAT) ./linker/$(TARGET_ARCH)/$(TARGET_OS)/$*.asm -o $@
+	$(NASM) -f $(TARGET_NASM_FORMAT) -g -F $(TARGET_DEBUG_FORMAT) ./linker/$(TARGET_ARCH)/$(TARGET_OS)/STD/$*.asm -o $@
 
 ./build/%.c.o: FORCE | $(BUILD_DIR)
-	$(TARGET_CC) $(TARGET_CFLAGS) -I$(ALXWINDOW_INCLUDE) -c ./linker/$(TARGET_ARCH)/$(TARGET_OS)/$*.c -o $@
+	$(TARGET_CC) $(TARGET_CFLAGS) -I$(ALXWINDOW_INCLUDE) -c ./linker/$(TARGET_ARCH)/$(TARGET_OS)/STD/$*.c -o $@
+
+./build/linker/%.o: ./linker/%.asm FORCE | $(BUILD_DIR)
+	mkdir -p $(dir $@)
+	$(NASM) -f $(TARGET_NASM_FORMAT) -g -F $(TARGET_DEBUG_FORMAT) $< -o $@
+
+./build/linker/%.c.o: ./linker/%.c FORCE | $(BUILD_DIR)
+	mkdir -p $(dir $@)
+	$(TARGET_CC) $(TARGET_CFLAGS) -I$(ALXWINDOW_INCLUDE) -c $< -o $@
 
 all: 
 	mkdir -p $(BUILD_DIR)

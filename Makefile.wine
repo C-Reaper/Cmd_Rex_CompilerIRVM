@@ -11,10 +11,14 @@ SRC_DIR = ./src
 BUILD_DIR = ./build
 TARGET = $(BUILD_DIR)/Main.exe
 
-X64_WIN_ASM_SRCS = $(wildcard ./linker/x64/Win/*.asm)
-X64_WIN_C_SRCS = $(wildcard ./linker/x64/Win/*.c)
-X64_WIN_ASM_OBJS = $(patsubst ./linker/x64/Win/%.asm,./build/%.o,$(X64_WIN_ASM_SRCS))
-X64_WIN_C_OBJS = $(patsubst ./linker/x64/Win/%.c,./build/%.c.o,$(X64_WIN_C_SRCS))
+rwildcard = $(foreach entry,$(wildcard $1*),$(call rwildcard,$(entry)/,$2) $(filter $2,$(entry)))
+linker_asm_objs = $(foreach src,$(1),$(if $(findstring /STD/,$(src)),./build/$(notdir $(basename $(src))).o,./build/linker/$(patsubst ./linker/%,%,$(basename $(src))).o))
+linker_c_objs = $(foreach src,$(1),$(if $(findstring /STD/,$(src)),./build/$(notdir $(basename $(src))).c.o,./build/linker/$(patsubst ./linker/%,%,$(basename $(src))).c.o))
+
+X64_WIN_ASM_SRCS = $(call rwildcard,./linker/x64/Win/,%.asm)
+X64_WIN_C_SRCS = $(call rwildcard,./linker/x64/Win/,%.c)
+X64_WIN_ASM_OBJS = $(call linker_asm_objs,$(X64_WIN_ASM_SRCS))
+X64_WIN_C_OBJS = $(call linker_c_objs,$(X64_WIN_C_SRCS))
 
 $(BUILD_DIR):
 	mkdir -p $@
@@ -22,10 +26,18 @@ $(BUILD_DIR):
 .PHONY: FORCE
 FORCE:
 
-./build/%.o: ./linker/x64/Win/%.asm FORCE | $(BUILD_DIR)
+./build/%.o: FORCE | $(BUILD_DIR)
+	$(NASM) -f win64 -g -F cv8 ./linker/x64/Win/STD/$*.asm -o $@
+
+./build/%.c.o: FORCE | $(BUILD_DIR)
+	$(CC) -O0 -mavx2 -std=gnu17 -I$(ALXWINDOW_INCLUDE) -c ./linker/x64/Win/STD/$*.c -o $@
+
+./build/linker/%.o: ./linker/%.asm FORCE | $(BUILD_DIR)
+	mkdir -p $(dir $@)
 	$(NASM) -f win64 -g -F cv8 $< -o $@
 
-./build/%.c.o: ./linker/x64/Win/%.c FORCE | $(BUILD_DIR)
+./build/linker/%.c.o: ./linker/%.c FORCE | $(BUILD_DIR)
+	mkdir -p $(dir $@)
 	$(CC) -O0 -mavx2 -std=gnu17 -I$(ALXWINDOW_INCLUDE) -c $< -o $@
 
 all: 
@@ -52,7 +64,7 @@ comp_64_Win: all $(X64_WIN_ASM_OBJS) $(X64_WIN_C_OBJS)
 	WINEPREFIX=~/wine64 WINEARCH=win64 wine ./build/Output.exe; echo $$?
 
 clean:
-	rm -f $(BUILD_DIR)/*
+	rm -rf $(BUILD_DIR)
 
 dg: clean alldebug debug
 
