@@ -5,8 +5,19 @@
 bits 32
 
 extern _ExitProcess@4
+extern ___getmainargs
 global _start
+global argc
+global argv
+global argenv
 extern f.main
+
+section .bss
+align 4
+argc:        resd 1
+argv:        resd 1
+argenv:      resd 1
+startupinfo: resd 1
 
 section .text
 
@@ -32,6 +43,15 @@ section .text
 %endmacro
 
 _start:
+    and esp, -16
+    sub esp, 12
+    push dword startupinfo
+    push dword 0
+    push dword argenv
+    push dword argv
+    push dword argc
+    call ___getmainargs
+    add esp, 32
     call f.main
     push ebx
     call _ExitProcess@4

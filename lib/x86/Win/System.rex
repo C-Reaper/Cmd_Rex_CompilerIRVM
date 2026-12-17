@@ -135,7 +135,7 @@ namespace sys {
         u32 utf16_bytes = 0;
         i32 status = (i32)syscall(91,
             (asize)utf16_path, path_length * 2, (asize)&utf16_bytes,
-            (asize)path, path_length, 0, 0, 0, 0, 0
+            (asize)path, path_length, 0, 0, 0, 0, 0, 0
         );
         if status < 0 {
             sys::free(utf16_path,buffer_size);

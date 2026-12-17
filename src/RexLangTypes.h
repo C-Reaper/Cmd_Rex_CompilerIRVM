@@ -127,11 +127,31 @@ Token RexLang_Pointer_I64_Handler_Subs(RexLang* ll,Token* op,Vector* args){
     Token* a = (Token*)Vector_Get(args,0);
     Token* b = (Token*)Vector_Get(args,1);
     //printf("[Pointer]: SUBS: %s[%s]\n",a->str,b->str);
-    
+
+    CStr pointer_type = RexLang_TokenType(ll,a);
+    if(!pointer_type || !RexLang_PointerType(pointer_type)){
+        Compiler_ErrorHandler(&ll->ev,"subscript requires a pointer!");
+        return Token_Null();
+    }
+
+    CStr element_type = RexLang_GetDrefType(ll,pointer_type);
+    const int element_size = RexLang_Size(ll,element_type);
+    CStr_Free(&element_type);
+    if(element_size <= 0){
+        Compiler_ErrorHandler(&ll->ev,"cannot index pointer to type %s!",pointer_type);
+        return Token_Null();
+    }
+
+    Token element_size_token = Token_New_I64(TOKEN_NUMBER,element_size);
+    Token scaled_index = RexLang_Execute5(ll,IRVM_OP_MUL,b,&element_size_token);
+    Token_Free(&element_size_token);
+
     Token add = Token_By(TOKEN_REXLANG_ADD,"+");
     Token drf = Token_By(TOKEN_REXLANG_DRF,"*");
 
-    Token out = RexLang_Pointer_Pointer_Handler_Add(ll,&add,args);
+    TokenMap addargs = TokenMap_Make((Token[]){ Token_Cpy(a),scaled_index,Token_Null() });
+    Token out = RexLang_Pointer_Pointer_Handler_Add(ll,&add,&addargs);
+    TokenMap_Free(&addargs);
     TokenMap newargs = TokenMap_Make((Token[]){ out,Token_Null() });
     Token ret = RexLang_Pointer_Handler_Drf(ll,&drf,&newargs);
     TokenMap_Free(&newargs);
@@ -172,7 +192,7 @@ Token RexLang_Pointer_Handler_Cast(RexLang* ll,Token* op,Vector* args){
 Token RexLang_Pointer_Handler_Size(RexLang* ll,Token* op,Vector* args){
     Token* a = (Token*)Vector_Get(args,0);
     //printf("[Pointer]: SIZE: %s\n",a->str);
-    return Token_New_I64(TOKEN_NUMBER,POINTER_SIZE);
+    return Token_New_I64(TOKEN_NUMBER,ll->vm.arch_bytes);
 }
 
 
@@ -207,7 +227,7 @@ Token RexLang_Dref_Handler_Cast(RexLang* ll,Token* op,Vector* args){
 Token RexLang_Dref_Handler_Size(RexLang* ll,Token* op,Vector* args){
     Token* a = (Token*)Vector_Get(args,0);
     //printf("[Dref]: SIZE: %s\n",a->str);
-    return Token_New_I64(TOKEN_NUMBER,POINTER_SIZE);
+    return Token_New_I64(TOKEN_NUMBER,ll->vm.arch_bytes);
 }
 
 
@@ -244,7 +264,7 @@ Token RexLang_Str_Handler_Cast(RexLang* ll,Token* op,Vector* args){
 Token RexLang_Str_Handler_Size(RexLang* ll,Token* op,Vector* args){
     Token* a = (Token*)Vector_Get(args,0);
     //printf("[Str]: SIZE: %s\n",a->str);
-    return Token_New_I64(TOKEN_NUMBER,(STR_SIZE));
+    return Token_New_I64(TOKEN_NUMBER,ll->vm.arch_bytes);
 }
 
 

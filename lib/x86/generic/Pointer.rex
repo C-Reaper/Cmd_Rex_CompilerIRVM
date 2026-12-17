@@ -5,7 +5,7 @@ namespace ptr {
         u32 word_count = size / 4;
         u32 rest = size % 4;
 
-        u32 pattern = value;
+        u32 pattern = (u32)value & 0xFF;
         pattern += pattern << 8;
         pattern += pattern << 16;
 

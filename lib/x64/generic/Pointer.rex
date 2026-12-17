@@ -23,6 +23,7 @@ namespace ptr {
         u64* source_words = (u64*)src;
         u8* destination_bytes = (u8*)dst;
         u8* source_bytes = (u8*)src;
+
         u64 word_count = size / 8;
         u64 rest = size % 8;
 
@@ -33,6 +34,7 @@ namespace ptr {
             destination_bytes[word_count * 8 + i] = source_bytes[word_count * 8 + i];
         }
     }
+
 
     void mov(void* dst,void* src,asize size){
         u64* destination_words = (u64*)dst;

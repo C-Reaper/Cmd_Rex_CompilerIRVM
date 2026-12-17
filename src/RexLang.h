@@ -1119,10 +1119,13 @@ Boolean RexLang_Curly_R(RexLang* ll,TokenMap* tm){
         Scope_To(&ll->ev.sc,1);
         Scope_Pop(&ll->ev.sc);
 
-        RexLang_AppendTM(ll,TokenMap_Make((Token[]){
-            Token_By(TOKEN_IRVM_RET,"ret"),
-            Token_Null()
-        }));
+        Function* f = RexLang_FunctionIn(ll);
+        if(f && !f->f_extern){
+            RexLang_AppendTM(ll,TokenMap_Make((Token[]){
+                Token_By(TOKEN_IRVM_RET,"ret"),
+                Token_Null()
+            }));
+        }
         break;
     case TOKEN_REXLANG_IMPL:
         break;

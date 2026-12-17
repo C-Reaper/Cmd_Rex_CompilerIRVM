@@ -499,12 +499,22 @@ Function* RexLang_FunctionIn(RexLang* ll) {
     return NULL;
 }
 
-void RexLang_AppendT(RexLang* ll,Token m_t) {
-    IRVM_Function* fn = IRVM_FuncIn(&ll->vm);
+IRVM_Function* RexLang_IRVMFunctionIn(RexLang* ll) {
+    Function* f = RexLang_FunctionIn(ll);
+    if(!f) return NULL;
 
-    if(ll->vm.fns.size > 0){
-        IRVM_Function* const fn = (IRVM_Function*)Vector_Get(&ll->vm.fns,ll->vm.fns.size - 1);
-        if(fn->bbs.size == 0) PVector_Push(&fn->bbs,(IRVM_BasicBlock[]){ IRVM_BasicBlock_New(ll->vm.fns.size - 1,fn->bbs.size) },sizeof(IRVM_BasicBlock));
+    CStr name = RexLang_FunctionName(f->name);
+    IRVM_Function* fn = IRVM_FindFunc(&ll->vm,name);
+    CStr_Free(&name);
+    return fn;
+}
+
+void RexLang_AppendT(RexLang* ll,Token m_t) {
+    IRVM_Function* fn = RexLang_IRVMFunctionIn(ll);
+
+    if(fn && fn->access != IRVM_ACCESS_EXTERN){
+        const uint32_t fn_id = IRVM_FindFuncI(&ll->vm,fn->name);
+        if(fn->bbs.size == 0) PVector_Push(&fn->bbs,(IRVM_BasicBlock[]){ IRVM_BasicBlock_New(fn_id,fn->bbs.size) },sizeof(IRVM_BasicBlock));
         
         IRVM_BasicBlock* const bb = (IRVM_BasicBlock*)PVector_Get(&fn->bbs,fn->bbs.size - 1);
         if(bb->tms.size == 0) Vector_Push(&bb->tms,(TokenMap[]){ TokenMap_New() });
@@ -516,11 +526,11 @@ void RexLang_AppendT(RexLang* ll,Token m_t) {
     }
 }
 void RexLang_AppendTM(RexLang* ll,TokenMap m_tm) {
-    IRVM_Function* fn = IRVM_FuncIn(&ll->vm);
+    IRVM_Function* fn = RexLang_IRVMFunctionIn(ll);
 
-    if(ll->vm.fns.size > 0){
-        IRVM_Function* const fn = (IRVM_Function*)Vector_Get(&ll->vm.fns,ll->vm.fns.size - 1);
-        if(fn->bbs.size == 0) PVector_Push(&fn->bbs,(IRVM_BasicBlock[]){ IRVM_BasicBlock_New(ll->vm.fns.size - 1,fn->bbs.size) },sizeof(IRVM_BasicBlock));
+    if(fn && fn->access != IRVM_ACCESS_EXTERN){
+        const uint32_t fn_id = IRVM_FindFuncI(&ll->vm,fn->name);
+        if(fn->bbs.size == 0) PVector_Push(&fn->bbs,(IRVM_BasicBlock[]){ IRVM_BasicBlock_New(fn_id,fn->bbs.size) },sizeof(IRVM_BasicBlock));
         
         IRVM_BasicBlock* const bb = (IRVM_BasicBlock*)PVector_Get(&fn->bbs,fn->bbs.size - 1);
         Vector_Push(&bb->tms,&m_tm);

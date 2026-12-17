@@ -43,36 +43,56 @@ int main(int argc,char** argv){
         //IRVM_AddScript(&vm,PATH_IRVM);
         
         IRVM_Build_Split(&vm);
-        IRVM_Build(&vm);
-        IRVM_Optimiser_Exe(&vm,0U,(
-            IRVM_OPTIMISATION_AS    |
-            IRVM_OPTIMISATION_SR    |
-            IRVM_OPTIMISATION_CF    |
-            IRVM_OPTIMISATION_CP    |
-            IRVM_OPTIMISATION_CPP   |
-            IRVM_OPTIMISATION_DCE   |
-            IRVM_OPTIMISATION_UFE   |
-            IRVM_OPTIMISATION_CSE   |
-            IRVM_OPTIMISATION_BBS   |
-            IRVM_OPTIMISATION_BS    |
-            IRVM_OPTIMISATION_UCE   |
-            IRVM_OPTIMISATION_COR   |
-            IRVM_OPTIMISATION_INC   |
-            IRVM_OPTIMISATION_M2R   |
-            IRVM_OPTIMISATION_PR    |
-            0
-        ));
+        
+        if(!vm.error_state)
+            IRVM_Build(&vm);
+
+        if(vm.error_state)
+            status = 1;
+
+        if(!status){
+            IRVM_Optimiser_Exe(&vm,0U,(
+                IRVM_OPTIMISATION_AS    |
+                IRVM_OPTIMISATION_SR    |
+                IRVM_OPTIMISATION_CF    |
+                IRVM_OPTIMISATION_CP    |
+                IRVM_OPTIMISATION_CPP   |
+                IRVM_OPTIMISATION_DCE   |
+                IRVM_OPTIMISATION_UFE   |
+                IRVM_OPTIMISATION_CSE   |
+                IRVM_OPTIMISATION_BBS   |
+                IRVM_OPTIMISATION_BS    |
+                IRVM_OPTIMISATION_UCE   |
+                IRVM_OPTIMISATION_COR   |
+                IRVM_OPTIMISATION_INC   |
+                IRVM_OPTIMISATION_M2R   |
+                IRVM_OPTIMISATION_PR    |
+                0
+            ));
+            if(vm.error_state)
+                status = 1;
+        }
+
+        /*
+        .l, .f
+        brc und jmp übergang
+        union, enum
+        */
         
         //IRVM_PrintFnInfo(&vm);
-        IRVM_Save(&vm,PATH_OPT_IRVM);
-        //IRVM_Free(&vm);
-        
-        IRVM_Comp exe = IRVM_Comp_New(vm,PATH_ASM);
-        IRVM_Comp_Build(&exe);
-        IRVM_Comp_CreateOutput(&exe);
-        
-        if(exe.state) status = 1;        
-        IRVM_Comp_Free(&exe);
+        if(!status){
+            IRVM_Save(&vm,PATH_OPT_IRVM);
+
+            IRVM_Comp exe = IRVM_Comp_New(vm,PATH_ASM);
+            IRVM_Comp_Build(&exe);
+            if(!exe.state)
+                IRVM_Comp_CreateOutput(&exe);
+
+            if(exe.state) status = 1;
+            IRVM_Comp_Free(&exe);
+        }else{
+            IRVM_Free(&vm);
+        }
     }
 
     RexLang_Free(&ll);
