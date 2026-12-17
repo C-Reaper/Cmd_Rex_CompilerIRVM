@@ -83,7 +83,7 @@ namespace sys {
         syscall(54,fd,cmd,arg,0,0,0);
     }
 
-    void nanosleep(asize nanos) {
+    bool nanosleep(u32 nanos) {
         Timespec rqtp;
 
         rqtp.tv_sec_low = nanos / 1000000000;
@@ -91,7 +91,7 @@ namespace sys {
         rqtp.tv_nsec_low = nanos % 1000000000;
         rqtp.tv_nsec_high = 0;
 
-        syscall(407,(asize)&rqtp,0,0,0,0,0);
+        return syscall(407,CLOCK_MONOTONIC,0,(asize)&rqtp,0,0,0) == 0;
     }
 
     void exit(u32 code) {
@@ -102,37 +102,23 @@ namespace sys {
         return syscall(403,clock_id,(asize)result,0,0,0,0);
     }
 
-    u32 nanos(){
+    bool monotonic(u32* seconds,u32* nanoseconds){
+        if seconds == null || nanoseconds == null { return false; }
         Timespec sp;
-        if sys::clock_time(CLOCK_MONOTONIC,&sp) < 0 { return 0; }
-        return sp.tv_nsec_low;
-    }
-    u32 secs(){
-        Timespec sp;
-        if sys::clock_time(CLOCK_MONOTONIC,&sp) < 0 { return 0; }
-        return sp.tv_sec_low;
-    }
-    u32 epoch_nanos(){
-        Timespec sp;
-        if sys::clock_time(CLOCK_REALTIME,&sp) < 0 { return 0; }
-        return sp.tv_nsec_low;
-    }
-    u32 epoch_secs(){
-        Timespec sp;
-        if sys::clock_time(CLOCK_REALTIME,&sp) < 0 { return 0; }
-        return sp.tv_sec_low;
+        if sys::clock_time(CLOCK_MONOTONIC,&sp) < 0 { return false; }
+        if sp.tv_sec_high != 0 || sp.tv_nsec_high != 0 { return false; }
+        *seconds = sp.tv_sec_low;
+        *nanoseconds = sp.tv_nsec_low;
+        return true;
     }
 
-    u64 time_nano(){
-        u64 seconds = sys::secs();
-        u64 nanoseconds = sys::nanos();
-        u64 billion = 1000000000;
-        return seconds * billion + nanoseconds;
-    }
-    u64 time_micro(){
-        return sys::time_nano() / 1000;
-    }
-    u64 time_milli(){
-        return sys::time_nano() / 1000000;
+    bool realtime(u32* seconds,u32* nanoseconds){
+        if seconds == null || nanoseconds == null { return false; }
+        Timespec sp;
+        if sys::clock_time(CLOCK_REALTIME,&sp) < 0 { return false; }
+        if sp.tv_sec_high != 0 || sp.tv_nsec_high != 0 { return false; }
+        *seconds = sp.tv_sec_low;
+        *nanoseconds = sp.tv_nsec_low;
+        return true;
     }
 }

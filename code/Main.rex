@@ -18,39 +18,27 @@ import Jmp;
 import Parg;
 
 global i32 main(){
-    asize argc = parg::argc();
-    i8** argv = parg::argv();
-    i8** environment = parg::argenv();
+    time::DateTime dt;
+    time::now(&dt);
 
-    io::print("argc: ");
-    io::print_uint(argc);
-    io::print_char(10);
-
-    io::print("argv:");
-    io::print_char(10);
-    if argv != null {
-        for asize i = 0,i<argc,i+=1 {
-            io::print("  argv[");
-            io::print_uint(i);
-            io::print("]: ");
-            i8* value = argv[i];
-            io::print(value);
-            io::print_char(10);
-        }
-    }
-
-    io::print("environment (first 10 entries):");
-    io::print_char(10);
-    if environment != null {
-        for asize i = 0,i<10 && environment[i] != null,i+=1 {
-            io::print("  argenv[");
-            io::print_uint(i);
-            io::print("]: ");
-            i8* value = environment[i];
-            io::print(value);
-            io::print_char(10);
-        }
-    }
-
+    io::print("\nYear: ");
+    io::print_uint(dt.year);
+    io::print("\nMonth: ");
+    io::print_uint(dt.month);
+    io::print("\nDay: ");
+    io::print_uint(dt.day);
+    io::print("\nWeekday: ");
+    io::print_uint(dt.weekday);
+    io::print("\nYearday: ");
+    io::print_uint(dt.yearday);
+    io::print("\nHour: ");
+    io::print_uint(dt.hour);
+    io::print("\nMinute: ");
+    io::print_uint(dt.minute);
+    io::print("\nSecond: ");
+    io::print_uint(dt.second);
+    io::print("\nNanosecond: ");
+    io::print_uint(dt.nanosecond);
+    
     return 0;
 }

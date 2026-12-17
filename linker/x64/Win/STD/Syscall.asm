@@ -8,10 +8,35 @@ bits 64
 global f.sys.stdout
 global f.sys.stderr
 global f.sys.stdin
+global f.sys.get_monotonic
+
+extern GetTickCount64
 
 ; Windows x64 function ABI adapter
 ; IRVM: RSI, RDI, R8, R9, R10, R11, stack
 ; Windows: RCX, RDX, R8, R9, stack
+
+f.sys.get_monotonic:
+    push rbp
+    mov rbp, rsp
+    push r12
+    push r13
+    sub rsp, 0x20
+    mov r12, rsi
+    mov r13, rdi
+    call GetTickCount64
+    xor edx, edx
+    mov ecx, 1000
+    div rcx
+    mov [r12], eax
+    imul edx, edx, 1000000
+    mov [r13], edx
+    add rsp, 0x20
+    pop r13
+    pop r12
+    mov rsp, rbp
+    pop rbp
+    ret
 
 %macro WIN_WRAPPER 13
 global %1

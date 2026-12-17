@@ -23,10 +23,104 @@ cstr.7: db 'f','a','l','s','e',0
 cstr.8: db '0',0
 cstr.9: db 't','r','u','e',0
 cstr.10: db '1',0
+cstr.11: db '-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-',' ','A','l','l','o','c','a','t','o','r',' ','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-',10,0
+cstr.12: db '|',' ','M','e','m','o','r','y',':',0
+cstr.13: db 10,0
+cstr.14: db '|',' ','L','e','n','g','t','h',':',0
+cstr.15: db 10,0
+cstr.16: db '|',' ','B','l','o','c','k',':',0
+cstr.17: db 10,0
+cstr.18: db '-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-',10,0
+cstr.19: db '-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-',' ','V','e','c','t','o','r',' ','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-',10,0
+cstr.20: db 10,0
+cstr.21: db '|',' ','H','e','a','d','e','r',':',' ',0
+cstr.22: db '|',' ','E','l','e','m','e','n','t',':',' ',0
+cstr.23: db 10,0
+cstr.24: db '-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-',10,0
+cstr.25: db '-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-',' ','L','i','s','t',' ','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-',10,0
+cstr.26: db 10,0
+cstr.27: db '|',' ','H','e','a','d','e','r',':',' ',' ','C','o','u','n','t',':',' ',0
+cstr.28: db '|',' ','E','l','e','m','e','n','t',':',' ',0
+cstr.29: db 'S','i','z','e',':',' ',0
+cstr.30: db 10,0
+cstr.31: db '-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-','-',10,0
+cstr.32: db 10,'Y','e','a','r',':',' ',0
+cstr.33: db 10,'M','o','n','t','h',':',' ',0
+cstr.34: db 10,'D','a','y',':',' ',0
+cstr.35: db 10,'W','e','e','k','d','a','y',':',' ',0
+cstr.36: db 10,'Y','e','a','r','d','a','y',':',' ',0
+cstr.37: db 10,'H','o','u','r',':',' ',0
+cstr.38: db 10,'M','i','n','u','t','e',':',' ',0
+cstr.39: db 10,'S','e','c','o','n','d',':',' ',0
+cstr.40: db 10,'N','a','n','o','s','e','c','o','n','d',':',' ',0
 
 section .bss
 
 section .text
+
+f.cstr.len:
+    push rbp 
+    mov rbp , rsp 
+    mov r15 , 0 
+    jmp .l.0_WHILE2_0 
+    .l.0_WHILE2_0 : 
+    mov r14 , rsi 
+    add r14 , r15 
+    mov r13b , BYTE[r14] 
+    cmp r13b , 0 
+    setne r14b 
+    cmp r14b , 0 
+    jne .l.2_WHILE2_0 
+    jmp .l.1_WHILE2_0 
+    .l.2_WHILE2_0 : 
+    add r15 , 1 
+    jmp .l.0_WHILE2_0 
+    .l.1_WHILE2_0 : 
+    mov rbx , r15 
+    mov rsp , rbp 
+    pop rbp 
+    ret 
+
+f.math.uint.logb:
+    push rbp 
+    mov rbp , rsp 
+    mov r15 , -1 
+    mov r14 , rdi 
+    jmp .l.0_WHILE2_16 
+    .l.0_WHILE2_16 : 
+    cmp r14 , 0 
+    seta r13b 
+    cmp r13b , 0 
+    jne .l.2_WHILE2_16 
+    jmp .l.1_WHILE2_16 
+    .l.2_WHILE2_16 : 
+    mov rax , r14 
+    xor rdx , rdx 
+    div rsi 
+    mov r14 , rax 
+    add r15 , 1 
+    jmp .l.0_WHILE2_16 
+    .l.1_WHILE2_16 : 
+    mov rbx , r15 
+    mov rsp , rbp 
+    pop rbp 
+    ret 
+
+f.math.uint.log10:
+    push rbp 
+    mov rbp , rsp 
+    mov QWORD[rbp - 16] , rbx 
+    mov rdi , rsi 
+    mov rsi , 10 
+    sub rsp , 16 
+    call f.math.uint.logb 
+    add rsp , 16 
+    mov r15 , rbx 
+    mov rbx , QWORD[rbp - 16] 
+    mov rbx , r15 
+    mov rsp , rbp 
+    pop rbp 
+    ret 
 
 f.sys.write:
     push rbp 
@@ -65,25 +159,98 @@ f.sys.exit:
     pop rbp 
     ret 
 
-f.cstr.len:
+f.sys.clock_time:
     push rbp 
     mov rbp , rsp 
-    mov r15 , 0 
-    jmp .l.0_WHILE2_5 
-    .l.0_WHILE2_5 : 
-    mov r14 , rsi 
-    add r14 , r15 
-    mov r13b , BYTE[r14] 
+    mov DWORD[rbp - 12] , ebx 
+    movsxd rdx , esi 
+    mov rsi , 228 
+    mov r8 , rdi 
+    mov rdi , rdx 
+    mov r9 , 0 
+    mov r10 , 0 
+    mov r11 , 0 
+    sub rsp , 12 
+    call f.syscall 
+    add rsp , 12 
+    mov r15 , rbx 
+    mov ebx , DWORD[rbp - 12] 
+    mov ebx , r15d 
+    mov rsp , rbp 
+    pop rbp 
+    ret 
+
+f.sys.realtime:
+    push rbp 
+    mov rbp , rsp 
+    cmp rsi , 0 
+    sete r15b 
+    cmp rdi , 0 
+    sete r14b 
+    mov r13b , r15b 
+    or r13b , r14b 
     cmp r13b , 0 
+    jne .l.0_IF2_26 
+    jmp .l.1_IF2_26 
+    .l.0_IF2_26 : 
+    mov bl , 0 
+    mov rsp , rbp 
+    pop rbp 
+    ret 
+    .l.1_IF2_26 : 
+    lea r15 , BYTE[rbp - 24] 
+    mov BYTE[rbp - 25] , bl 
+    mov QWORD[rbp - 33] , rsi 
+    mov QWORD[rbp - 41] , rdi 
+    mov esi , 0 
+    mov rdi , r15 
+    sub rsp , 41 
+    call f.sys.clock_time 
+    add rsp , 41 
+    mov rdi , QWORD[rbp - 41] 
+    mov rsi , QWORD[rbp - 33] 
+    mov r14d , ebx 
+    mov bl , BYTE[rbp - 25] 
+    cmp r14d , 0 
+    setl r15b 
+    cmp r15b , 0 
+    jne .l.0_IF2_27 
+    jmp .l.1_IF2_27 
+    .l.0_IF2_27 : 
+    mov bl , 0 
+    mov rsp , rbp 
+    pop rbp 
+    ret 
+    .l.1_IF2_27 : 
+    lea r15 , BYTE[rbp - 24] 
+    add r15 , 4 
+    mov r14d , DWORD[r15] 
+    cmp r14d , 0 
+    setne r15b 
+    lea r14 , BYTE[rbp - 24] 
+    add r14 , 12 
+    mov r13d , DWORD[r14] 
+    cmp r13d , 0 
     setne r14b 
-    cmp r14b , 0 
-    jne .l.2_WHILE2_5 
-    jmp .l.1_WHILE2_5 
-    .l.2_WHILE2_5 : 
-    add r15 , 1 
-    jmp .l.0_WHILE2_5 
-    .l.1_WHILE2_5 : 
-    mov rbx , r15 
+    mov r13b , r15b 
+    or r13b , r14b 
+    cmp r13b , 0 
+    jne .l.0_IF2_28 
+    jmp .l.1_IF2_28 
+    .l.0_IF2_28 : 
+    mov bl , 0 
+    mov rsp , rbp 
+    pop rbp 
+    ret 
+    .l.1_IF2_28 : 
+    lea r15 , BYTE[rbp - 24] 
+    mov r14d , DWORD[r15] 
+    mov DWORD[rsi] , r14d 
+    lea r15 , BYTE[rbp - 24] 
+    add r15 , 8 
+    mov r14d , DWORD[r15] 
+    mov DWORD[rdi] , r14d 
+    mov bl , 1 
     mov rsp , rbp 
     pop rbp 
     ret 
@@ -98,9 +265,13 @@ f.ptr.set:
     mov r12 , 8 
     div r12 
     mov r12 , rdx 
-    mov r11 , rdi 
+    xor rdx , rdx 
+    mov dl , dil 
+    mov r11 , rdx 
     shl r11 , 8 
-    mov r10 , rdi 
+    xor rdx , rdx 
+    mov dl , dil 
+    mov r10 , rdx 
     add r10 , r11 
     mov r11 , r10 
     shl r11 , 16 
@@ -150,247 +321,31 @@ f.ptr.set:
     pop rbp 
     ret 
 
-f.math.uint.logb:
+f.io.print:
     push rbp 
     mov rbp , rsp 
-    mov r15 , -1 
-    mov r14 , rdi 
-    jmp .l.0_WHILE2_22 
-    .l.0_WHILE2_22 : 
-    cmp r14 , 0 
-    seta r13b 
-    cmp r13b , 0 
-    jne .l.2_WHILE2_22 
-    jmp .l.1_WHILE2_22 
-    .l.2_WHILE2_22 : 
-    mov rax , r14 
-    xor rdx , rdx 
-    div rsi 
-    mov r14 , rax 
-    add r15 , 1 
-    jmp .l.0_WHILE2_22 
-    .l.1_WHILE2_22 : 
-    mov rbx , r15 
-    mov rsp , rbp 
-    pop rbp 
-    ret 
-
-f.math.uint.log10:
-    push rbp 
-    mov rbp , rsp 
-    mov QWORD[rbp - 16] , rbx 
-    mov rdi , rsi 
-    mov rsi , 10 
+    mov QWORD[rbp - 16] , rsi 
+    mov rsi , QWORD[rbp - 16] 
     sub rsp , 16 
-    call f.math.uint.logb 
-    add rsp , 16 
-    mov r15 , rbx 
-    mov rbx , QWORD[rbp - 16] 
-    mov rbx , r15 
-    mov rsp , rbp 
-    pop rbp 
-    ret 
-
-f.parse.uint.get:
-    push rbp 
-    mov rbp , rsp 
-    cmp rdi , 0 
-    sete r13b 
-    cmp r13b , 0 
-    jne .l.0_IF2_34 
-    jmp .l.1_IF2_34 
-    .l.0_IF2_34 : 
-    mov BYTE[rsi] , 48 
-    jmp .l.1_LOG2_34 
-    .l.1_IF2_34 : 
-    mov QWORD[rbp - 16] , rsi 
-    mov QWORD[rbp - 24] , rdi 
-    mov QWORD[rbp - 32] , r14 
-    mov QWORD[rbp - 40] , r15 
-    mov rsi , QWORD[rbp - 24] 
-    sub rsp , 40 
-    call f.math.uint.log10 
-    add rsp , 40 
-    mov r15 , QWORD[rbp - 40] 
-    mov r14 , QWORD[rbp - 32] 
-    mov rdi , QWORD[rbp - 24] 
-    mov rsi , QWORD[rbp - 16] 
-    mov r13 , rbx 
-    mov r15 , rdi 
-    mov r14 , r13 
-    jmp .l.0_FOR4_4 
-    .l.0_FOR4_4 : 
-    cmp r14 , 0 
-    setge r13b 
-    cmp r13b , 0 
-    jne .l.2_FOR4_4 
-    jmp .l.1_FOR4_4 
-    .l.2_FOR4_4 : 
-    mov rax , r15 
-    xor rdx , rdx 
-    mov r13 , 10 
-    div r13 
-    mov r13 , rdx 
-    mov r12 , rsi 
-    add r12 , r14 
-    mov r11 , r13 
-    add r11 , 48 
-    mov BYTE[r12] , r11b 
-    mov rax , r15 
-    xor rdx , rdx 
-    mov r13 , 10 
-    div r13 
-    mov r15 , rax 
-    sub r14 , 1 
-    jmp .l.0_FOR4_4 
-    .l.1_FOR4_4 : 
-    jmp .l.1_LOG2_34 
-    .l.1_LOG2_34 : 
-    mov rsp , rbp 
-    pop rbp 
-    ret 
-
-f.parse.int.get:
-    push rbp 
-    mov rbp , rsp 
-    cmp rdi , 0 
-    sete r11b 
-    cmp r11b , 0 
-    jne .l.0_IF2_37 
-    jmp .l.1_IF2_37 
-    .l.0_IF2_37 : 
-    mov BYTE[rsi] , 48 
-    jmp .l.1_LOG2_37 
-    .l.1_IF2_37 : 
-    cmp rdi , 0 
-    setl r11b 
-    cmp r11b , 0 
-    jne .l.0_IF3_13 
-    mov r15 , rdi 
-    mov r14 , 0 
-    jmp .l.1_IF3_13 
-    .l.0_IF3_13 : 
-    mov BYTE[rsi] , 45 
-    mov r15 , rdi 
-    neg r15 
-    mov r14 , 1 
-    jmp .l.1_IF3_13 
-    .l.1_IF3_13 : 
-    mov QWORD[rbp - 16] , rsi 
-    mov QWORD[rbp - 24] , rdi 
-    mov QWORD[rbp - 32] , r12 
-    mov QWORD[rbp - 40] , r13 
-    mov QWORD[rbp - 48] , r14 
-    mov QWORD[rbp - 56] , r15 
-    mov rsi , QWORD[rbp - 56] 
-    sub rsp , 56 
-    call f.math.uint.log10 
-    add rsp , 56 
-    mov r15 , QWORD[rbp - 56] 
-    mov r14 , QWORD[rbp - 48] 
-    mov r13 , QWORD[rbp - 40] 
-    mov r12 , QWORD[rbp - 32] 
-    mov rdi , QWORD[rbp - 24] 
-    mov rsi , QWORD[rbp - 16] 
-    mov r11 , rbx 
-    mov r12 , r14 
-    add r12 , r11 
-    mov r13 , r15 
-    jmp .l.0_FOR4_7 
-    .l.0_FOR4_7 : 
-    cmp r12 , r14 
-    setge r11b 
-    cmp r11b , 0 
-    jne .l.2_FOR4_7 
-    jmp .l.1_FOR4_7 
-    .l.2_FOR4_7 : 
-    mov rax , r13 
-    xor rdx , rdx 
-    mov r11 , 10 
-    idiv r11 
-    mov r11 , rdx 
-    mov r10 , rsi 
-    add r10 , r12 
-    mov r9 , r11 
-    add r9 , 48 
-    mov BYTE[r10] , r9b 
-    mov rax , r13 
-    xor rdx , rdx 
-    mov r11 , 10 
-    idiv r11 
-    mov r13 , rax 
-    sub r12 , 1 
-    jmp .l.0_FOR4_7 
-    .l.1_FOR4_7 : 
-    jmp .l.1_LOG2_37 
-    .l.1_LOG2_37 : 
-    mov rsp , rbp 
-    pop rbp 
-    ret 
-
-f.io.print_char:
-    push rbp 
-    mov rbp , rsp 
-    mov BYTE[rbp - 9] , sil 
-    sub rsp , 9 
-    call f.sys.stdout 
-    add rsp , 9 
-    mov r15 , rbx 
-    lea r14 , BYTE[rbp - 9] 
-    mov rsi , r15 
-    mov rdi , r14 
-    mov r8 , 1 
-    sub rsp , 9 
-    call f.sys.write 
-    add rsp , 9 
-    mov r13 , rbx 
-    mov rsp , rbp 
-    pop rbp 
-    ret 
-
-f.io.print_int:
-    push rbp 
-    mov rbp , rsp 
-    lea r15 , BYTE[rbp - 32] 
-    mov QWORD[rbp - 40] , rsi 
-    mov QWORD[rbp - 48] , r15 
-    mov rsi , QWORD[rbp - 48] 
-    mov dil , 0 
-    mov r8 , 24 
-    sub rsp , 48 
-    call f.ptr.set 
-    add rsp , 48 
-    mov r15 , QWORD[rbp - 48] 
-    mov rsi , QWORD[rbp - 40] 
-    mov QWORD[rbp - 40] , r15 
-    mov rdi , rsi 
-    mov rsi , QWORD[rbp - 40] 
-    sub rsp , 40 
-    call f.parse.int.get 
-    add rsp , 40 
-    mov r15 , QWORD[rbp - 40] 
-    mov QWORD[rbp - 40] , r15 
-    mov rsi , QWORD[rbp - 40] 
-    sub rsp , 40 
     call f.cstr.len 
-    add rsp , 40 
-    mov r15 , QWORD[rbp - 40] 
-    mov r14 , rbx 
-    mov QWORD[rbp - 40] , r14 
-    mov QWORD[rbp - 48] , r15 
-    sub rsp , 48 
+    add rsp , 16 
+    mov rsi , QWORD[rbp - 16] 
+    mov r15 , rbx 
+    mov QWORD[rbp - 16] , rsi 
+    mov QWORD[rbp - 24] , r15 
+    sub rsp , 24 
     call f.sys.stdout 
-    add rsp , 48 
-    mov r15 , QWORD[rbp - 48] 
-    mov r14 , QWORD[rbp - 40] 
-    mov r13 , rbx 
-    mov rsi , r13 
-    mov rdi , r15 
-    mov r8 , r14 
-    sub rsp , 32 
+    add rsp , 24 
+    mov r15 , QWORD[rbp - 24] 
+    mov rsi , QWORD[rbp - 16] 
+    mov r14 , rbx 
+    mov rdi , rsi 
+    mov rsi , r14 
+    mov r8 , r15 
+    sub rsp , 8 
     call f.sys.write 
-    add rsp , 32 
-    mov r12 , rbx 
+    add rsp , 8 
+    mov r13 , rbx 
     mov rsp , rbp 
     pop rbp 
     ret 
@@ -442,51 +397,711 @@ f.io.print_uint:
     pop rbp 
     ret 
 
-f.main:
+f.parse.uint.get:
+    push rbp 
+    mov rbp , rsp 
+    cmp rdi , 0 
+    sete r13b 
+    cmp r13b , 0 
+    jne .l.0_IF2_36 
+    jmp .l.1_IF2_36 
+    .l.0_IF2_36 : 
+    mov BYTE[rsi] , 48 
+    jmp .l.1_LOG2_36 
+    .l.1_IF2_36 : 
+    mov QWORD[rbp - 16] , rsi 
+    mov QWORD[rbp - 24] , rdi 
+    mov QWORD[rbp - 32] , r14 
+    mov QWORD[rbp - 40] , r15 
+    mov rsi , QWORD[rbp - 24] 
+    sub rsp , 40 
+    call f.math.uint.log10 
+    add rsp , 40 
+    mov r15 , QWORD[rbp - 40] 
+    mov r14 , QWORD[rbp - 32] 
+    mov rdi , QWORD[rbp - 24] 
+    mov rsi , QWORD[rbp - 16] 
+    mov r13 , rbx 
+    mov r15 , rdi 
+    mov r14 , r13 
+    jmp .l.0_FOR4_4 
+    .l.0_FOR4_4 : 
+    cmp r14 , 0 
+    setge r13b 
+    cmp r13b , 0 
+    jne .l.2_FOR4_4 
+    jmp .l.1_FOR4_4 
+    .l.2_FOR4_4 : 
+    mov rax , r15 
+    xor rdx , rdx 
+    mov r13 , 10 
+    div r13 
+    mov r13 , rdx 
+    mov r12 , rsi 
+    add r12 , r14 
+    mov r11 , r13 
+    add r11 , 48 
+    mov BYTE[r12] , r11b 
+    mov rax , r15 
+    xor rdx , rdx 
+    mov r13 , 10 
+    div r13 
+    mov r15 , rax 
+    sub r14 , 1 
+    jmp .l.0_FOR4_4 
+    .l.1_FOR4_4 : 
+    jmp .l.1_LOG2_36 
+    .l.1_LOG2_36 : 
+    mov rsp , rbp 
+    pop rbp 
+    ret 
+
+f.time.is_leap_year:
+    push rbp 
+    mov rbp , rsp 
+    mov eax , esi 
+    xor edx , edx 
+    mov r15d , 4 
+    div r15d 
+    mov r14d , edx 
+    cmp r14d , 0 
+    sete r13b 
+    mov eax , esi 
+    xor edx , edx 
+    mov r14d , 100 
+    div r14d 
+    mov r12d , edx 
+    cmp r12d , 0 
+    setne r11b 
+    mov eax , esi 
+    xor edx , edx 
+    mov r12d , 400 
+    div r12d 
+    mov r12d , edx 
+    cmp r12d , 0 
+    sete r10b 
+    mov r12b , r11b 
+    or r12b , r10b 
+    mov r11b , r13b 
+    and r11b , r12b 
+    mov bl , r11b 
+    mov rsp , rbp 
+    pop rbp 
+    ret 
+
+f.time.days_in_month:
+    push rbp 
+    mov rbp , rsp 
+    cmp edi , 2 
+    sete r13b 
+    cmp r13b , 0 
+    jne .l.0_IF2_72 
+    jmp .l.1_IF2_72 
+    .l.0_IF2_72 : 
+    mov DWORD[rbp - 12] , ebx 
+    mov DWORD[rbp - 16] , edi 
+    sub rsp , 16 
+    call f.time.is_leap_year 
+    add rsp , 16 
+    mov edi , DWORD[rbp - 16] 
+    mov r13b , bl 
+    mov ebx , DWORD[rbp - 12] 
+    cmp r13b , 0 
+    jne .l.0_IF3_23 
+    jmp .l.1_IF3_23 
+    .l.0_IF3_23 : 
+    mov ebx , 29 
+    mov rsp , rbp 
+    pop rbp 
+    ret 
+    .l.1_IF3_23 : 
+    mov ebx , 28 
+    mov rsp , rbp 
+    pop rbp 
+    ret 
+    .l.1_IF2_72 : 
+    cmp edi , 4 
+    sete r13b 
+    cmp edi , 6 
+    sete r12b 
+    mov r11b , r13b 
+    or r11b , r12b 
+    cmp edi , 9 
+    sete r13b 
+    mov r12b , r11b 
+    or r12b , r13b 
+    cmp edi , 11 
+    sete r13b 
+    mov r11b , r12b 
+    or r11b , r13b 
+    cmp r11b , 0 
+    jne .l.0_IF2_73 
+    jmp .l.1_IF2_73 
+    .l.0_IF2_73 : 
+    mov ebx , 30 
+    mov rsp , rbp 
+    pop rbp 
+    ret 
+    .l.1_IF2_73 : 
+    cmp edi , 1 
+    setae r13b 
+    cmp edi , 12 
+    setbe r12b 
+    mov r11b , r13b 
+    and r11b , r12b 
+    cmp r11b , 0 
+    jne .l.0_IF2_74 
+    jmp .l.1_IF2_74 
+    .l.0_IF2_74 : 
+    mov ebx , 31 
+    mov rsp , rbp 
+    pop rbp 
+    ret 
+    .l.1_IF2_74 : 
+    mov ebx , 0 
+    mov rsp , rbp 
+    pop rbp 
+    ret 
+
+f.time.day_number:
+    push rbp 
+    mov rbp , rsp 
+    mov eax , esi 
+    xor edx , edx 
+    mov r13d , 86400 
+    div r13d 
+    mov r12d , eax 
+    mov ebx , r12d 
+    mov rsp , rbp 
+    pop rbp 
+    ret 
+
+f.time.year_from_days:
     push rbp 
     mov rbp , rsp 
     mov DWORD[rbp - 12] , ebx 
-    mov rsi , 255 
-    sub rsp , 12 
+    mov QWORD[rbp - 20] , rsi 
+    mov DWORD[rbp - 24] , r9d 
+    mov DWORD[rbp - 28] , r10d 
+    mov DWORD[rbp - 32] , r11d 
+    mov DWORD[rbp - 36] , r12d 
+    mov esi , 1970 
+    sub rsp , 36 
+    call f.time.is_leap_year 
+    add rsp , 36 
+    mov r12d , DWORD[rbp - 36] 
+    mov r11d , DWORD[rbp - 32] 
+    mov r10d , DWORD[rbp - 28] 
+    mov r9d , DWORD[rbp - 24] 
+    mov rsi , QWORD[rbp - 20] 
+    mov r8b , bl 
+    mov ebx , DWORD[rbp - 12] 
+    cmp r8b , 0 
+    jne .l.0_IF2_78 
+    mov r12d , 365 
+    jmp .l.1_IF2_78 
+    .l.0_IF2_78 : 
+    mov r12d , 366 
+    jmp .l.1_IF2_78 
+    .l.1_IF2_78 : 
+    mov r11d , 1970 
+    mov r10d , r12d 
+    jmp .l.0_WHILE2_79 
+    .l.0_WHILE2_79 : 
+    mov r8d , DWORD[rsi] 
+    cmp r8d , r10d 
+    setae dil 
+    cmp dil , 0 
+    jne .l.2_WHILE2_79 
+    jmp .l.1_WHILE2_79 
+    .l.2_WHILE2_79 : 
+    mov r8d , DWORD[rsi] 
+    mov edi , r8d 
+    sub edi , r10d 
+    mov DWORD[rsi] , edi 
+    mov r8d , r11d 
+    add r8d , 1 
+    mov DWORD[rbp - 12] , ebx 
+    mov QWORD[rbp - 20] , rsi 
+    mov DWORD[rbp - 24] , r8d 
+    mov DWORD[rbp - 28] , r9d 
+    mov DWORD[rbp - 32] , r10d 
+    mov DWORD[rbp - 36] , r11d 
+    mov DWORD[rbp - 40] , r12d 
+    mov esi , DWORD[rbp - 24] 
+    sub rsp , 40 
+    call f.time.is_leap_year 
+    add rsp , 40 
+    mov r12d , DWORD[rbp - 40] 
+    mov r11d , DWORD[rbp - 36] 
+    mov r10d , DWORD[rbp - 32] 
+    mov r9d , DWORD[rbp - 28] 
+    mov r8d , DWORD[rbp - 24] 
+    mov rsi , QWORD[rbp - 20] 
+    mov dil , bl 
+    mov ebx , DWORD[rbp - 12] 
+    cmp dil , 0 
+    jne .l.0_IF3_24 
+    mov r9d , 365 
+    jmp .l.1_IF3_24 
+    .l.0_IF3_24 : 
+    mov r9d , 366 
+    jmp .l.1_IF3_24 
+    .l.1_IF3_24 : 
+    mov r11d , r8d 
+    mov r10d , r9d 
+    jmp .l.0_WHILE2_79 
+    .l.1_WHILE2_79 : 
+    mov ebx , r11d 
+    mov rsp , rbp 
+    pop rbp 
+    ret 
+
+f.time.month_from_days:
+    push rbp 
+    mov rbp , rsp 
+    mov DWORD[rbp - 12] , ebx 
+    mov QWORD[rbp - 20] , rsi 
+    mov DWORD[rbp - 24] , edi 
+    mov DWORD[rbp - 28] , r12d 
+    mov esi , DWORD[rbp - 24] 
+    mov edi , 1 
+    sub rsp , 28 
+    call f.time.days_in_month 
+    add rsp , 28 
+    mov r12d , DWORD[rbp - 28] 
+    mov edi , DWORD[rbp - 24] 
+    mov rsi , QWORD[rbp - 20] 
+    mov r11d , ebx 
+    mov ebx , DWORD[rbp - 12] 
+    mov r12d , 1 
+    jmp .l.0_WHILE2_80 
+    .l.0_WHILE2_80 : 
+    mov r10d , DWORD[rsi] 
+    cmp r10d , r11d 
+    setae r9b 
+    cmp r9b , 0 
+    jne .l.2_WHILE2_80 
+    jmp .l.1_WHILE2_80 
+    .l.2_WHILE2_80 : 
+    mov r10d , DWORD[rsi] 
+    mov r9d , r10d 
+    sub r9d , r11d 
+    mov DWORD[rsi] , r9d 
+    mov r10d , r12d 
+    add r10d , 1 
+    mov DWORD[rbp - 12] , ebx 
+    mov QWORD[rbp - 20] , rsi 
+    mov DWORD[rbp - 24] , edi 
+    mov DWORD[rbp - 28] , r10d 
+    mov DWORD[rbp - 32] , r12d 
+    mov esi , DWORD[rbp - 24] 
+    mov edi , DWORD[rbp - 28] 
+    sub rsp , 32 
+    call f.time.days_in_month 
+    add rsp , 32 
+    mov r12d , DWORD[rbp - 32] 
+    mov r10d , DWORD[rbp - 28] 
+    mov edi , DWORD[rbp - 24] 
+    mov rsi , QWORD[rbp - 20] 
+    mov r11d , ebx 
+    mov ebx , DWORD[rbp - 12] 
+    mov r12d , r10d 
+    jmp .l.0_WHILE2_80 
+    .l.1_WHILE2_80 : 
+    mov ebx , r12d 
+    mov rsp , rbp 
+    pop rbp 
+    ret 
+
+f.time.set_year_day:
+    push rbp 
+    mov rbp , rsp 
+    mov QWORD[rbp - 16] , rsi 
+    mov QWORD[rbp - 24] , rdi 
+    mov rsi , QWORD[rbp - 24] 
+    sub rsp , 24 
+    call f.time.year_from_days 
+    add rsp , 24 
+    mov rdi , QWORD[rbp - 24] 
+    mov rsi , QWORD[rbp - 16] 
+    mov r12d , ebx 
+    mov DWORD[rsi] , r12d 
+    mov r12 , rsi 
+    add r12 , 16 
+    mov r11d , DWORD[rdi] 
+    mov r10d , r11d 
+    add r10d , 1 
+    mov DWORD[r12] , r10d 
+    mov rsp , rbp 
+    pop rbp 
+    ret 
+
+f.time.set_month_day:
+    push rbp 
+    mov rbp , rsp 
+    mov r12 , rsi 
+    add r12 , 4 
+    mov r11d , DWORD[rsi] 
+    mov QWORD[rbp - 16] , rsi 
+    mov QWORD[rbp - 24] , rdi 
+    mov QWORD[rbp - 32] , r12 
+    mov rsi , QWORD[rbp - 24] 
+    mov edi , r11d 
+    sub rsp , 32 
+    call f.time.month_from_days 
+    add rsp , 32 
+    mov r12 , QWORD[rbp - 32] 
+    mov rdi , QWORD[rbp - 24] 
+    mov rsi , QWORD[rbp - 16] 
+    mov r10d , ebx 
+    mov DWORD[r12] , r10d 
+    mov r12 , rsi 
+    add r12 , 8 
+    mov r11d , DWORD[rdi] 
+    mov r10d , r11d 
+    add r10d , 1 
+    mov DWORD[r12] , r10d 
+    mov rsp , rbp 
+    pop rbp 
+    ret 
+
+f.time.set_clock:
+    push rbp 
+    mov rbp , rsp 
+    mov eax , edi 
+    xor edx , edx 
+    mov r12d , 86400 
+    div r12d 
+    mov r11d , edx 
+    mov r10 , rsi 
+    add r10 , 20 
+    mov eax , r11d 
+    xor edx , edx 
+    mov r9d , 3600 
+    div r9d 
+    mov r9d , eax 
+    mov DWORD[r10] , r9d 
+    mov r10 , rsi 
+    add r10 , 24 
+    mov eax , r11d 
+    xor edx , edx 
+    mov r9d , 3600 
+    div r9d 
+    mov r9d , edx 
+    mov eax , r9d 
+    xor edx , edx 
+    mov r8d , 60 
+    div r8d 
+    mov r8d , eax 
+    mov DWORD[r10] , r8d 
+    mov r10 , rsi 
+    add r10 , 28 
+    mov eax , r11d 
+    xor edx , edx 
+    mov r9d , 60 
+    div r9d 
+    mov r9d , edx 
+    mov DWORD[r10] , r9d 
+    mov rsp , rbp 
+    pop rbp 
+    ret 
+
+f.time.from_unix_core:
+    push rbp 
+    mov rbp , rsp 
+    cmp rsi , 0 
+    sete r11b 
+    cmp r11b , 0 
+    jne .l.0_IF2_84 
+    jmp .l.1_IF2_84 
+    .l.0_IF2_84 : 
+    mov rsp , rbp 
+    pop rbp 
+    ret 
+    .l.1_IF2_84 : 
+    mov QWORD[rbp - 20] , rsi 
+    mov DWORD[rbp - 24] , edi 
+    mov esi , DWORD[rbp - 24] 
+    sub rsp , 24 
+    call f.time.day_number 
+    add rsp , 24 
+    mov edi , DWORD[rbp - 24] 
+    mov rsi , QWORD[rbp - 20] 
+    mov r11d , ebx 
+    mov DWORD[rbp - 12] , r11d 
+    mov r11 , rsi 
+    add r11 , 12 
+    mov r10d , DWORD[rbp - 12] 
+    mov r9d , r10d 
+    add r9d , 4 
+    mov eax , r9d 
+    xor edx , edx 
+    mov r10d , 7 
+    div r10d 
+    mov r10d , edx 
+    mov DWORD[r11] , r10d 
+    lea r11 , DWORD[rbp - 12] 
+    mov QWORD[rbp - 20] , rsi 
+    mov DWORD[rbp - 24] , edi 
+    mov QWORD[rbp - 32] , r11 
+    mov rsi , QWORD[rbp - 20] 
+    mov rdi , QWORD[rbp - 32] 
+    sub rsp , 32 
+    call f.time.set_year_day 
+    add rsp , 32 
+    mov r11 , QWORD[rbp - 32] 
+    mov edi , DWORD[rbp - 24] 
+    mov rsi , QWORD[rbp - 20] 
+    mov QWORD[rbp - 20] , rsi 
+    mov DWORD[rbp - 24] , edi 
+    mov rsi , QWORD[rbp - 20] 
+    mov rdi , r11 
+    sub rsp , 24 
+    call f.time.set_month_day 
+    add rsp , 24 
+    mov edi , DWORD[rbp - 24] 
+    mov rsi , QWORD[rbp - 20] 
+    mov QWORD[rbp - 20] , rsi 
+    mov rsi , QWORD[rbp - 20] 
+    sub rsp , 20 
+    call f.time.set_clock 
+    add rsp , 20 
+    mov rsi , QWORD[rbp - 20] 
+    mov rsp , rbp 
+    pop rbp 
+    ret 
+
+f.time.now:
+    push rbp 
+    mov rbp , rsp 
+    cmp rsi , 0 
+    sete BYTE[rbp - 9] 
+    cmp BYTE[rbp - 9] , 0 
+    jne .l.0_IF2_88 
+    jmp .l.1_IF2_88 
+    .l.0_IF2_88 : 
+    mov bl , 0 
+    mov rsp , rbp 
+    pop rbp 
+    ret 
+    .l.1_IF2_88 : 
+    lea r11 , QWORD[rsi] 
+    mov r10 , rsi 
+    add r10 , 32 
+    lea r9 , QWORD[r10] 
+    mov BYTE[rbp - 10] , bl 
+    mov QWORD[rbp - 18] , rsi 
+    mov rsi , r11 
+    mov rdi , r9 
+    sub rsp , 18 
+    call f.sys.realtime 
+    add rsp , 18 
+    mov rsi , QWORD[rbp - 18] 
+    mov BYTE[rbp - 9] , bl 
+    mov bl , BYTE[rbp - 10] 
+    cmp BYTE[rbp - 9] , 0 
+    sete r11b 
+    cmp r11b , 0 
+    jne .l.0_IF2_89 
+    jmp .l.1_IF2_89 
+    .l.0_IF2_89 : 
+    mov bl , 0 
+    mov rsp , rbp 
+    pop rbp 
+    ret 
+    .l.1_IF2_89 : 
+    mov eax , DWORD[rsi] 
+    mov DWORD[rbp - 12] , eax 
+    mov BYTE[rbp - 13] , bl 
+    mov QWORD[rbp - 21] , rsi 
+    mov rsi , QWORD[rbp - 21] 
+    mov edi , DWORD[rbp - 12] 
+    sub rsp , 21 
+    call f.time.from_unix_core 
+    add rsp , 21 
+    mov rsi , QWORD[rbp - 21] 
+    mov bl , BYTE[rbp - 13] 
+    mov bl , 1 
+    mov rsp , rbp 
+    pop rbp 
+    ret 
+
+f.main:
+    push rbp 
+    mov rbp , rsp 
+    lea r11 , BYTE[rbp - 44] 
+    mov DWORD[rbp - 48] , ebx 
+    mov QWORD[rbp - 56] , r11 
+    mov rsi , QWORD[rbp - 56] 
+    sub rsp , 56 
+    call f.time.now 
+    add rsp , 56 
+    mov r11 , QWORD[rbp - 56] 
+    mov BYTE[rbp - 9] , bl 
+    mov ebx , DWORD[rbp - 48] 
+    mov DWORD[rbp - 48] , ebx 
+    mov QWORD[rbp - 56] , r11 
+    mov rsi , cstr.32 
+    sub rsp , 56 
+    call f.io.print 
+    add rsp , 56 
+    mov r11 , QWORD[rbp - 56] 
+    mov ebx , DWORD[rbp - 48] 
+    mov eax , DWORD[r11] 
+    mov DWORD[rbp - 12] , eax 
+    mov DWORD[rbp - 48] , ebx 
+    xor rdx , rdx 
+    mov edx , DWORD[rbp - 12] 
+    mov rsi , rdx 
+    sub rsp , 48 
     call f.io.print_uint 
-    add rsp , 12 
-    mov ebx , DWORD[rbp - 12] 
-    mov DWORD[rbp - 12] , ebx 
-    mov sil , 10 
-    sub rsp , 12 
-    call f.io.print_char 
-    add rsp , 12 
-    mov ebx , DWORD[rbp - 12] 
-    mov DWORD[rbp - 12] , ebx 
-    mov rsi , 255 
-    sub rsp , 12 
-    call f.io.print_int 
-    add rsp , 12 
-    mov ebx , DWORD[rbp - 12] 
-    mov DWORD[rbp - 12] , ebx 
-    mov sil , 10 
-    sub rsp , 12 
-    call f.io.print_char 
-    add rsp , 12 
-    mov ebx , DWORD[rbp - 12] 
-    cmp r15b , 0 
-    jne .l.0_IF2_64 
-    jmp .l.1_IF2_64 
-    .l.0_IF2_64 : 
-    mov ebx , 1 
-    mov rsp , rbp 
-    pop rbp 
-    ret 
-    .l.1_IF2_64 : 
-    cmp r14b , 0 
-    jne .l.0_IF2_65 
-    jmp .l.1_IF2_65 
-    .l.0_IF2_65 : 
-    mov ebx , 2 
-    mov rsp , rbp 
-    pop rbp 
-    ret 
-    .l.1_IF2_65 : 
+    add rsp , 48 
+    mov ebx , DWORD[rbp - 48] 
+    mov DWORD[rbp - 48] , ebx 
+    mov rsi , cstr.33 
+    sub rsp , 48 
+    call f.io.print 
+    add rsp , 48 
+    mov ebx , DWORD[rbp - 48] 
+    lea r11 , BYTE[rbp - 44] 
+    add r11 , 4 
+    mov eax , DWORD[r11] 
+    mov DWORD[rbp - 12] , eax 
+    mov DWORD[rbp - 48] , ebx 
+    xor rdx , rdx 
+    mov edx , DWORD[rbp - 12] 
+    mov rsi , rdx 
+    sub rsp , 48 
+    call f.io.print_uint 
+    add rsp , 48 
+    mov ebx , DWORD[rbp - 48] 
+    mov DWORD[rbp - 48] , ebx 
+    mov rsi , cstr.34 
+    sub rsp , 48 
+    call f.io.print 
+    add rsp , 48 
+    mov ebx , DWORD[rbp - 48] 
+    lea r11 , BYTE[rbp - 44] 
+    add r11 , 8 
+    mov eax , DWORD[r11] 
+    mov DWORD[rbp - 12] , eax 
+    mov DWORD[rbp - 48] , ebx 
+    xor rdx , rdx 
+    mov edx , DWORD[rbp - 12] 
+    mov rsi , rdx 
+    sub rsp , 48 
+    call f.io.print_uint 
+    add rsp , 48 
+    mov ebx , DWORD[rbp - 48] 
+    mov DWORD[rbp - 48] , ebx 
+    mov rsi , cstr.35 
+    sub rsp , 48 
+    call f.io.print 
+    add rsp , 48 
+    mov ebx , DWORD[rbp - 48] 
+    lea r11 , BYTE[rbp - 44] 
+    add r11 , 12 
+    mov eax , DWORD[r11] 
+    mov DWORD[rbp - 12] , eax 
+    mov DWORD[rbp - 48] , ebx 
+    xor rdx , rdx 
+    mov edx , DWORD[rbp - 12] 
+    mov rsi , rdx 
+    sub rsp , 48 
+    call f.io.print_uint 
+    add rsp , 48 
+    mov ebx , DWORD[rbp - 48] 
+    mov DWORD[rbp - 48] , ebx 
+    mov rsi , cstr.36 
+    sub rsp , 48 
+    call f.io.print 
+    add rsp , 48 
+    mov ebx , DWORD[rbp - 48] 
+    lea r11 , BYTE[rbp - 44] 
+    add r11 , 16 
+    mov eax , DWORD[r11] 
+    mov DWORD[rbp - 12] , eax 
+    mov DWORD[rbp - 48] , ebx 
+    xor rdx , rdx 
+    mov edx , DWORD[rbp - 12] 
+    mov rsi , rdx 
+    sub rsp , 48 
+    call f.io.print_uint 
+    add rsp , 48 
+    mov ebx , DWORD[rbp - 48] 
+    mov DWORD[rbp - 48] , ebx 
+    mov rsi , cstr.37 
+    sub rsp , 48 
+    call f.io.print 
+    add rsp , 48 
+    mov ebx , DWORD[rbp - 48] 
+    lea r11 , BYTE[rbp - 44] 
+    add r11 , 20 
+    mov eax , DWORD[r11] 
+    mov DWORD[rbp - 12] , eax 
+    mov DWORD[rbp - 48] , ebx 
+    xor rdx , rdx 
+    mov edx , DWORD[rbp - 12] 
+    mov rsi , rdx 
+    sub rsp , 48 
+    call f.io.print_uint 
+    add rsp , 48 
+    mov ebx , DWORD[rbp - 48] 
+    mov DWORD[rbp - 48] , ebx 
+    mov rsi , cstr.38 
+    sub rsp , 48 
+    call f.io.print 
+    add rsp , 48 
+    mov ebx , DWORD[rbp - 48] 
+    lea r11 , BYTE[rbp - 44] 
+    add r11 , 24 
+    mov eax , DWORD[r11] 
+    mov DWORD[rbp - 12] , eax 
+    mov DWORD[rbp - 48] , ebx 
+    xor rdx , rdx 
+    mov edx , DWORD[rbp - 12] 
+    mov rsi , rdx 
+    sub rsp , 48 
+    call f.io.print_uint 
+    add rsp , 48 
+    mov ebx , DWORD[rbp - 48] 
+    mov DWORD[rbp - 48] , ebx 
+    mov rsi , cstr.39 
+    sub rsp , 48 
+    call f.io.print 
+    add rsp , 48 
+    mov ebx , DWORD[rbp - 48] 
+    lea r11 , BYTE[rbp - 44] 
+    add r11 , 28 
+    mov eax , DWORD[r11] 
+    mov DWORD[rbp - 12] , eax 
+    mov DWORD[rbp - 48] , ebx 
+    xor rdx , rdx 
+    mov edx , DWORD[rbp - 12] 
+    mov rsi , rdx 
+    sub rsp , 48 
+    call f.io.print_uint 
+    add rsp , 48 
+    mov ebx , DWORD[rbp - 48] 
+    mov DWORD[rbp - 48] , ebx 
+    mov rsi , cstr.40 
+    sub rsp , 48 
+    call f.io.print 
+    add rsp , 48 
+    mov ebx , DWORD[rbp - 48] 
+    lea r11 , BYTE[rbp - 44] 
+    add r11 , 32 
+    mov eax , DWORD[r11] 
+    mov DWORD[rbp - 12] , eax 
+    mov DWORD[rbp - 48] , ebx 
+    xor rdx , rdx 
+    mov edx , DWORD[rbp - 12] 
+    mov rsi , rdx 
+    sub rsp , 48 
+    call f.io.print_uint 
+    add rsp , 48 
+    mov ebx , DWORD[rbp - 48] 
     mov ebx , 0 
     mov rsp , rbp 
     pop rbp 

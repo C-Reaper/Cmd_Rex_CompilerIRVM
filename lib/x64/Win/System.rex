@@ -5,7 +5,8 @@ pragma link "-luser32";
 pragma link "-lm";
 
 struct LARGE_INTEGER [
-    pub i64 QuadPart
+    pub u32 LowPart,
+    pub i32 HighPart
 ];
 
 struct IO_STATUS_BLOCK [
@@ -455,65 +456,65 @@ namespace sys {
         );
     }
 
-    void nanosleep(u64 nanos) {
-        if nanos == 0 { return; }
+    bool nanosleep(u32 nanos) {
+        if nanos == 0 { return true; }
 
         LARGE_INTEGER interval;
-        interval.QuadPart = -((i64)(nanos / 100 + (nanos % 100 != 0)));
-        NtDelayExecution(0, &interval);
+        u32 ticks = nanos / 100 + (nanos % 100 != 0);
+        interval.LowPart = 0 - ticks;
+        interval.HighPart = -1;
+        return NtDelayExecution(0, &interval) >= 0;
     }
 
-    u32 nanos() {
-        LARGE_INTEGER counter;
-        LARGE_INTEGER frequency;
-        i32 status = NtQueryPerformanceCounter(&counter, &frequency);
+    extern void get_monotonic(u32* seconds,u32* nanoseconds);
 
-        if status < 0 || frequency.QuadPart <= 0 {
-            return 0;
+    bool monotonic(u32* seconds,u32* nanoseconds) {
+        if seconds == null || nanoseconds == null { return false; }
+        sys::get_monotonic(seconds,nanoseconds);
+        return true;
+    }
+
+    u32 divide_pair(u32 low,u32 high,u32 divisor,u32* quotient_high,u32* remainder) {
+        *quotient_high = high / divisor;
+        u32 rest = high % divisor;
+        u32 quotient = 0;
+        u32 place = 2147483648;
+        for i32 bit = 31,bit>=0,bit-=1 {
+            u32 input_bit = (low / place) % 2;
+            rest = rest * 2 + input_bit;
+            quotient = quotient * 2;
+            if rest >= divisor {
+                rest -= divisor;
+                quotient += 1;
+            }
+            place /= 2;
         }
-
-        u64 ticks = (u64)counter.QuadPart;
-        u64 freq = (u64)frequency.QuadPart;
-        return (u32)((ticks % freq) * 1000000000 / freq);
+        *remainder = rest;
+        return quotient;
     }
-    u64 secs() {
-        LARGE_INTEGER counter;
-        LARGE_INTEGER frequency;
-        i32 status = NtQueryPerformanceCounter(&counter, &frequency);
 
-        if status < 0 || frequency.QuadPart <= 0 {
-            return 0;
-        }
-
-        u64 ticks = (u64)counter.QuadPart;
-        u64 freq = (u64)frequency.QuadPart;
-        return ticks / freq;
-    }
-    u64 unix_filetime(){
+    bool realtime(u32* seconds,u32* nanoseconds) {
+        if seconds == null || nanoseconds == null { return false; }
         LARGE_INTEGER system_time;
-        if NtQuerySystemTime(&system_time) < 0 { return 0; }
-        u64 ticks = (u64)system_time.QuadPart;
-        u64 unix_epoch_ticks = 116444736000000000;
-        if ticks < unix_epoch_ticks { return 0; }
-        return ticks - unix_epoch_ticks;
-    }
-    u64 epoch_secs(){
-        return sys::unix_filetime() / 10000000;
-    }
-    u32 epoch_nanos(){
-        return (u32)((sys::unix_filetime() % 10000000) * 100);
-    }
+        if NtQuerySystemTime(&system_time) < 0 { return false; }
 
-    u64 time_nano(){
-        u64 seconds = sys::secs();
-        u64 nanoseconds = sys::nanos();
-        u64 billion = 1000000000;
-        return seconds * billion + nanoseconds;
-    }
-    u64 time_micro(){
-        return sys::time_nano() / 1000;
-    }
-    u64 time_milli(){
-        return sys::time_nano() / 1000000;
+        u32 low = system_time.LowPart;
+        u32 high = (u32)system_time.HighPart;
+        u32 epoch_low = 0xD53E8000;
+        u32 epoch_high = 0x019DB1DE;
+        if high < epoch_high || (high == epoch_high && low < epoch_low) {
+            return false;
+        }
+        u32 borrow = low < epoch_low;
+        low -= epoch_low;
+        high -= epoch_high + borrow;
+
+        u32 quotient_high = 0;
+        u32 remainder = 0;
+        u32 unix_seconds = sys::divide_pair(low,high,10000000,&quotient_high,&remainder);
+        if quotient_high != 0 { return false; }
+        *seconds = unix_seconds;
+        *nanoseconds = remainder * 100;
+        return true;
     }
 }

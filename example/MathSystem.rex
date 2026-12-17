@@ -17,10 +17,17 @@ namespace math_system_tests {
         failures += test::check(math::int::min(-4,3) == -4,"signed minimum");
         failures += test::check(math::int::max(-4,3) == 3,"signed maximum");
 
-        u64 before = time::nano();
-        sys::nanosleep(1000000);
-        u64 after = time::nano();
-        failures += test::check(after >= before,"system monotonic time and sleep");
+        time::TimeValue before;
+        time::TimeValue after;
+        bool before_ok = time::monotonic(&before);
+        bool sleep_ok = time::sleep(0,1000000);
+        bool after_ok = time::monotonic(&after);
+        bool advanced = after.seconds > before.seconds ||
+            (after.seconds == before.seconds && after.nanoseconds > before.nanoseconds);
+        failures += test::check(
+            before_ok && sleep_ok && after_ok && advanced,
+            "system monotonic time and sleep"
+        );
 
         failures += test::check(time::is_leap_year(2000),"Gregorian leap century");
         failures += test::check(!time::is_leap_year(1900),"Gregorian common century");
@@ -46,17 +53,38 @@ namespace math_system_tests {
             time::to_unix(&leap_day) == leap_day_timestamp,
             "date to timestamp conversion"
         );
+        time::TimeValue leap_day_value;
+        leap_day_value.seconds = leap_day_timestamp;
+        leap_day_value.nanoseconds = 123456789;
+        time::DateTime leap_day_with_fraction;
+        bool fraction_ok = time::from_unix_time(
+            &leap_day_with_fraction,
+            leap_day_value.seconds,
+            leap_day_value.nanoseconds
+        );
+        failures += test::check(
+            fraction_ok && leap_day_with_fraction.year == 2000 &&
+            leap_day_with_fraction.month == 2 && leap_day_with_fraction.day == 29 &&
+            leap_day_with_fraction.nanosecond == 123456789,
+            "timestamp conversion preserves nanoseconds"
+        );
 
         time::DateTime current;
-        time::now(&current);
+        bool current_ok = time::now(&current);
         failures += test::check(
-            current.month >= 1 && current.month <= 12 &&
+            current_ok && current.month >= 1 && current.month <= 12 &&
             current.day >= 1 && current.day <= time::days_in_month(current.year,current.month) &&
             current.hour < 24 && current.minute < 60 && current.second < 60 &&
             current.nanosecond < 1000000000,
             "current UTC date and time"
         );
-        failures += test::check(time::unix_nanoseconds() > 0,"current Unix timestamp");
+        time::TimeValue unix_now;
+        bool unix_now_ok = time::unix_time(&unix_now);
+        failures += test::check(
+            unix_now_ok && unix_now.seconds > 0 &&
+            unix_now.nanoseconds < 1000000000,
+            "current Unix timestamp"
+        );
         return failures;
     }
 }

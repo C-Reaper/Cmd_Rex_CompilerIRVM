@@ -51,8 +51,10 @@ namespace sys {
     ];
 
     struct Timespec [
-        pub u64 tv_sec,   // seconds
-        pub u64 tv_nsec   // nano-seconds (0–999999999)
+        pub u32 tv_sec_low,
+        pub i32 tv_sec_high,
+        pub u32 tv_nsec_low,
+        pub i32 tv_nsec_high
     ];
 
     struct RUsage [
@@ -143,11 +145,13 @@ namespace sys {
     void pause(){
         syscall(34,0,0,0,0,0);
     }
-    void nanosleep(u64 nanos){
+    bool nanosleep(u32 nanos){
         Timespec rqtp;
-        rqtp.tv_sec = nanos / 1000000000;
-        rqtp.tv_nsec = nanos % 1000000000;
-        syscall(35,(u64)&rqtp,0,0,0,0);
+        rqtp.tv_sec_low = nanos / 1000000000;
+        rqtp.tv_sec_high = 0;
+        rqtp.tv_nsec_low = nanos % 1000000000;
+        rqtp.tv_nsec_high = 0;
+        return syscall(35,(u64)&rqtp,0,0,0,0) == 0;
     }
     u64 getpid(){
         return syscall(39,0,0,0,0,0);
@@ -168,41 +172,27 @@ namespace sys {
         return syscall(72,fd,cmd,flags,0,0);
     }
 
-    i32 clock_time(u64 clock_id,Timespec* result){
+    i32 clock_time(u32 clock_id,Timespec* result){
         return (i32)syscall(228,clock_id,(u64)result,0,0,0);
     }
 
-    u32 nanos(){
-        sys::Timespec sp;
-        if sys::clock_time(CLOCK_MONOTONIC,&sp) < 0 { return 0; }
-        return (u32)sp.tv_nsec;
-    }
-    u32 secs(){
-        sys::Timespec sp;
-        if sys::clock_time(CLOCK_MONOTONIC,&sp) < 0 { return 0; }
-        return sp.tv_sec;
-    }
-    u32 epoch_nanos(){
-        sys::Timespec sp;
-        if sys::clock_time(CLOCK_REALTIME,&sp) < 0 { return 0; }
-        return (u32)sp.tv_nsec;
-    }
-    u64 epoch_secs(){
-        sys::Timespec sp;
-        if sys::clock_time(CLOCK_REALTIME,&sp) < 0 { return 0; }
-        return sp.tv_sec;
+    bool monotonic(u32* seconds,u32* nanoseconds){
+        if seconds == null || nanoseconds == null { return false; }
+        Timespec sp;
+        if sys::clock_time(CLOCK_MONOTONIC,&sp) < 0 { return false; }
+        if sp.tv_sec_high != 0 || sp.tv_nsec_high != 0 { return false; }
+        *seconds = sp.tv_sec_low;
+        *nanoseconds = sp.tv_nsec_low;
+        return true;
     }
 
-    u64 time_nano(){
-        u64 seconds = sys::secs();
-        u64 nanoseconds = sys::nanos();
-        u64 billion = 1000000000;
-        return seconds * billion + nanoseconds;
-    }
-    u64 time_micro(){
-        return sys::time_nano() / 1000;
-    }
-    u64 time_milli(){
-        return sys::time_nano() / 1000000;
+    bool realtime(u32* seconds,u32* nanoseconds){
+        if seconds == null || nanoseconds == null { return false; }
+        Timespec sp;
+        if sys::clock_time(CLOCK_REALTIME,&sp) < 0 { return false; }
+        if sp.tv_sec_high != 0 || sp.tv_nsec_high != 0 { return false; }
+        *seconds = sp.tv_sec_low;
+        *nanoseconds = sp.tv_nsec_low;
+        return true;
     }
 }

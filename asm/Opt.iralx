@@ -9,38 +9,132 @@ data i8 &cstr.7 'f' 'a' 'l' 's' 'e' 0
 data i8 &cstr.8 '0' 0
 data i8 &cstr.9 't' 'r' 'u' 'e' 0
 data i8 &cstr.10 '1' 0
+data i8 &cstr.11 '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' ' ' 'A' 'l' 'l' 'o' 'c' 'a' 't' 'o' 'r' ' ' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' 10 0
+data i8 &cstr.12 '|' ' ' 'M' 'e' 'm' 'o' 'r' 'y' ':' 0
+data i8 &cstr.13 10 0
+data i8 &cstr.14 '|' ' ' 'L' 'e' 'n' 'g' 't' 'h' ':' 0
+data i8 &cstr.15 10 0
+data i8 &cstr.16 '|' ' ' 'B' 'l' 'o' 'c' 'k' ':' 0
+data i8 &cstr.17 10 0
+data i8 &cstr.18 '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' 10 0
+data i8 &cstr.19 '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' ' ' 'V' 'e' 'c' 't' 'o' 'r' ' ' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' 10 0
+data i8 &cstr.20 10 0
+data i8 &cstr.21 '|' ' ' 'H' 'e' 'a' 'd' 'e' 'r' ':' ' ' 0
+data i8 &cstr.22 '|' ' ' 'E' 'l' 'e' 'm' 'e' 'n' 't' ':' ' ' 0
+data i8 &cstr.23 10 0
+data i8 &cstr.24 '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' 10 0
+data i8 &cstr.25 '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' ' ' 'L' 'i' 's' 't' ' ' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' 10 0
+data i8 &cstr.26 10 0
+data i8 &cstr.27 '|' ' ' 'H' 'e' 'a' 'd' 'e' 'r' ':' ' ' ' ' 'C' 'o' 'u' 'n' 't' ':' ' ' 0
+data i8 &cstr.28 '|' ' ' 'E' 'l' 'e' 'm' 'e' 'n' 't' ':' ' ' 0
+data i8 &cstr.29 'S' 'i' 'z' 'e' ':' ' ' 0
+data i8 &cstr.30 10 0
+data i8 &cstr.31 '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' '-' 10 0
+data i8 &cstr.32 10 'Y' 'e' 'a' 'r' ':' ' ' 0
+data i8 &cstr.33 10 'M' 'o' 'n' 't' 'h' ':' ' ' 0
+data i8 &cstr.34 10 'D' 'a' 'y' ':' ' ' 0
+data i8 &cstr.35 10 'W' 'e' 'e' 'k' 'd' 'a' 'y' ':' ' ' 0
+data i8 &cstr.36 10 'Y' 'e' 'a' 'r' 'd' 'a' 'y' ':' ' ' 0
+data i8 &cstr.37 10 'H' 'o' 'u' 'r' ':' ' ' 0
+data i8 &cstr.38 10 'M' 'i' 'n' 'u' 't' 'e' ':' ' ' 0
+data i8 &cstr.39 10 'S' 'e' 'c' 'o' 'n' 'd' ':' ' ' 0
+data i8 &cstr.40 10 'N' 'a' 'n' 'o' 's' 'e' 'c' 'o' 'n' 'd' ':' ' ' 0
+
+define i64 @f.cstr.len ptr
+    tar bb.0_UNNAMED0 
+    jmp l.0_WHILE2_0 
+    tar l.0_WHILE2_0 
+    phi i64 %1 0 bb.0_UNNAMED0 %8 l.2_WHILE2_0 
+    add ptr %3 &1 %1 
+    load i8 %5 %3 
+    nq i8 %6 %5 0 
+    brc %6 l.2_WHILE2_0 l.1_WHILE2_0 
+    tar l.2_WHILE2_0 
+    add i64 %8 %1 1 
+    jmp l.0_WHILE2_0 
+    tar l.1_WHILE2_0 
+    ret %1 
+
+define u64 @f.math.uint.logb u64 u64
+    tar bb.20_UNNAMED0 
+    jmp l.0_WHILE2_16 
+    tar l.0_WHILE2_16 
+    phi u64 %14 -1 bb.20_UNNAMED0 %7 l.2_WHILE2_16 
+    phi u64 %2 &2 bb.20_UNNAMED0 %5 l.2_WHILE2_16 
+    gt u64 %3 %2 0 
+    brc %3 l.2_WHILE2_16 l.1_WHILE2_16 
+    tar l.2_WHILE2_16 
+    div u64 %5 %2 &1 
+    add u64 %7 %14 1 
+    jmp l.0_WHILE2_16 
+    tar l.1_WHILE2_16 
+    ret %14 
+
+define u64 @f.math.uint.log10 u64
+    tar bb.21_UNNAMED0 
+    call @f.math.uint.logb %0 10 &1 
+    ret %0 
 
 extern u64 @f.syscall i64 i64 i64 i64 i64 i64
 
 extern u64 @f.sys.stdout
 
 define u64 @f.sys.write u64 ptr u64
-    tar bb.5_UNNAMED0 
+    tar bb.32_UNNAMED0 
     call @f.syscall %0 1 &1 &2 &3 0 0 
     ret %0 
 
 global @f.sys.exit u64
-    tar bb.17_UNNAMED0 
+    tar bb.44_UNNAMED0 
     call @f.syscall %0 60 &0 0 0 0 0 
     ret 
 
-define i64 @f.cstr.len ptr
-    tar bb.29_UNNAMED0 
-    jmp l.0_WHILE2_5 
-    tar l.0_WHILE2_5 
-    phi i64 %1 0 bb.29_UNNAMED0 %8 l.2_WHILE2_5 
-    add ptr %3 &1 %1 
-    load i8 %5 %3 
-    nq i8 %6 %5 0 
-    brc %6 l.2_WHILE2_5 l.1_WHILE2_5 
-    tar l.2_WHILE2_5 
-    add i64 %8 %1 1 
-    jmp l.0_WHILE2_5 
-    tar l.1_WHILE2_5 
-    ret %1 
+define i32 @f.sys.clock_time u32 ptr
+    tar bb.48_UNNAMED0 
+    call @f.syscall %0 228 &1 &2 0 0 0 
+    ret %0 
+
+define u8 @f.sys.realtime ptr ptr
+    tar bb.50_UNNAMED0 
+    eq ptr %1 &1 0 
+    eq ptr %2 &2 0 
+    or u8 %3 %1 %2 
+    brc %3 l.0_IF2_26 l.1_IF2_26 
+    tar l.0_IF2_26 
+    ret 0 
+    tar l.1_IF2_26 
+    allocs 16 %sp 
+    ass ptr %9 %sp 
+    call @f.sys.clock_time %6 0 %9 
+    lt i32 %10 %6 0 
+    brc %10 l.0_IF2_27 l.1_IF2_27 
+    tar l.0_IF2_27 
+    destroy %sp 
+    ret 0 
+    tar l.1_IF2_27 
+    add ptr %13 %sp 4 
+    load i32 %14 %13 
+    nq i32 %15 %14 0 
+    add ptr %16 %sp 12 
+    load i32 %17 %16 
+    nq i32 %18 %17 0 
+    or u8 %19 %15 %18 
+    brc %19 l.0_IF2_28 l.1_IF2_28 
+    tar l.0_IF2_28 
+    destroy %sp 
+    ret 0 
+    tar l.1_IF2_28 
+    ass ptr %22 %sp 
+    load u32 %23 %22 
+    store u32 &1 %23 
+    add ptr %25 %sp 8 
+    load u32 %26 %25 
+    store u32 &2 %26 
+    destroy %sp 
+    ret 1 
 
 define @f.ptr.set ptr u8 u64
-    tar bb.37_UNNAMED0 
+    tar bb.51_UNNAMED0 
     shr u64 %2 &2 3 
     mod u64 %3 &2 8 
     shl u64 %5 &1 8 
@@ -51,7 +145,7 @@ define @f.ptr.set ptr u8 u64
     add u64 %15 %11 %13 
     jmp l.0_FOR3_5 
     tar l.0_FOR3_5 
-    phi u64 %17 0 bb.37_UNNAMED0 %27 l.2_FOR3_5 
+    phi u64 %17 0 bb.51_UNNAMED0 %27 l.2_FOR3_5 
     lt u64 %19 %17 %2 
     brc %19 l.2_FOR3_5 l.1_FOR3_5 
     tar l.2_FOR3_5 
@@ -76,39 +170,38 @@ define @f.ptr.set ptr u8 u64
     tar l.1_FOR3_6 
     ret 
 
-define u64 @f.math.uint.logb u64 u64
-    tar bb.54_UNNAMED0 
-    jmp l.0_WHILE2_22 
-    tar l.0_WHILE2_22 
-    phi u64 %14 -1 bb.54_UNNAMED0 %7 l.2_WHILE2_22 
-    phi u64 %2 &2 bb.54_UNNAMED0 %5 l.2_WHILE2_22 
-    gt u64 %3 %2 0 
-    brc %3 l.2_WHILE2_22 l.1_WHILE2_22 
-    tar l.2_WHILE2_22 
-    div u64 %5 %2 &1 
-    add u64 %7 %14 1 
-    jmp l.0_WHILE2_22 
-    tar l.1_WHILE2_22 
-    ret %14 
+define @f.io.print ptr
+    tar bb.57_UNNAMED0 
+    call @f.cstr.len %0 &0 
+    call @f.sys.stdout %4 
+    call @f.sys.write %2 %4 &0 %0 
+    ret 
 
-define u64 @f.math.uint.log10 u64
-    tar bb.55_UNNAMED0 
-    call @f.math.uint.logb %0 10 &1 
-    ret %0 
+define @f.io.print_uint u64
+    tar bb.61_UNNAMED0 
+    allocs 24 %str 
+    ass ptr %2 %str 
+    call @f.ptr.set %2 0 24 
+    call @f.parse.uint.get %2 &0 
+    call @f.cstr.len %9 %2 
+    call @f.sys.stdout %14 
+    call @f.sys.write %12 %14 %2 %9 
+    destroy %str 
+    ret 
 
 define @f.parse.uint.get ptr u64
-    tar bb.64_UNNAMED0 
+    tar bb.66_UNNAMED0 
     eq u64 %1 &1 0 
-    brc %1 l.0_IF2_34 l.1_IF2_34 
-    tar l.0_IF2_34 
+    brc %1 l.0_IF2_36 l.1_IF2_36 
+    tar l.0_IF2_36 
     store i8 &0 48 
-    jmp l.1_LOG2_34 
-    tar l.1_IF2_34 
+    jmp l.1_LOG2_36 
+    tar l.1_IF2_36 
     call @f.math.uint.log10 %3 &1 
     jmp l.0_FOR4_4 
     tar l.0_FOR4_4 
-    phi u64 %24 &1 l.1_IF2_34 %18 l.2_FOR4_4 
-    phi i64 %7 %3 l.1_IF2_34 %20 l.2_FOR4_4 
+    phi u64 %24 &1 l.1_IF2_36 %18 l.2_FOR4_4 
+    phi i64 %7 %3 l.1_IF2_36 %20 l.2_FOR4_4 
     gq i64 %8 %7 0 
     brc %8 l.2_FOR4_4 l.1_FOR4_4 
     tar l.2_FOR4_4 
@@ -120,95 +213,228 @@ define @f.parse.uint.get ptr u64
     sub i64 %20 %7 1 
     jmp l.0_FOR4_4 
     tar l.1_FOR4_4 
-    jmp l.1_LOG2_34 
-    tar l.1_LOG2_34 
+    jmp l.1_LOG2_36 
+    tar l.1_LOG2_36 
     ret 
 
-define @f.parse.int.get ptr i64
-    tar bb.67_UNNAMED0 
-    eq i64 %1 &1 0 
-    brc %1 l.0_IF2_37 l.1_IF2_37 
-    tar l.0_IF2_37 
-    store i8 &0 48 
-    jmp l.1_LOG2_37 
-    tar l.1_IF2_37 
-    lt i64 %4 &1 0 
-    brc %4 l.0_IF3_13 l.1_IF3_13 
-    tar l.0_IF3_13 
-    store i8 &0 45 
-    neg i64 %9 &1 
-    jmp l.1_IF3_13 
-    tar l.1_IF3_13 
-    phi i64 %12 &1 l.1_IF2_37 %9 l.0_IF3_13 
-    call @f.math.uint.log10 %10 %12 
-    phi i64 %13 0 l.1_IF2_37 1 l.0_IF3_13 
-    add i64 %15 %13 %10 
-    jmp l.0_FOR4_7 
-    tar l.0_FOR4_7 
-    phi i64 %36 %12 l.1_IF3_13 %28 l.2_FOR4_7 
-    phi i64 %17 %15 l.1_IF3_13 %30 l.2_FOR4_7 
-    gq i64 %19 %17 %13 
-    brc %19 l.2_FOR4_7 l.1_FOR4_7 
-    tar l.2_FOR4_7 
-    mod i64 %21 %36 10 
-    add ptr %23 &0 %17 
-    add u64 %26 %21 48 
-    store i8 %23 %26 
-    div i64 %28 %36 10 
-    sub i64 %30 %17 1 
-    jmp l.0_FOR4_7 
-    tar l.1_FOR4_7 
-    jmp l.1_LOG2_37 
-    tar l.1_LOG2_37 
+define u8 @f.time.is_leap_year u32
+    tar bb.89_UNNAMED0 
+    mod u32 %0 &1 4 
+    eq u32 %1 %0 0 
+    mod u32 %2 &1 100 
+    nq u32 %3 %2 0 
+    mod u32 %4 &1 400 
+    eq u32 %5 %4 0 
+    or u8 %6 %3 %5 
+    and u8 %7 %1 %6 
+    ret %7 
+
+define u32 @f.time.days_in_month u32 u32
+    tar bb.90_UNNAMED0 
+    eq u32 %1 &2 2 
+    brc %1 l.0_IF2_72 l.1_IF2_72 
+    tar l.0_IF2_72 
+    call @f.time.is_leap_year %3 &1 
+    brc %3 l.0_IF3_23 l.1_IF3_23 
+    tar l.0_IF3_23 
+    ret 29 
+    tar l.1_IF3_23 
+    ret 28 
+    tar l.1_IF2_72 
+    eq u32 %8 &2 4 
+    eq u32 %9 &2 6 
+    or u8 %10 %8 %9 
+    eq u32 %11 &2 9 
+    or u8 %12 %10 %11 
+    eq u32 %13 &2 11 
+    or u8 %14 %12 %13 
+    brc %14 l.0_IF2_73 l.1_IF2_73 
+    tar l.0_IF2_73 
+    ret 30 
+    tar l.1_IF2_73 
+    gq u32 %17 &2 1 
+    lq u32 %18 &2 12 
+    and u8 %19 %17 %18 
+    brc %19 l.0_IF2_74 l.1_IF2_74 
+    tar l.0_IF2_74 
+    ret 31 
+    tar l.1_IF2_74 
+    ret 0 
+
+define u32 @f.time.day_number u32
+    tar bb.92_UNNAMED0 
+    div u32 %0 &1 86400 
+    ret %0 
+
+define u32 @f.time.year_from_days ptr
+    tar bb.93_UNNAMED0 
+    call @f.time.is_leap_year %1 1970 
+    brc %1 l.0_IF2_78 l.1_IF2_78 
+    tar l.0_IF2_78 
+    jmp l.1_IF2_78 
+    tar l.1_IF2_78 
+    phi u32 %28 365 bb.93_UNNAMED0 366 l.0_IF2_78 
+    jmp l.0_WHILE2_79 
+    tar l.0_WHILE2_79 
+    phi u32 %23 1970 l.1_IF2_78 %14 l.1_IF3_24 
+    load u32 %6 &1 
+    phi u32 %7 %28 l.1_IF2_78 %29 l.1_IF3_24 
+    gq u32 %8 %6 %7 
+    brc %8 l.2_WHILE2_79 l.1_WHILE2_79 
+    tar l.2_WHILE2_79 
+    load u32 %10 &1 
+    sub u32 %12 %10 %7 
+    store u32 &1 %12 
+    add u32 %14 %23 1 
+    call @f.time.is_leap_year %16 %14 
+    brc %16 l.0_IF3_24 l.1_IF3_24 
+    tar l.0_IF3_24 
+    jmp l.1_IF3_24 
+    tar l.1_IF3_24 
+    phi u32 %29 365 l.2_WHILE2_79 366 l.0_IF3_24 
+    jmp l.0_WHILE2_79 
+    tar l.1_WHILE2_79 
+    ret %23 
+
+define u32 @f.time.month_from_days ptr u32
+    tar bb.94_UNNAMED0 
+    call @f.time.days_in_month %0 &2 1 
+    jmp l.0_WHILE2_80 
+    tar l.0_WHILE2_80 
+    phi u32 %23 1 bb.94_UNNAMED0 %14 l.2_WHILE2_80 
+    load u32 %6 &1 
+    phi u32 %7 %0 bb.94_UNNAMED0 %15 l.2_WHILE2_80 
+    gq u32 %8 %6 %7 
+    brc %8 l.2_WHILE2_80 l.1_WHILE2_80 
+    tar l.2_WHILE2_80 
+    load u32 %10 &1 
+    sub u32 %12 %10 %7 
+    store u32 &1 %12 
+    add u32 %14 %23 1 
+    call @f.time.days_in_month %15 &2 %14 
+    jmp l.0_WHILE2_80 
+    tar l.1_WHILE2_80 
+    ret %23 
+
+define @f.time.set_year_day ptr ptr
+    tar bb.95_UNNAMED0 
+    call @f.time.year_from_days %2 &1 
+    store u32 &0 %2 
+    add ptr %5 &0 16 
+    load u32 %7 &1 
+    add u32 %8 %7 1 
+    store u32 %5 %8 
     ret 
 
-define @f.io.print_char i8
-    tar bb.82_UNNAMED0 
-    alloca i8 %ch_stack 
-    store i8 %ch_stack &0 
-    call @f.sys.stdout %2 
-    ass ptr %4 %ch_stack 
-    call @f.sys.write %0 %2 %4 1 
-    destroy %ch_stack 
+define @f.time.set_month_day ptr ptr
+    tar bb.96_UNNAMED0 
+    add ptr %1 &0 4 
+    load u32 %7 &0 
+    call @f.time.month_from_days %2 &1 %7 
+    store u32 %1 %2 
+    add ptr %9 &0 8 
+    load u32 %11 &1 
+    add u32 %12 %11 1 
+    store u32 %9 %12 
     ret 
 
-define @f.io.print_int i64
-    tar bb.83_UNNAMED0 
-    allocs 24 %str 
-    ass ptr %2 %str 
-    call @f.ptr.set %2 0 24 
-    call @f.parse.int.get %2 &0 
-    call @f.cstr.len %9 %2 
-    call @f.sys.stdout %14 
-    call @f.sys.write %12 %14 %2 %9 
-    destroy %str 
+define @f.time.set_clock ptr u32
+    tar bb.97_UNNAMED0 
+    mod u32 %0 &1 86400 
+    add ptr %2 &0 20 
+    div u32 %4 %0 3600 
+    store u32 %2 %4 
+    add ptr %6 &0 24 
+    mod u32 %8 %0 3600 
+    div u32 %9 %8 60 
+    store u32 %6 %9 
+    add ptr %11 &0 28 
+    mod u32 %13 %0 60 
+    store u32 %11 %13 
     ret 
 
-define @f.io.print_uint u64
-    tar bb.84_UNNAMED0 
-    allocs 24 %str 
-    ass ptr %2 %str 
-    call @f.ptr.set %2 0 24 
-    call @f.parse.uint.get %2 &0 
-    call @f.cstr.len %9 %2 
-    call @f.sys.stdout %14 
-    call @f.sys.write %12 %14 %2 %9 
-    destroy %str 
+define @f.time.from_unix_core ptr u32
+    tar bb.102_UNNAMED0 
+    eq ptr %1 &0 0 
+    brc %1 l.0_IF2_84 l.1_IF2_84 
+    tar l.0_IF2_84 
     ret 
+    tar l.1_IF2_84 
+    alloca u32 %days 
+    call @f.time.day_number %2 &1 
+    store u32 %days %2 
+    add ptr %5 &0 12 
+    load u32 %6 %days 
+    add u32 %7 %6 4 
+    mod u32 %8 %7 7 
+    store u32 %5 %8 
+    ass ptr %12 %days 
+    call @f.time.set_year_day &0 %12 
+    call @f.time.set_month_day &0 %12 
+    call @f.time.set_clock &0 &1 
+    destroy %days 
+    ret 
+
+define u8 @f.time.now ptr
+    tar bb.105_UNNAMED0 
+    eq ptr %1 &1 0 
+    brc %1 l.0_IF2_88 l.1_IF2_88 
+    tar l.0_IF2_88 
+    ret 0 
+    tar l.1_IF2_88 
+    adr ptr %8 &1 
+    add ptr %11 &1 32 
+    adr ptr %12 %11 
+    call @f.sys.realtime %4 %8 %12 
+    eq u8 %13 %4 0 
+    brc %13 l.0_IF2_89 l.1_IF2_89 
+    tar l.0_IF2_89 
+    ret 0 
+    tar l.1_IF2_89 
+    load u32 %20 &1 
+    call @f.time.from_unix_core &1 %20 
+    ret 1 
 
 global i32 @f.main
-    tar bb.86_UNNAMED0 
-    call @f.io.print_uint 255 
-    call @f.io.print_char 10 
-    call @f.io.print_int 255 
-    call @f.io.print_char 10 
-    brc %18 l.0_IF2_64 l.1_IF2_64 
-    tar l.0_IF2_64 
-    ret 1 
-    tar l.1_IF2_64 
-    brc %23 l.0_IF2_65 l.1_IF2_65 
-    tar l.0_IF2_65 
-    ret 2 
-    tar l.1_IF2_65 
+    tar bb.222_UNNAMED0 
+    allocs 36 %dt 
+    ass ptr %2 %dt 
+    call @f.time.now %0 %2 
+    call @f.io.print &cstr.32 
+    load u32 %8 %2 
+    call @f.io.print_uint %8 
+    call @f.io.print &cstr.33 
+    add ptr %13 %dt 4 
+    load u32 %14 %13 
+    call @f.io.print_uint %14 
+    call @f.io.print &cstr.34 
+    add ptr %19 %dt 8 
+    load u32 %20 %19 
+    call @f.io.print_uint %20 
+    call @f.io.print &cstr.35 
+    add ptr %25 %dt 12 
+    load u32 %26 %25 
+    call @f.io.print_uint %26 
+    call @f.io.print &cstr.36 
+    add ptr %31 %dt 16 
+    load u32 %32 %31 
+    call @f.io.print_uint %32 
+    call @f.io.print &cstr.37 
+    add ptr %37 %dt 20 
+    load u32 %38 %37 
+    call @f.io.print_uint %38 
+    call @f.io.print &cstr.38 
+    add ptr %43 %dt 24 
+    load u32 %44 %43 
+    call @f.io.print_uint %44 
+    call @f.io.print &cstr.39 
+    add ptr %49 %dt 28 
+    load u32 %50 %49 
+    call @f.io.print_uint %50 
+    call @f.io.print &cstr.40 
+    add ptr %55 %dt 32 
+    load u32 %56 %55 
+    call @f.io.print_uint %56 
+    destroy %dt 
     ret 0 
 

@@ -5,6 +5,7 @@
 bits 32
 
 global f.syscall
+global f.sys.get_monotonic
 global f.sys.stdin
 global f.sys.stdout
 global f.sys.stderr
@@ -19,6 +20,7 @@ extern _NtProtectVirtualMemory@20
 extern _NtQueryInformationProcess@20
 extern _NtQueryPerformanceCounter@8
 extern _NtQuerySystemTime@4
+extern _GetTickCount64@0
 extern _RtlUTF8ToUnicodeN@20
 extern _RtlDosPathNameToNtPathName_U@16
 extern _RtlFreeUnicodeString@4
@@ -29,6 +31,40 @@ extern _NtWriteFile@36
 extern _ExitProcess@4
 
 section .text
+
+f.sys.get_monotonic:
+    push ebp
+    mov ebp, esp
+    sub esp, 24
+    mov [ebp - 4], esi
+    mov [ebp - 8], edi
+    mov [ebp - 12], ebx
+    mov [ebp - 16], esi
+    mov [ebp - 20], edi
+    and esp, -16
+    call _GetTickCount64@0
+
+    mov esi, eax
+    mov eax, edx
+    xor edx, edx
+    mov ecx, 1000
+    div ecx
+    mov ebx, eax
+    mov eax, esi
+    div ecx
+
+    mov esi, [ebp - 4]
+    mov [esi], eax
+    mov esi, [ebp - 8]
+    imul edx, edx, 1000000
+    mov [esi], edx
+
+    mov ebx, [ebp - 12]
+    mov esi, [ebp - 16]
+    mov edi, [ebp - 20]
+    mov esp, ebp
+    pop ebp
+    ret
 
 %macro CALL_NT 2
     and esp, -16
